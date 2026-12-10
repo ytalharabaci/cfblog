@@ -1,4 +1,4 @@
-import type { SiteSettings } from '@cfblog/core';
+import type { CommentThread, SiteSettings } from '@cfblog/core';
 import type { Island, TocEntry } from '../markdown/types.ts';
 import type { CoreUrls } from './core-file.ts';
 import type { Translate } from '../theme/theme-package.ts';
@@ -35,6 +35,15 @@ export interface PaginationView {
   readonly next_url: string | null;
 }
 
+export interface InteractionsView {
+  readonly post_id: string;
+  readonly comments: boolean;
+  readonly likes: boolean;
+  readonly threads: readonly CommentThread[];
+  /** Sayfadaki yorumların en yeni onay tarihi; yorum yoksa boş. */
+  readonly newest: string;
+}
+
 export interface PageView {
   readonly template: 'index' | 'post' | 'page' | 'archive' | 'search' | '404';
   readonly path: string;
@@ -44,6 +53,9 @@ export interface PageView {
   readonly block_styles?: boolean;
   readonly islands?: readonly Island[];
   readonly post?: PostView;
+  readonly interactions?: InteractionsView;
+  /** Okunması sayılan sayfalarda bulunur. */
+  readonly visit?: { readonly post_id: string; readonly since: string };
   readonly posts?: readonly PostCardView[];
   readonly term?: {
     readonly name: string;

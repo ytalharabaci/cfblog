@@ -9,6 +9,13 @@ export const islandsTag: TemplateTag = {
     const lines: string[] = [];
     if (view.block_styles) lines.push(`<link rel="stylesheet" href="${core.blockStyles}">`);
 
+    if (view.visit) {
+      const { post_id: postId, since } = view.visit;
+      lines.push(
+        `<script type="module" src="${core.visit}" data-post="${escapeHtml(postId)}" data-since="${since}"></script>`,
+      );
+    }
+
     const links = (view.islands ?? []).flatMap(({ name, labels }) => {
       const url = core.islands[name];
       if (url === undefined) return [];

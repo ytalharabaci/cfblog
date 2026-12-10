@@ -1,17 +1,19 @@
-import type { Post, PostStatus, PostType, SiteData } from '@cfblog/core';
+import type { Post, PostType, SiteData } from '@cfblog/core';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { container } from '../container.ts';
 import { MediaIndex } from '../media/media-index.ts';
 import { ContentEditor } from '../post/content-editor.tsx';
-import { DraftSession, type SaveState } from '../post/draft-session.ts';
+import { DraftSession, type SaveState, type StatusChange } from '../post/draft-session.ts';
+import { InteractionFields } from '../post/interaction-fields.tsx';
 import { localBackup } from '../post/local-backup.ts';
 import { PreviewDialog } from '../post/preview-dialog.tsx';
+import { ScheduleDialog } from '../post/schedule-dialog.tsx';
 import { TermPicker } from '../post/term-picker.tsx';
 import { usePublishing } from '../publish/publish-context.ts';
 import { navigate } from '../router.ts';
 import { ConfirmDialog } from '../ui/dialog.tsx';
 import { Field } from '../ui/field.tsx';
-import { STATUS_LABELS } from '../ui/format.ts';
+import { formatDate, STATUS_LABELS } from '../ui/format.ts';
 import { LoadView } from '../ui/load-view.tsx';
 import { errorMessage } from '../ui/use-load.ts';
 
@@ -104,10 +106,11 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
   );
   const [media] = useState(() => new MediaIndex(data.media));
   const { post, form, state, error } = useSyncExternalStore(session.subscribe, session.getSnapshot);
-  const { busy, publish } = usePublishing();
+  const { busy, publish, prepareSchedule } = usePublishing();
   const [recovered, setRecovered] = useState(session.recovered);
   const [preview, setPreview] = useState<Post | null>(null);
   const [trashing, setTrashing] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   // Editör metnin sahibidir; dışarıdan değişince yeniden kurulmalı.
   const [editorKey, setEditorKey] = useState(0);
 
@@ -119,13 +122,16 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [state]);
 
-  const changeStatus = async (status: PostStatus) => {
-    const wasPublic = post.status === 'published';
-    if (!(await session.save(status))) return;
-    if (status === 'published' || wasPublic) await publish('publish');
+  const change = async (changes: StatusChange) => {
+    const statuses = [post.status, changes.status ?? post.status];
+    if (!(await session.save(changes))) return;
+    if (statuses.includes('published')) await publish('publish');
+    else if (statuses.includes('scheduled')) await prepareSchedule();
   };
+  const changeStatus = (status: Post['status']) => change({ status });
 
   const isPublished = post.status === 'published';
+  const isScheduled = post.status === 'scheduled';
   const missingAlt = form.contentMd.match(/!\[\s*\]\(/g)?.length ?? 0;
   const disabled = busy || state === 'saving' || state === 'conflict';
 
@@ -134,6 +140,9 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
       <h1 className="visually-hidden">Düzenle: {post.title}</h1>
       <div className="editor-bar">
         <span className={`badge badge-${post.status}`}>{STATUS_LABELS[post.status]}</span>
+        {isScheduled && post.publishedAt !== null && (
+          <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+        )}
         <span role="status">{SAVE_LABELS[state]}</span>
         <div className="actions">
           <button type="button" onClick={() => setPreview({ ...post, ...form })}>
@@ -146,9 +155,14 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
           ) : (
             <>
               {!isPublished && (
-                <button type="button" disabled={disabled} onClick={() => void session.save()}>
-                  Kaydet
-                </button>
+                <>
+                  <button type="button" disabled={disabled} onClick={() => void change({})}>
+                    {isScheduled ? 'Güncelle' : 'Kaydet'}
+                  </button>
+                  <button type="button" disabled={disabled} onClick={() => setScheduling(true)}>
+                    {isScheduled ? 'Tarihi değiştir' : 'Zamanla'}
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -156,7 +170,7 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
                 disabled={disabled}
                 onClick={() => void changeStatus('published')}
               >
-                {isPublished ? 'Güncelle' : 'Yayınla'}
+                {isPublished ? 'Güncelle' : isScheduled ? 'Şimdi yayınla' : 'Yayınla'}
               </button>
             </>
           )}
@@ -214,7 +228,7 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
       {missingAlt > 0 && (
         <p className="notice">{missingAlt} görselin alt metni boş. Süs değilse ekleyin.</p>
       )}
-      {isPublished && state === 'dirty' && (
+      {(isPublished || isScheduled) && state === 'dirty' && (
         <p className="hint">
           Değişiklikler siz “Güncelle” diyene kadar yalnızca bu tarayıcıda saklanır.
         </p>
@@ -265,9 +279,14 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
               onChange={(termIds) => session.edit({ termIds })}
             />
           )}
-          {isPublished && (
+          <InteractionFields
+            value={form}
+            inheritLabel={post.type === 'post' ? 'Site ayarı' : 'Kapalı (sayfa)'}
+            onChange={(changes) => session.edit(changes)}
+          />
+          {(isPublished || isScheduled) && (
             <button type="button" disabled={disabled} onClick={() => void changeStatus('draft')}>
-              Yayından kaldır
+              {isPublished ? 'Yayından kaldır' : 'Zamanlamayı iptal et'}
             </button>
           )}
           {post.status !== 'trashed' && (
@@ -284,6 +303,13 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
       </div>
 
       {preview && <PreviewDialog post={preview} onClose={() => setPreview(null)} />}
+      {scheduling && (
+        <ScheduleDialog
+          current={post.publishedAt}
+          onSubmit={(publishedAt) => void change({ status: 'scheduled', publishedAt })}
+          onClose={() => setScheduling(false)}
+        />
+      )}
       {trashing && (
         <ConfirmDialog
           title="Çöpe taşı"

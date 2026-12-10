@@ -6,6 +6,7 @@ import { validate } from '../http/validate.ts';
 
 const JSON_TYPE = { 'Content-Type': 'application/json' };
 const pageQuerySchema = z.object({ after: z.string().max(100).default('') });
+const postsQuerySchema = pageQuerySchema.extend({ scheduled: z.stringbool().default(false) });
 
 export const siteRoutes = new Hono<AppEnv>()
   .get('/settings', async (c) => c.json(await c.var.container.settings.get()))
@@ -29,9 +30,14 @@ export const siteRoutes = new Hono<AppEnv>()
       JSON_TYPE,
     );
   })
-  .get('/posts', validate('query', pageQuerySchema), async (c) =>
+  .get('/posts', validate('query', postsQuerySchema), async (c) => {
+    const { after, scheduled } = c.req.valid('query');
+    const { siteExport } = c.var.container;
+    return c.body(await siteExport.posts(after, scheduled), 200, JSON_TYPE);
+  })
+  .get('/comments', validate('query', pageQuerySchema), async (c) =>
     c.body(
-      await c.var.container.siteExport.publishedPosts(c.req.valid('query').after),
+      await c.var.container.siteExport.approvedComments(c.req.valid('query').after),
       200,
       JSON_TYPE,
     ),

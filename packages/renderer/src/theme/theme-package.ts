@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CORE_MESSAGES } from './core-messages.ts';
 
 export const themeManifestSchema = z.object({
   name: z.string().regex(/^[a-z0-9-]+$/),
@@ -56,7 +57,13 @@ export type Translate = (key: string, params?: Readonly<Record<string, unknown>>
 
 export function createTranslator(theme: ThemePackage, language: string): Translate {
   const base = language.split('-')[0] ?? language;
-  const chain = [theme.locales[language], theme.locales[base], theme.locales['en']];
+  const chain = [
+    theme.locales[language],
+    theme.locales[base],
+    CORE_MESSAGES[base],
+    theme.locales['en'],
+    CORE_MESSAGES['en'],
+  ];
   return (key, params = {}) => {
     const message = chain.find((locale) => locale?.[key] !== undefined)?.[key] ?? key;
     return message.replace(/\{(\w+)\}/g, (match, name: string) =>

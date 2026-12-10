@@ -1,4 +1,5 @@
 const PAGE_SIZE = 20;
+const COMMENT_PAGE_SIZE = 200;
 
 const flag = (column: string) =>
   `json(CASE ${column} WHEN 1 THEN 'true' WHEN 0 THEN 'false' ELSE 'null' END)`;
@@ -14,7 +15,9 @@ export class D1SiteExport {
     this.#db = db;
   }
 
-  async publishedPosts(after: string): Promise<string> {
+  /** Yayındaki yazılar; istenirse zamanlanmış olanlarla birlikte. */
+  async posts(after: string, withScheduled: boolean): Promise<string> {
+    const statuses = withScheduled ? `'published', 'scheduled'` : `'published'`;
     const { results } = await this.#db
       .prepare(
         `SELECT id, json_object(
@@ -25,13 +28,26 @@ export class D1SiteExport {
            'meta', json(meta_json),
            'termIds', json((SELECT json_group_array(term_id) FROM post_terms WHERE post_id = posts.id))
          ) AS json
-         FROM posts WHERE status = 'published' AND id > ? ORDER BY id LIMIT ${PAGE_SIZE + 1}`,
+         FROM posts WHERE status IN (${statuses}) AND id > ? ORDER BY id LIMIT ${PAGE_SIZE + 1}`,
       )
       .bind(after)
       .all<{ id: string; json: string }>();
-    const items = results.slice(0, PAGE_SIZE);
-    const next = results.length > PAGE_SIZE ? (items.at(-1)?.id ?? null) : null;
-    return `{"items":${jsonArray(items)},"next":${JSON.stringify(next)}}`;
+    return jsonPage(results, PAGE_SIZE);
+  }
+
+  async approvedComments(after: string): Promise<string> {
+    const { results } = await this.#db
+      .prepare(
+        `SELECT id, json_object(
+           'id', id, 'postId', post_id, 'parentId', parent_id, 'authorName', author_name,
+           'content', content_text, 'createdAt', created_at, 'approvedAt', approved_at
+         ) AS json
+         FROM comments WHERE status = 'approved' AND id > ?
+         ORDER BY id LIMIT ${COMMENT_PAGE_SIZE + 1}`,
+      )
+      .bind(after)
+      .all<{ id: string; json: string }>();
+    return jsonPage(results, COMMENT_PAGE_SIZE);
   }
 
   async media(): Promise<string> {
@@ -55,6 +71,15 @@ export class D1SiteExport {
       .all<{ json: string }>();
     return jsonArray(results);
   }
+}
+
+function jsonPage(
+  rows: readonly { readonly id: string; readonly json: string }[],
+  size: number,
+): string {
+  const items = rows.slice(0, size);
+  const next = rows.length > size ? (items.at(-1)?.id ?? null) : null;
+  return `{"items":${jsonArray(items)},"next":${JSON.stringify(next)}}`;
 }
 
 function jsonArray(rows: readonly { readonly json: string }[]): string {

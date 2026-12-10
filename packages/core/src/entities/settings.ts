@@ -45,6 +45,19 @@ export const siteSettingsSchema = z.object({
   language: languageSchema.default('tr'),
   timeZone: timeZoneSchema.default('Europe/Istanbul'),
   postsPerPage: z.number().int().min(1).max(50).default(10),
+  commentsEnabled: z.boolean().default(true),
+  likesEnabled: z.boolean().default(true),
+  /** Bundan eski yazılar yoruma kapanır; 0 ise hiç kapanmaz. */
+  commentsCloseAfterDays: z.number().int().min(0).max(3650).default(0),
+  /** Bunları içeren yorumlar doğrudan istenmeyen sayılır. */
+  blockedWords: z.array(z.string().trim().min(1).max(100)).max(500).default([]),
+  /** Boşsa yorum ve beğeni kapalıdır. Gizli anahtar değildir, sayfada görünür. */
+  turnstileSiteKey: z
+    .string()
+    .regex(/^[\w-]{0,100}$/)
+    .default(''),
+  /** Yorum formunda bağlantı verilen gizlilik sayfası. */
+  privacyUrl: z.literal('').or(menuUrlSchema).default(''),
   menus: z.record(z.string(), z.array(menuItemSchema)).default({}),
 });
 

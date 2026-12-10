@@ -1,19 +1,24 @@
+import type { SiteSettings } from '@cfblog/core';
 import type { SiteModel } from '../site/site-model.ts';
 import { THEME_INIT_SCRIPT } from '../tags/content-tags.ts';
 
 const YEAR_CACHE = 'Cache-Control: public, max-age=31536000, immutable';
 
+const TURNSTILE = ' https://challenges.cloudflare.com';
+
 /** Cloudflare `_headers` dosyası. */
-export async function headersFile(): Promise<string> {
+export async function headersFile({ turnstileSiteKey }: SiteSettings): Promise<string> {
+  // Bot koruması kurulmamışsa üçüncü taraf scripte hiç izin verilmez.
+  const turnstile = turnstileSiteKey === '' ? '' : TURNSTILE;
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'sha256-${await sha256Base64(THEME_INIT_SCRIPT)}'`,
+    `script-src 'self' 'sha256-${await sha256Base64(THEME_INIT_SCRIPT)}'${turnstile}`,
     "style-src 'self'",
     "img-src 'self' https: data:",
     "font-src 'self'",
     "connect-src 'self'",
     // Yalnızca video blokları; oynatıcı ancak ziyaretçi tıklayınca yüklenir.
-    'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+    `frame-src https://www.youtube-nocookie.com https://player.vimeo.com${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -7,16 +7,11 @@ import {
 } from '@cfblog/core';
 import { z } from 'zod';
 import type { WorkerEnv } from '../env.ts';
+import { cloudflareUrls } from './cloudflare-api.ts';
 
 const configSchema = z.object({
   CF_API_TOKEN: z.string().min(1),
-  CF_ACCOUNT_ID: z.string().regex(/^[0-9a-f]{32}$/),
   CF_SCRIPT_NAME: z.string().regex(/^[a-z0-9-]+$/),
-  // Token başka bir sunucuya gönderilemesin diye yalnızca bu bilgisayar kabul edilir.
-  CF_API_URL: z
-    .string()
-    .regex(/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/)
-    .default('https://api.cloudflare.com/client/v4'),
 });
 const failureSchema = z.object({
   errors: z.array(z.object({ code: z.number(), message: z.string() })),
@@ -45,7 +40,7 @@ export class CloudflareDeployGateway implements VersionDeployer {
     });
   }
 
-  upload(sessionToken: string, contentType: string, body: ReadableStream): Promise<Response> {
+  uploadFiles(sessionToken: string, contentType: string, body: ReadableStream): Promise<Response> {
     const { workersUrl } = this.#config();
     return send(`${workersUrl}/assets/upload?base64=true`, body, {
       Authorization: `Bearer ${sessionToken}`,
@@ -53,7 +48,7 @@ export class CloudflareDeployGateway implements VersionDeployer {
     });
   }
 
-  async deploy(release: Release, upload: VersionUpload): Promise<void> {
+  async upload(release: Release, upload: VersionUpload): Promise<string> {
     const { scriptUrl, auth } = this.#config();
     const bundle = await this.#bundles.readBundle(release);
     if (!bundle) throw new UnavailableError('Worker paketi depoda yok. Kurulumu yenileyin.');
@@ -66,13 +61,16 @@ export class CloudflareDeployGateway implements VersionDeployer {
       }),
       form.done,
     ]);
-    const { result } = versionSchema.parse(await response.json());
+    return versionSchema.parse(await response.json()).result.id;
+  }
 
+  async activate(versionId: string): Promise<void> {
+    const { scriptUrl, auth } = this.#config();
     const deployed = await send(
       `${scriptUrl}/deployments`,
       JSON.stringify({
         strategy: 'percentage',
-        versions: [{ version_id: result.id, percentage: 100 }],
+        versions: [{ version_id: versionId, percentage: 100 }],
       }),
       { ...auth, 'Content-Type': 'application/json' },
     );
@@ -81,11 +79,12 @@ export class CloudflareDeployGateway implements VersionDeployer {
 
   #config() {
     const config = configSchema.safeParse(this.#env);
-    if (!config.success) {
+    const urls = cloudflareUrls(this.#env);
+    if (!config.success || !urls) {
       throw new UnavailableError('Yayınlama hazır değil: Cloudflare API bilgileri tanımlanmamış.');
     }
-    const { CF_API_URL, CF_ACCOUNT_ID, CF_SCRIPT_NAME, CF_API_TOKEN } = config.data;
-    const workersUrl = `${CF_API_URL}/accounts/${CF_ACCOUNT_ID}/workers`;
+    const { CF_SCRIPT_NAME, CF_API_TOKEN } = config.data;
+    const workersUrl = `${urls.account}/workers`;
     return {
       workersUrl,
       scriptUrl: `${workersUrl}/scripts/${CF_SCRIPT_NAME}`,

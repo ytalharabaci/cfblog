@@ -13,15 +13,21 @@ export class D1DeployLog implements DeployLog {
     return this.#db.prepare(LATEST).first<string>('id');
   }
 
-  /** Denetim ve kayıt tek sorgudadır; iki yayın aynı anda başlayamaz. */
+  /**
+   * Denetim ve kayıt tek sorgudadır; iki yayın aynı anda başlayamaz. Yarıda kalmış bir
+   * zamanlanmış yayın aynı kimlikle yeniden başlatılabilir.
+   */
   async begin(start: DeployStart): Promise<boolean> {
     const { meta } = await this.#db
       .prepare(
-        `INSERT OR IGNORE INTO deploys (id, kind, status, files_changed, started_at)
+        `INSERT INTO deploys (id, kind, status, files_changed, started_at)
          SELECT ?, ?, 'running', ?, ?
          WHERE (${LATEST}) IS ?
            AND NOT EXISTS
-             (SELECT 1 FROM deploys WHERE status = 'running' AND started_at > ?)`,
+             (SELECT 1 FROM deploys WHERE status = 'running' AND started_at > ?)
+         ON CONFLICT (id) DO UPDATE SET
+           status = 'running', started_at = excluded.started_at, finished_at = NULL, error = NULL
+         WHERE deploys.status <> 'success'`,
       )
       .bind(
         start.id,

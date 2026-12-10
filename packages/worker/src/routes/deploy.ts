@@ -1,4 +1,9 @@
-import { finalizeDeployInputSchema, NotFoundError, ValidationError } from '@cfblog/core';
+import {
+  finalizeDeployInputSchema,
+  NotFoundError,
+  scheduleVersionInputSchema,
+  ValidationError,
+} from '@cfblog/core';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../http/context.ts';
@@ -47,7 +52,16 @@ export const deployRoutes = new Hono<AppEnv>()
     if (!headers.success) throw new ValidationError('Yükleme isteği geçersiz.');
     const { token, contentType } = headers.data;
     const body = streamBody(c, MAX_UPLOAD_BYTES);
-    return relay(await c.var.container.gateway.upload(token, contentType, body));
+    return relay(await c.var.container.gateway.uploadFiles(token, contentType, body));
+  })
+  .get('/schedule', async (c) => c.json({ items: await c.var.container.schedule.status() }))
+  .post('/schedule', validate('json', scheduleVersionInputSchema), async (c) => {
+    await c.var.container.schedule.add(c.req.valid('json'));
+    return c.body(null, 204);
+  })
+  .delete('/schedule', async (c) => {
+    await c.var.container.schedule.clear();
+    return c.body(null, 204);
   })
   .post('/finalize', validate('json', finalizeDeployInputSchema), async (c) => {
     const input = c.req.valid('json');

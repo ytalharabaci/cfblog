@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./comment-text": "./src/text/comment-text.ts",
     "./text": "./src/text/normalize.ts",
     "./testing": "./src/testing/index.ts"
   },

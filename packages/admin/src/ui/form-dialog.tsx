@@ -8,6 +8,7 @@ export interface FormField {
   readonly name: string;
   readonly label: string;
   readonly hint?: string;
+  readonly type?: 'text' | 'datetime-local';
   /** Verilirse açılır liste gösterilir. */
   readonly options?: readonly { readonly value: string; readonly label: string }[];
 }
@@ -31,7 +32,7 @@ export function FormDialog({ title, fields, initial, onSubmit, onClose }: FormDi
           onSubmit(Object.fromEntries(trimmed) as FormValues);
         }}
       >
-        {fields.map(({ name, label, hint, options }) => {
+        {fields.map(({ name, label, hint, options, type = 'text' }) => {
           const set = (value: string) => setValues({ ...values, [name]: value });
           return (
             <Field key={name} label={label} {...(hint && { hint })}>
@@ -51,6 +52,8 @@ export function FormDialog({ title, fields, initial, onSubmit, onClose }: FormDi
                 ) : (
                   <input
                     {...props}
+                    type={type}
+                    required={type !== 'text'}
                     value={values[name] ?? ''}
                     onChange={({ target }) => set(target.value)}
                   />

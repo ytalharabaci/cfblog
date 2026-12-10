@@ -67,6 +67,14 @@ export async function publishFlow(browser: Browser, admin: string): Promise<void
   assert.ok(
     await image.evaluate((el: HTMLImageElement) => el.decode().then(() => el.naturalWidth)),
   );
+  // PNG yüklendi; R2'de yalnızca küçültülmüş WebP dosyaları olmalı.
+  const srcset = (await image.getAttribute('srcset')) ?? '';
+  const sources = srcset.split(',').map((entry) => entry.trim().split(' ')[0] ?? '');
+  assert.equal(sources.length, 3);
+  for (const url of sources) {
+    const bytes = await (await context.request.get(url)).body();
+    assert.equal(bytes.toString('latin1', 8, 12), 'WEBP', url);
+  }
   assert.equal((await site.goto(`${SITE}/category/isik/`))?.status(), 200);
   assert.deepEqual(errors, []);
   step('yazı ve görsel sitede');

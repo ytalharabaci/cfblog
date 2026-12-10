@@ -22,6 +22,25 @@ yayınladığınız site http://localhost:4174 adresinde açılır. İlk kullan�
 sayfasında site ve görsel adresine `http://localhost:4174` yazın. Yerel veriyi sıfırlamak için
 `.cloudflare/state` klasörünü silin.
 
+Yerelde bot koruması denetlenmez ve istatistik sayıları örnektir. Yorum ve beğeniyi denemek için
+Ayarlar'daki Turnstile site anahtarına Cloudflare'in test anahtarını yazın:
+`1x00000000000000000000AA`. Cron görevleri kendiliğinden çalışmaz; sunucu açıkken elle çalıştırılır:
+
+```bash
+curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=*/5+*+*+*+*"   # zamanlanmış yazılar
+curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=0+*+*+*+*"     # istatistik
+```
+
+## Yorum, beğeni ve istatistik ayarları
+
+Aşağıdaki Worker secret'ları isteğe bağlıdır. Eksik olanın özelliği kapalı kalır, site çalışır.
+
+| Secret                          | Ne için                                                              |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `TURNSTILE_SECRET`, `SITE_SALT` | Yorum ve beğeni. Ayarlar'a Turnstile site anahtarı da yazılmalıdır.  |
+| `CF_ANALYTICS_TOKEN`            | İstatistik. Yalnızca "Account Analytics: Read" izinli bir API token. |
+| `MAIL_FROM`                     | Yeni yorum e-postası. Email Routing açık bir adres olmalıdır.        |
+
 ## İçerik blokları
 
 Editördeki "Blok ekle" menüsünden eklenir veya Markdown olarak yazılır:

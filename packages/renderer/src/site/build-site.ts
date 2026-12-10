@@ -57,7 +57,7 @@ export async function buildSite(snapshot: SiteSnapshot, options: BuildOptions): 
   for (const [name, content] of theme.assets) {
     files.set(themeBasePath(theme).slice(1) + name, content);
   }
-  return { files, headers: await headersFile(), redirects: redirectsFile(model) };
+  return { files, headers: await headersFile(snapshot.settings), redirects: redirectsFile(model) };
 }
 
 export interface RenderedPage {

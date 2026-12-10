@@ -1,7 +1,14 @@
-import { postPath, type Term, termPath } from '@cfblog/core';
+import {
+  openInteractions,
+  postPath,
+  type PublicComment,
+  type Term,
+  termPath,
+  threadComments,
+} from '@cfblog/core';
 import { truncate } from '../html.ts';
 import type { RenderedMarkdown } from '../markdown/types.ts';
-import type { PostCardView, PostView, TermView } from './page-view.ts';
+import type { InteractionsView, PostCardView, PostView, TermView } from './page-view.ts';
 import { type PublishedPost, publishedPosts, type SiteSnapshot } from './snapshot.ts';
 
 const EXCERPT_LENGTH = 180;
@@ -16,6 +23,7 @@ export class SiteModel {
   readonly terms: readonly Term[];
   readonly #termsById: ReadonlyMap<string, Term>;
   readonly #rendered: ReadonlyMap<string, RenderedMarkdown>;
+  readonly #comments: ReadonlyMap<string, readonly PublicComment[]>;
 
   constructor(
     snapshot: SiteSnapshot,
@@ -26,6 +34,7 @@ export class SiteModel {
     this.snapshot = snapshot;
     this.now = now;
     this.#rendered = rendered;
+    this.#comments = Map.groupBy(snapshot.comments, ({ postId }) => postId);
     this.all = publishedPosts(snapshot, now);
     this.posts = this.all.filter((post) => post.type === 'post');
     const usedTermIds = new Set(this.posts.flatMap((post) => post.termIds));
@@ -65,6 +74,19 @@ export class SiteModel {
       updated_at: post.updatedAt,
       reading_minutes: this.rendered(post).readingMinutes,
       terms: this.termViews(post),
+    };
+  }
+
+  interactions(post: PublishedPost): InteractionsView {
+    const threads = threadComments(this.#comments.get(post.id) ?? []);
+    return {
+      ...openInteractions(this.snapshot.settings, post, this.now),
+      post_id: post.id,
+      threads,
+      // Bundan sonra onaylananlar sayfaya okunma isteğinin yanıtıyla gelir.
+      newest: threads
+        .flatMap(({ comment, replies }) => [comment, ...replies])
+        .reduce((newest, { approvedAt }) => (approvedAt > newest ? approvedAt : newest), ''),
     };
   }
 

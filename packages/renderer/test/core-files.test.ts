@@ -36,7 +36,8 @@ const gzip = (content: string) => gzipSync(content).length;
 
 describe('çekirdek dosyaları', () => {
   it('sayfa yalnızca kullandığı island ve stili ister; istenen her dosya yayındadır', () => {
-    expect(head('blog/duz/index.html')).not.toContain('/_core/');
+    const plain = [...head('blog/duz/index.html').matchAll(/\/_core\/(\w+)/g)];
+    expect(plain.map(([, name]) => name)).toEqual(['visit']);
     expect(head('index.html')).not.toContain('/_core/');
     expect(head('blog/kutulu/index.html')).toMatch(/_core\/blocks\.\w+\.css/);
     expect(head('blog/kutulu/index.html')).not.toContain('loader');
@@ -60,10 +61,14 @@ describe('çekirdek dosyaları', () => {
 
   it('performans bütçesi aşılmaz', () => {
     const themeJs = text('_theme/minimal/0.1.0/theme.js');
-    const baseJs = gzip(bundle.loader) + gzip(themeJs) + gzip(THEME_INIT_SCRIPT);
+    const baseJs =
+      gzip(bundle.loader) + gzip(bundle.visit) + gzip(themeJs) + gzip(THEME_INIT_SCRIPT);
     expect(gzip(bundle.loader)).toBeLessThan(2 * 1024);
     expect(baseJs).toBeLessThan(6 * 1024);
 
+    for (const name of ['comments', 'like']) {
+      expect(gzip(bundle.islands[name] ?? ''), name).toBeLessThan(4 * 1024);
+    }
     const css = [...site.files].filter(([path]) => path.endsWith('.css'));
     const cssSize = css.reduce((sum, [, content]) => sum + gzip(String(content)), 0);
     expect(css.length).toBe(2);

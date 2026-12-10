@@ -43,6 +43,8 @@ export interface VersionUpload {
 }
 
 export interface VersionDeployer {
-  /** Kurulu Worker'ı yeni dosyalarla yayına alır. Hata verirse canlı site değişmemiştir. */
-  deploy(release: Release, upload: VersionUpload): Promise<void>;
+  /** Kurulu Worker'ı yeni dosyalarla yükler, yayına almaz. Sürümün kimliğini döner. */
+  upload(release: Release, upload: VersionUpload): Promise<string>;
+  /** Yüklenmiş sürümü yayına alır. Hata verirse canlı site değişmemiştir. */
+  activate(versionId: string): Promise<void>;
 }

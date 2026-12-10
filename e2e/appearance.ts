@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Browser } from 'playwright-core';
 
-const PAGES = ['posts', 'posts/new', 'pages', 'media', 'terms', 'settings'];
+const PAGES = ['posts', 'posts/new', 'pages', 'comments', 'stats', 'media', 'terms', 'settings'];
 const WIDTHS = [320, 768, 1280];
 
 /** Her ekran: yatay taşma yok, erişilebilirlik ihlali yok, açık ve koyu modda. */

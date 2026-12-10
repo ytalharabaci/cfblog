@@ -1,8 +1,10 @@
-import type { Post, SiteData } from '@cfblog/core';
+import type { Post, PublicComment, SiteData } from '@cfblog/core';
 
 /** Derlemenin ihtiyaç duyduğu her şey; derleyici başka hiçbir yerden veri okumaz. */
 export interface SiteSnapshot extends Readonly<SiteData> {
   readonly posts: readonly Post[];
+  /** Onaylanmış yorumlar. */
+  readonly comments: readonly PublicComment[];
 }
 
 export type PublishedPost = Post & { readonly publishedAt: string };

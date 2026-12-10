@@ -32,6 +32,13 @@ const sessionSchema = z.object({
 });
 const uploadSchema = z.object({ result: z.object({ jwt: z.string().nullish() }).nullish() });
 
+/** Bir anlık site derlemesi ve onu bekleyen yazı. */
+export interface ScheduledBuild {
+  readonly postId: string;
+  readonly postVersion: number;
+  readonly build: () => Promise<BuiltSite>;
+}
+
 export type PublishStep = 'build' | 'upload' | 'finalize';
 export type OnPublishProgress = (step: PublishStep, done: number, total: number) => void;
 
@@ -57,8 +64,55 @@ export class DeployClient {
     onProgress: OnPublishProgress,
   ): Promise<PublishResult> {
     // Derlemeden önce okunur: arada başka bir yayın olursa sunucu bunu fark eder.
-    const base = await this.#api.get('/deploy/base', baseSchema);
-    const site = await build();
+    const base = await this.#base();
+    const previous = await this.#previousManifest(base);
+    const { payload, fileCount } = await this.#prepare(base, previous, await build(), onProgress);
+
+    onProgress('finalize', 0, 1);
+    await this.#api.send('/deploy/finalize', { method: 'POST', json: { ...payload, kind } });
+    onProgress('finalize', 1, 1);
+    return {
+      filesChanged: payload.filesChanged,
+      warning:
+        fileCount > SITE_FILES_WARNING
+          ? `Site ${fileCount} dosyaya ulaştı; ücretsiz planda sınır ${MAX_SITE_FILES}.`
+          : null,
+    };
+  }
+
+  /**
+   * Her yazı için yayına alınmayı bekleyen bir sürüm yükler. Yazılar tarih sırasındadır;
+   * her sürüm bir öncekinin yayında olduğu siteyi temel alır. Eski bekleyenler silinir.
+   */
+  async schedule(builds: readonly ScheduledBuild[], onProgress: OnPublishProgress): Promise<void> {
+    await this.#api.send('/deploy/schedule', { method: 'DELETE' });
+    if (builds.length === 0) return;
+    const base = await this.#base();
+    let previous = await this.#previousManifest(base);
+    let { baseDeployId } = base;
+    for (const { build, postId, postVersion } of builds) {
+      const current = { ...base, baseDeployId };
+      const built = await this.#prepare(current, previous, await build(), onProgress);
+      await this.#api.send('/deploy/schedule', {
+        method: 'POST',
+        json: { ...built.payload, postId, postVersion },
+      });
+      previous = built.manifest;
+      baseDeployId = built.payload.deployId;
+    }
+  }
+
+  #base(): Promise<DeployBase> {
+    return this.#api.get('/deploy/base', baseSchema);
+  }
+
+  /** Dosyaları Cloudflare'e yükler; yayına almaz. */
+  async #prepare(
+    base: DeployBase,
+    previous: SiteManifest,
+    site: BuiltSite,
+    onProgress: OnPublishProgress,
+  ) {
     const files = await hashSite(site);
     const manifest = composeManifest(files, base.protectedFiles);
     const fileCount = Object.keys(manifest).length;
@@ -66,33 +120,20 @@ export class DeployClient {
       throw new Error(`Site ${fileCount} dosya; ücretsiz planda sınır ${MAX_SITE_FILES}.`);
     }
 
-    const filesChanged = countChanges(await this.#previousManifest(base), manifest);
     const completionToken = await this.#upload(files, manifest, onProgress);
 
-    onProgress('finalize', 0, 1);
     const deployId = crypto.randomUUID();
     await this.#api.send(`/deploy/manifests/${deployId}`, { method: 'PUT', json: manifest });
-    await this.#api.send('/deploy/finalize', {
-      method: 'POST',
-      json: {
-        deployId,
-        baseDeployId: base.baseDeployId,
-        releaseId: base.releaseId,
-        kind,
-        filesChanged,
-        completionToken,
-        headers: site.headers,
-        redirects: site.redirects,
-      },
-    });
-    onProgress('finalize', 1, 1);
-    return {
-      filesChanged,
-      warning:
-        fileCount > SITE_FILES_WARNING
-          ? `Site ${fileCount} dosyaya ulaştı; ücretsiz planda sınır ${MAX_SITE_FILES}.`
-          : null,
+    const payload = {
+      deployId,
+      baseDeployId: base.baseDeployId,
+      releaseId: base.releaseId,
+      filesChanged: countChanges(previous, manifest),
+      completionToken,
+      headers: site.headers,
+      redirects: site.redirects,
     };
+    return { payload, manifest, fileCount };
   }
 
   async #previousManifest({ baseDeployId }: DeployBase): Promise<SiteManifest> {

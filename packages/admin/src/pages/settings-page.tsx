@@ -4,6 +4,7 @@ import { container } from '../container.ts';
 import { Field } from '../ui/field.tsx';
 import { LoadView } from '../ui/load-view.tsx';
 import { errorMessage } from '../ui/use-load.ts';
+import { InteractionSettings } from './interaction-settings.tsx';
 import { MenuEditor } from './menu-editor.tsx';
 
 const load = async () => (await container.api.siteData()).settings;
@@ -115,6 +116,7 @@ function SettingsForm({ initial }: { readonly initial: SiteSettings }) {
           )}
         </Field>
       </section>
+      <InteractionSettings form={form} onChange={set} />
       <MenuEditor
         title="Üst menü"
         items={form.menus['header'] ?? []}

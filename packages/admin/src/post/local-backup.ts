@@ -7,6 +7,8 @@ const formSchema = z.object({
   excerpt: z.string(),
   contentMd: z.string(),
   termIds: z.array(z.string()),
+  commentsEnabled: z.boolean().nullable().default(null),
+  likesEnabled: z.boolean().nullable().default(null),
 });
 const key = (postId: string) => `cfblog:backup:${postId}`;
 

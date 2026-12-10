@@ -47,6 +47,7 @@ export function makeSnapshot(overrides: Partial<SiteSnapshot> = {}): SiteSnapsho
       postsPerPage: 2,
     }),
     posts: [],
+    comments: [],
     terms: [],
     media: [],
     redirects: [],

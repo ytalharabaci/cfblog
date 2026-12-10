@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
+import { CommentsPage } from './pages/comments-page.tsx';
 import { MediaPage } from './pages/media-page.tsx';
 import { PostsPage } from './pages/posts-page.tsx';
 import { SettingsPage } from './pages/settings-page.tsx';
+import { StatsPage } from './pages/stats-page.tsx';
 import { TermsPage } from './pages/terms-page.tsx';
 import { usePublishing } from './publish/publish-context.ts';
 import { PublishProvider } from './publish/publish-provider.tsx';
@@ -15,6 +17,8 @@ const PostEditorPage = lazy(async () => ({
 const SECTIONS = [
   { path: 'posts', label: 'Yazılar' },
   { path: 'pages', label: 'Sayfalar' },
+  { path: 'comments', label: 'Yorumlar' },
+  { path: 'stats', label: 'İstatistik' },
   { path: 'media', label: 'Görseller' },
   { path: 'terms', label: 'Kategoriler' },
   { path: 'settings', label: 'Ayarlar' },
@@ -81,6 +85,10 @@ function Page({ section, id }: { section: string; id: string | undefined }) {
         <PostEditorPage key={`${type}/${id}`} type={type} id={id === 'new' ? null : id} />
       );
     }
+    case 'comments':
+      return <CommentsPage />;
+    case 'stats':
+      return <StatsPage />;
     case 'media':
       return <MediaPage />;
     case 'terms':

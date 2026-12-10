@@ -8,6 +8,7 @@ import { errorMessage } from '../ui/use-load.ts';
 const FILTERS: readonly { readonly status: PostStatus | null; readonly label: string }[] = [
   { status: null, label: 'Tümü' },
   { status: 'draft', label: 'Taslak' },
+  { status: 'scheduled', label: 'Zamanlanmış' },
   { status: 'published', label: 'Yayında' },
   { status: 'trashed', label: 'Çöp kutusu' },
 ];

@@ -1,3 +1,5 @@
+import { commentLabels, likeLabels } from '../tags/interaction-labels.ts';
+import type { Island } from '../markdown/types.ts';
 import { paginatedPath, postPath, type Term, termPath } from '@cfblog/core';
 import type { Translate } from '../theme/theme-package.ts';
 import type { PageView } from './page-view.ts';
@@ -18,7 +20,7 @@ export function pathToFile(path: string): string {
 export function planPages(model: SiteModel, t: Translate): readonly PlannedPage[] {
   return [
     ...planHome(model),
-    ...model.all.map((post) => planPost(model, post)),
+    ...model.all.map((post) => planPost(model, post, t)),
     ...model.terms.flatMap((term) => planTerm(model, term)),
     planSearch(t),
     {
@@ -57,8 +59,14 @@ function planSearch(t: Translate): PlannedPage {
   };
 }
 
-function planPost(model: SiteModel, post: PublishedPost): PlannedPage {
+function planPost(model: SiteModel, post: PublishedPost, t: Translate): PlannedPage {
   const path = postPath(post);
+  const interactions = model.interactions(post);
+  const islands: Island[] = [];
+  if (interactions.likes) islands.push({ name: 'like', labels: likeLabels(t) });
+  if (interactions.comments || interactions.threads.length > 0) {
+    islands.push({ name: 'comments', labels: commentLabels(t) });
+  }
   return {
     file: pathToFile(path),
     view: () => ({
@@ -69,7 +77,9 @@ function planPost(model: SiteModel, post: PublishedPost): PlannedPage {
       noindex: false,
       post: model.postView(post),
       block_styles: model.rendered(post).usesBlocks,
-      islands: model.rendered(post).islands,
+      islands: [...model.rendered(post).islands, ...islands],
+      interactions,
+      visit: { post_id: post.id, since: interactions.newest },
     }),
   };
 }

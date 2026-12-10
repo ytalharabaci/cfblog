@@ -10,6 +10,7 @@ const STATUS = {
   conflict: 409,
   unavailable: 503,
   upstream: 502,
+  rate_limited: 429,
 } as const satisfies Record<DomainErrorCode, number>;
 
 /** Tüm hataların HTTP yanıtına çevrildiği tek yer. İç ayrıntılar istemciye gitmez. */

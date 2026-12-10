@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import type { Plugin } from 'vite';
 import { FakeDeployApi } from './deploy-api.ts';
+import { fakeStats } from './fake-stats.ts';
 import { SiteStore } from './site-store.ts';
 import { devCloudDir } from './state-dir.ts';
 
@@ -20,6 +21,10 @@ export const devEnvironment = {
   CF_API_TOKEN: API_TOKEN,
   CF_ACCOUNT_ID: '0'.repeat(32),
   CF_SCRIPT_NAME: 'cfblog',
+  SITE_SALT: 'dev',
+  TURNSTILE_SECRET: 'dev',
+  CF_ANALYTICS_TOKEN: API_TOKEN,
+  MAIL_FROM: '',
 } as const;
 
 /**
@@ -58,15 +63,35 @@ export function devCloud(): Plugin {
         });
       });
 
+      const workerUrl = () => vite.resolvedUrls?.local[0] ?? 'http://localhost:5173/';
+      /** Gerçekte aynı alan adındadır: `/api/*` istekleri siteden Worker'a gider. */
+      const toWorker = (req: IncomingMessage, url: URL) => {
+        const { method, body, headers } = toRequest(req, url);
+        for (const name of ['host', 'connection', 'origin', 'referer', 'content-length']) {
+          headers.delete(name);
+        }
+        return fetch(new URL(url.pathname + url.search, workerUrl()), {
+          method,
+          headers,
+          ...(body && { body, duplex: 'half' }),
+        });
+      };
+
       async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
         const url = new URL(req.url ?? '/', DEV_CLOUD_URL);
         if (url.pathname === '/cdn-cgi/access/certs') {
           await send(res, Response.json({ keys: [jwk] }));
+        } else if (url.pathname.startsWith('/api/')) {
+          await send(res, await toWorker(req, url));
+        } else if (url.pathname === '/turnstile/v0/siteverify') {
+          const form = await toRequest(req, url).formData();
+          await send(res, Response.json({ success: form.get('response') !== 'gecersiz' }));
+        } else if (url.pathname.endsWith('/analytics_engine/sql')) {
+          await send(res, fakeStats(await toRequest(req, url).text()));
         } else if (url.pathname.startsWith('/accounts/')) {
           await send(res, await api.handle(toRequest(req, url)));
         } else if (url.pathname.startsWith('/media/')) {
-          const origin = vite.resolvedUrls?.local[0] ?? 'http://localhost:5173/';
-          await send(res, await fetch(`${origin}admin/api/media/files${url.pathname}`));
+          await send(res, await fetch(`${workerUrl()}admin/api/media/files${url.pathname}`));
         } else {
           const { status, headers, body } = store.serve(decodeURIComponent(url.pathname));
           res.writeHead(status, headers).end(body);
@@ -95,7 +120,7 @@ function toRequest(req: IncomingMessage, url: URL): Request {
   return new Request(url, {
     method: req.method ?? 'GET',
     headers,
-    body: Readable.toWeb(req) as ReadableStream<Uint8Array>,
+    ...(req.method !== 'GET' && req.method !== 'HEAD' && { body: Readable.toWeb(req) }),
     duplex: 'half',
   } as RequestInit);
 }

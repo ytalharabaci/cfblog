@@ -18,9 +18,12 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const { publishFlow } = await import('./publish-flow.ts');
   const { blocksFlow } = await import('./blocks-flow.ts');
+  const { interactionsFlow } = await import('./interactions-flow.ts');
   const { appearance } = await import('./appearance.ts');
   const admin = `${server.resolvedUrls?.local[0] ?? ''}admin/`;
   await publishFlow(browser, admin);
+  // Bloklardan önce: o akış bozuk bir diyagram bırakır, ardından yayın yapılamaz.
+  await interactionsFlow(browser, admin);
   await blocksFlow(browser, admin);
   await appearance(browser, admin);
   console.log('Uçtan uca testler geçti.');

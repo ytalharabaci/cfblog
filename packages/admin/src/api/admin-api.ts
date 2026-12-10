@@ -1,4 +1,5 @@
 import {
+  type CommentStatus,
   type CreateMediaInput,
   type CreatePostInput,
   type CreateTermInput,
@@ -6,15 +7,19 @@ import {
   mediaFileKey,
   MEDIA_MIME,
   mediaSchema,
+  moderatedCommentSchema,
   type Post,
   postSchema,
   type PostStatus,
   postSummarySchema,
   type PostType,
+  type PublicComment,
+  publicCommentSchema,
   type SiteData,
   siteDataSchema,
   type SiteSettings,
   siteSettingsSchema,
+  siteStatsSchema,
   type Term,
   termSchema,
   type UpdatePostInput,
@@ -27,7 +32,31 @@ const postListSchema = z.object({
   items: z.array(postSummarySchema),
   nextCursor: z.string().nullable(),
 });
-const exportPageSchema = z.object({ items: z.array(postSchema), next: z.string().nullable() });
+const exportPage = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item), next: z.string().nullable() });
+const postPageSchema = exportPage(postSchema);
+const commentPageSchema = exportPage(publicCommentSchema);
+const commentListSchema = z.object({
+  items: z.array(moderatedCommentSchema),
+  nextCursor: z.string().nullable(),
+});
+const statsSchema = z.object({ configured: z.boolean(), stats: siteStatsSchema.nullable() });
+const scheduleSchema = z.object({
+  items: z.array(z.object({ id: z.string(), title: z.string(), isReady: z.boolean() })),
+});
+
+/** Derleme verisi sayfa sayfa gelir; hepsini toplar. */
+async function readAll<T>(
+  load: (after: string) => Promise<{ readonly items: T[]; readonly next: string | null }>,
+): Promise<readonly T[]> {
+  const all: T[] = [];
+  for (let after: string | null = ''; after !== null;) {
+    const page: { readonly items: T[]; readonly next: string | null } = await load(after);
+    all.push(...page.items);
+    after = page.next;
+  }
+  return all;
+}
 
 export interface PostFilter {
   readonly type: PostType;
@@ -50,18 +79,33 @@ export function createAdminApi(client: ApiClient) {
       client.put(`/posts/${id}`, input, postSchema),
 
     siteData: (): Promise<SiteData> => client.get('/site/data', siteDataSchema),
-    async publishedPosts(): Promise<readonly Post[]> {
-      const posts: Post[] = [];
-      for (let after: string | null = ''; after !== null;) {
-        const page: z.infer<typeof exportPageSchema> = await client.get(
-          `/site/posts?after=${encodeURIComponent(after)}`,
-          exportPageSchema,
-        );
-        posts.push(...page.items);
-        after = page.next;
-      }
-      return posts;
+    publishedPosts: (withScheduled: boolean): Promise<readonly Post[]> =>
+      readAll((after) =>
+        client.get(
+          `/site/posts?scheduled=${withScheduled}&after=${encodeURIComponent(after)}`,
+          postPageSchema,
+        ),
+      ),
+    approvedComments: (): Promise<readonly PublicComment[]> =>
+      readAll((after) =>
+        client.get(`/site/comments?after=${encodeURIComponent(after)}`, commentPageSchema),
+      ),
+
+    listComments(status: CommentStatus, cursor?: string) {
+      const query = new URLSearchParams({ status });
+      if (cursor) query.set('cursor', cursor);
+      return client.get(`/comments?${query}`, commentListSchema);
     },
+    async setCommentStatus(id: string, status: CommentStatus): Promise<void> {
+      await client.send(`/comments/${id}`, { method: 'PATCH', json: { status } });
+    },
+    async deleteComment(id: string): Promise<void> {
+      await client.send(`/comments/${id}`, { method: 'DELETE' });
+    },
+    stats: () => client.get('/stats', statsSchema),
+    /** Zamanlanmış yazılar ve yayına hazır olup olmadıkları. */
+    schedule: async () => (await client.get('/deploy/schedule', scheduleSchema)).items,
+
     saveSettings: (settings: SiteSettings): Promise<SiteSettings> =>
       client.put('/site/settings', settings, siteSettingsSchema),
 

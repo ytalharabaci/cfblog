@@ -103,10 +103,11 @@ describe('DeployService', () => {
       finish: async (_id, _at, error) => void finished.push(error),
     };
     const deployer: VersionDeployer = {
-      deploy: async ({ id }) => {
+      upload: async ({ id }) => {
         if (options.fail) throw new Error('olmadı');
-        deployed.push(id);
+        return id;
       },
+      activate: async (id) => void deployed.push(id),
     };
     const service = new DeployService({
       log,

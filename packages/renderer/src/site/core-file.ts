@@ -23,6 +23,8 @@ export interface CoreSources {
   readonly blockStyles: string;
   /** Island'ları yükleyen küçük script. */
   readonly loader: string;
+  /** Okunmayı bildiren script; sayfanın tek Worker isteğini yapar. */
+  readonly visit: string;
   readonly islands: Readonly<Record<string, string>>;
 }
 
@@ -30,6 +32,7 @@ export interface CoreSources {
 export interface CoreUrls {
   readonly blockStyles: string;
   readonly loader: string;
+  readonly visit: string;
   readonly islands: Readonly<Record<string, string>>;
 }
 
@@ -50,6 +53,7 @@ export async function placeCoreFiles(
     urls: {
       blockStyles: await place('blocks', 'css', sources.blockStyles),
       loader: await place('loader', 'js', sources.loader),
+      visit: await place('visit', 'js', sources.visit),
       islands,
     },
     files,

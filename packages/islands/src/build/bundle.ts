@@ -3,16 +3,20 @@ import { rolldown } from 'rolldown';
 
 export interface IslandBundle {
   readonly loader: string;
+  readonly visit: string;
   readonly islands: Readonly<Record<string, string>>;
 }
 
-const ISLANDS = ['code', 'tabs', 'embed', 'zoom', 'search'] as const;
+const ISLANDS = ['code', 'tabs', 'embed', 'zoom', 'search', 'comments', 'like'] as const;
 
 /** Her island'ı bağımsız, küçültülmüş tek bir dosyaya çevirir. */
 export async function bundleIslands(): Promise<IslandBundle> {
-  const [loader, ...codes] = await Promise.all(['loader', ...ISLANDS].map(bundleEntry));
+  const [loader, visit, ...codes] = await Promise.all(
+    ['loader', 'visit', ...ISLANDS].map(bundleEntry),
+  );
   return {
     loader: loader ?? '',
+    visit: visit ?? '',
     islands: Object.fromEntries(ISLANDS.map((name, index) => [name, codes[index] ?? ''])),
   };
 }

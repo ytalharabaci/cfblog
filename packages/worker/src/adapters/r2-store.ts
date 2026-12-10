@@ -9,6 +9,7 @@ import {
 } from '@cfblog/core';
 
 const RELEASE_KEY = 'system/release.json';
+const STATS_KEY = 'system/stats.json';
 const manifestKey = (deployId: string) => `system/manifests/${deployId}.json`;
 
 export class R2MediaFiles implements MediaFileStore {
@@ -65,6 +66,16 @@ export class R2SystemStore implements ReleaseReader, ManifestReader {
 
   async writeManifest(deployId: string, body: ReadableStream): Promise<void> {
     await this.#bucket.put(manifestKey(deployId), body, {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  }
+
+  async readStats(): Promise<string | null> {
+    return (await (await this.#bucket.get(STATS_KEY))?.text()) ?? null;
+  }
+
+  async writeStats(json: string): Promise<void> {
+    await this.#bucket.put(STATS_KEY, json, {
       httpMetadata: { contentType: 'application/json' },
     });
   }

@@ -102,6 +102,7 @@ export const demoSnapshot: SiteSnapshot = {
   }),
   terms,
   media: [],
+  comments: [],
   redirects: [{ fromPath: '/blog/eski-adres/', toPath: '/blog/merhaba-dunya/', code: 301 }],
   posts: [
     post({

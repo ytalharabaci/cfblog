@@ -5,7 +5,8 @@ export type DomainErrorCode =
   | 'not_found'
   | 'conflict'
   | 'unavailable'
-  | 'upstream';
+  | 'upstream'
+  | 'rate_limited';
 
 export abstract class DomainError extends Error {
   abstract readonly code: DomainErrorCode;
@@ -52,6 +53,11 @@ export class ConflictError extends DomainError {
 export class UnavailableError extends DomainError {
   override readonly name = 'UnavailableError';
   readonly code = 'unavailable';
+}
+
+export class RateLimitError extends DomainError {
+  override readonly name = 'RateLimitError';
+  readonly code = 'rate_limited';
 }
 
 /** Dış servis (Cloudflare API) isteği reddetti. */

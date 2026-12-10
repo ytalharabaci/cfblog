@@ -136,7 +136,7 @@ describe('DraftSession', () => {
     const session = open();
     expect(await session.save()).toBe(true);
     expect(updates).toEqual([]);
-    expect(await session.save('published')).toBe(true);
+    expect(await session.save({ status: 'published' })).toBe(true);
     expect(updates).toMatchObject([{ status: 'published' }]);
   });
 

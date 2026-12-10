@@ -44,7 +44,7 @@ Ziyaretçi ─┬─► HTML/CSS/JS/feed/sitemap/search-index → Workers Static
 Admin ──► /admin/* (SPA, static assets, Access arkasında)
           └─► /admin/api/* → Worker (JWT doğrulama) → D1 / R2 / Cloudflare API (deploy aracısı)
 
-Cron ──► zamanlanmış paketleri deploy et · saatlik istatistik özeti
+Cron ──► zamanlanmış sürümleri yayına al · saatlik istatistik özeti
 ```
 
 ### Cloudflare bileşenleri
@@ -54,7 +54,7 @@ Cron ──► zamanlanmış paketleri deploy et · saatlik istatistik özeti
 | Worker (Hono) | `/api/*`, `/admin/api/*`, cron, deploy aracısı |
 | Static Assets | Public site + admin SPA + çekirdek island scriptleri + tema dosyaları |
 | D1 | Tek gerçeklik kaynağı: içerik, yorum, beğeni, ayarlar, yönlendirmeler |
-| R2 | `media/` (görseller), `themes/` (yüklenen paketler), `system/` (Worker paketi, `release.json`, yayın manifestleri), `pending/` (zamanlanmış yayın paketleri), `backups/` |
+| R2 | `media/` (görseller), `themes/` (yüklenen paketler), `system/` (Worker paketi, `release.json`, yayın manifestleri, `stats.json`), `backups/` |
 | Analytics Engine | Okunma, referrer, ülke, cihaz bilgisi (D1'e okunma yazılmaz) |
 | Email Routing `send_email` | Yalnızca yöneticinin **doğrulanmış** adresine bildirim gönderir. Binding `destination_address` ile tek adrese kilitlenir. |
 | Turnstile | Yorum ve beğeni bot koruması |
@@ -166,7 +166,7 @@ likes         (post_id, visitor_hash, created_at, PK(post_id, visitor_hash))
 media         (id, r2_base_key, mime, width, height, variants_json, alt, created_at)
 redirects     (from_path PK, to_path, code 301|302)
 deploys       (id, kind publish|rebuild|scheduled|theme, status, files_changed, started_at, finished_at, error)
-pending_bundles (id, post_id, publish_at, r2_prefix, base_deploy_id)
+pending_versions (id, post_id, post_version, publish_at, base_deploy_id, version_id, files_changed, problem, created_at)
 webhooks      (id, event, url, secret, active)
 ```
 
@@ -182,11 +182,13 @@ webhooks      (id, event, url, secret, active)
 
 | Uç | Görev |
 |---|---|
-| `POST /api/hit` `{slug}` | Analytics Engine'e 1 veri noktası yazar. Yanıt: `{likes, liked, commentsEnabled, likesEnabled, newComments[]}`. D1 sonucu yazı başına 60 saniye cache'lenir. |
-| `POST /api/like` `{slug, turnstileToken}` | `visitor_hash = SHA-256(IP + UA + site_salt)`, `likes` tablosuna `INSERT OR IGNORE`, `post_stats` sayacını artırır. |
+| `POST /api/hit` `{postId, since, referrer}` | Analytics Engine'e 1 veri noktası yazar. Yanıt: `{likes, commentsEnabled, likesEnabled, newComments[]}`; kişiye özel değildir, 60 saniye cache'lenir. `since` sayfadaki en yeni yorumun onay tarihidir. "Beğendim" bilgisi tarayıcıda tutulur. |
+| `POST /api/like` `{postId, turnstileToken}` | `visitor_hash = SHA-256(IP + UA + site_salt)`, `likes` tablosuna `INSERT OR IGNORE`, `post_stats` sayacını artırır. |
 | `POST /api/comments` | Turnstile doğrulaması + IP özeti başına son 10 dakikadaki yorum sayısı sınırı (yalnızca okuma) + kara liste kontrolü. Yorum `pending` olarak kaydedilir, yöneticiye bildirim `ctx.waitUntil` içinde gönderilir. Yanıt `{id, editKey}` içerir. |
-| `PATCH/DELETE /api/comments/:id` | `editKey` ile, gönderimden sonraki 15 dakika içinde. |
+| `PATCH/DELETE /api/comments/:id` | `X-Edit-Key` başlığıyla, gönderimden sonraki 15 dakika içinde. Düzeltilen yorum yeniden onaya düşer. |
 
+- Onaylı yorumlar derlemede sayfaya yazılır; son yayından sonra onaylananlar `/api/hit` yanıtıyla gelir. Yanıtlar tek seviyedir.
+- Turnstile anahtarı (site ayarı), `TURNSTILE_SECRET` veya `SITE_SALT` eksikse yorum ve beğeni kapalıdır. Turnstile scripti ancak ziyaretçi form veya beğeni düğmesini kullanınca yüklenir; §12'deki üçüncü taraf sınırının tek istisnasıdır.
 - Yorumlar **düz metindir**. Markdown veya HTML kabul edilmez. İstemci tarafında yalnızca `textContent` ile basılır. URL'ler `rel="nofollow ugc noopener"` ile bağlantıya çevrilir, paragraflar satır boşluğundan ayrılır.
 - Yorumlar kapalıysa (genel ayar, yazı ayarı veya "X günden eski yazılar" kuralı) API reddeder. Bu kontrol her zaman sunucu tarafında yapılır.
 
@@ -200,12 +202,14 @@ Yazılar (CRUD, sürümler, çöp kutusu), terimler, medya yükleme, yorum moder
 - `PUT /admin/api/deploy/manifests/:id`: Yayının manifestini R2'ye yazar.
 - `POST /admin/api/deploy/finalize`: Arada başka yayın olduysa 409 döner. Worker paketini R2'deki `system/worker/<ver>/` klasöründen akıtır; binding'leri `inherit` olarak sayıp `bindings_inherit=strict` ile yeni sürümü yükler ve deploy eder.
 
+- `GET/POST/DELETE /admin/api/deploy/schedule`: Zamanlanmış sürümlerin durumu, yüklenmesi ve silinmesi.
+
 Cloudflare API token'ı yalnızca **Workers Scripts: Edit** iznine sahiptir, secret olarak saklanır ve hiçbir yanıtta dönmez.
 
 ### Cron
 
-- Her 5 dakikada bir, zamanı gelen `pending_bundles` kayıtlarını deploy eder. Bu paketler tarayıcıda önceden derlenmiştir, cron render yapmaz. Arada başka bir yayın olduysa admin paneli bekleyen paketleri yeniden derler.
-- Saatte bir, Analytics Engine'den okunma toplamlarını alır ve admin istatistik cache'ine yazar.
+- Her 5 dakikada bir, zamanı gelen `pending_versions` kayıtlarını yayına alır. Panel zamanlarken siteyi o andaki haliyle derleyip **yayına alınmamış bir Worker sürümü** olarak yükler; cron yalnızca `deployments` isteği atar. Sürümler zincirdir (`base_deploy_id`): araya başka bir yayın girdiyse veya yazı değiştiyse sürüm geçersizdir, **asla yayınlanmaz**, sahibine e-posta gider. Panel her yayından sonra bekleyenleri yeniden hazırlar.
+- Saatte bir, Analytics Engine'den okunma toplamlarını alır ve R2'deki `system/stats.json` dosyasına yazar. Bunun için yalnızca `Account Analytics: Read` izinli ayrı bir token (`CF_ANALYTICS_TOKEN`) kullanılır; yoksa istatistik ekranı kapalıdır.
 
 ---
 
@@ -346,7 +350,7 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 
 - Admin'de Access JWT doğrulaması (§2.3). JWT'deki e-posta, `OWNER_EMAIL` secret'ındaki blog sahibinin adresiyle aynı olmalıdır. Başka her e-posta 403 alır.
 - İlk kurulum ekranı `/admin/setup` adresindedir, yani Access arkasındadır. `TEAM_DOMAIN`, `POLICY_AUD` veya `OWNER_EMAIL` tanımlı değilse admin tamamen kilitli kalır ve yalnızca kurulum talimatı gösterir. `workers.dev` adresi kapatılır veya Access ile korunur.
-- CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
+- CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
 - Ziyaretçi verisi: IP adresi hiçbir zaman ham olarak saklanmaz, yalnızca tuzlanmış (salted) SHA-256 özeti tutulur. `site_salt` kurulumda üretilen bir secret'tır.
 - Secret'lar (API token, Turnstile secret key, salt) yalnızca Worker secret'ı olarak saklanır, D1'e, R2'ye veya log'lara yazılmaz.
 - KVKK: yorum formunda kısa bir bilgilendirme metni ve gizlilik politikası bağlantısı bulunur. Kurulumda örnek bir gizlilik sayfası otomatik oluşturulur.

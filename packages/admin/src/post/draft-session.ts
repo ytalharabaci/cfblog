@@ -1,7 +1,13 @@
-import type { Post, PostStatus, UpdatePostInput } from '@cfblog/core';
+import type { Post, UpdatePostInput } from '@cfblog/core';
 import { ApiError } from '../api/client.ts';
 
-export type DraftForm = Pick<Post, 'title' | 'slug' | 'excerpt' | 'contentMd' | 'termIds'>;
+export type DraftForm = Pick<
+  Post,
+  'title' | 'slug' | 'excerpt' | 'contentMd' | 'termIds' | 'commentsEnabled' | 'likesEnabled'
+>;
+
+/** Yazının metniyle birlikte değişen yayın durumu. */
+export type StatusChange = Partial<Pick<Post, 'status' | 'publishedAt'>>;
 
 export type SaveState = 'saved' | 'dirty' | 'saving' | 'error' | 'conflict';
 
@@ -78,19 +84,21 @@ export class DraftSession {
   }
 
   /** Kaydeder; isteğe bağlı olarak durumu da değiştirir. Başarılıysa `true`. */
-  async save(status?: PostStatus): Promise<boolean> {
+  async save(change: StatusChange = {}): Promise<boolean> {
     clearTimeout(this.#autosave);
     this.#autosave = undefined;
     while (this.#saving) await this.#saving;
     if (this.#snapshot.state === 'conflict') return false;
 
     const { post, form } = this.#snapshot;
-    const changesStatus = status !== undefined && status !== post.status;
+    const changesStatus =
+      (change.status !== undefined && change.status !== post.status) ||
+      (change.publishedAt !== undefined && change.publishedAt !== post.publishedAt);
     if (!changesStatus && sameForm(form, formOf(post))) {
       this.#markSaved();
       return true;
     }
-    this.#saving = this.#send(post, form, changesStatus ? status : undefined).finally(() => {
+    this.#saving = this.#send(post, form, changesStatus ? change : {}).finally(() => {
       this.#saving = null;
     });
     return this.#saving;
@@ -106,13 +114,13 @@ export class DraftSession {
     if (post.status === 'draft' && state === 'dirty') void this.save();
   }
 
-  async #send(post: Post, form: DraftForm, status: PostStatus | undefined): Promise<boolean> {
+  async #send(post: Post, form: DraftForm, change: StatusChange): Promise<boolean> {
     this.#set({ state: 'saving', error: '' });
     try {
       const saved = await this.#deps.update(post.id, {
         ...form,
         version: post.version,
-        ...(status !== undefined && { status }),
+        ...change,
       });
       const current = this.#snapshot.form;
       if (sameForm(current, form)) {
@@ -169,8 +177,9 @@ export class DraftSession {
   }
 }
 
-function formOf({ title, slug, excerpt, contentMd, termIds }: Post): DraftForm {
-  return { title, slug, excerpt, contentMd, termIds };
+function formOf(post: Post): DraftForm {
+  const { title, slug, excerpt, contentMd, termIds, commentsEnabled, likesEnabled } = post;
+  return { title, slug, excerpt, contentMd, termIds, commentsEnabled, likesEnabled };
 }
 
 function sameForm(a: DraftForm, b: DraftForm): boolean {
@@ -179,6 +188,8 @@ function sameForm(a: DraftForm, b: DraftForm): boolean {
     a.slug === b.slug &&
     a.excerpt === b.excerpt &&
     a.contentMd === b.contentMd &&
+    a.commentsEnabled === b.commentsEnabled &&
+    a.likesEnabled === b.likesEnabled &&
     a.termIds.toSorted().join() === b.termIds.toSorted().join()
   );
 }

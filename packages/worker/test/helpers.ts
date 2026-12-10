@@ -1,3 +1,4 @@
+import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { generateKeyPair, type JWTPayload, SignJWT } from 'jose';
 import { migrate } from '../src/adapters/migrations.ts';
@@ -14,7 +15,7 @@ export const otherKeys = await generateKeyPair('RS256');
 export const app = createApp({ keySetFor: () => async () => keys.publicKey });
 export const bucket = env.BUCKET;
 export const API_TOKEN = 'cok-gizli-token';
-const appEnv = {
+export const appEnv = {
   DB: db,
   BUCKET: bucket,
   TEAM_DOMAIN,
@@ -23,6 +24,8 @@ const appEnv = {
   CF_API_TOKEN: API_TOKEN,
   CF_ACCOUNT_ID: 'a'.repeat(32),
   CF_SCRIPT_NAME: 'cfblog',
+  SITE_SALT: 'tuz',
+  TURNSTILE_SECRET: 'turnstile-gizli',
 };
 
 export interface TokenOptions {
@@ -62,6 +65,7 @@ export async function request(
     const text = typeof init.body === 'string' ? init.body : JSON.stringify(init.body);
     headers.set('Content-Length', String(new TextEncoder().encode(text).length));
   }
+  const context = createExecutionContext();
   const response = await app.request(
     path,
     {
@@ -72,8 +76,10 @@ export async function request(
       }),
     },
     init.env ?? appEnv,
+    context,
   );
   const text = await response.text();
+  await waitOnExecutionContext(context);
   let body: unknown = text;
   if (response.headers.get('Content-Type')?.includes('json')) body = JSON.parse(text);
   return { status: response.status, headers: response.headers, body };
@@ -83,11 +89,22 @@ export async function request(
 export async function resetDatabase(): Promise<void> {
   await migrate(db);
   await db.batch(
-    ['redirects', 'post_revisions', 'posts', 'terms', 'media', 'deploys', 'site_settings'].map(
-      (table) =>
-        db.prepare(
-          `DELETE FROM ${table}${table === 'site_settings' ? " WHERE key <> 'schema_version'" : ''}`,
-        ),
+    [
+      'pending_versions',
+      'comments',
+      'likes',
+      'post_stats',
+      'redirects',
+      'post_revisions',
+      'posts',
+      'terms',
+      'media',
+      'deploys',
+      'site_settings',
+    ].map((table) =>
+      db.prepare(
+        `DELETE FROM ${table}${table === 'site_settings' ? " WHERE key <> 'schema_version'" : ''}`,
+      ),
     ),
   );
 }

@@ -28,19 +28,30 @@ export type Release = z.infer<typeof releaseSchema>;
 export const deployKindSchema = z.enum(['publish', 'rebuild', 'scheduled', 'theme']);
 export type DeployKind = z.infer<typeof deployKindSchema>;
 
-export const finalizeDeployInputSchema = z.object({
+const builtVersionSchema = z.object({
   deployId: z.uuid(),
   /** Derleme başladığında yayında olan sürüm; `null` ise henüz hiç yayın yapılmamış. */
   baseDeployId: z.string().nullable(),
   releaseId: z.string().min(1),
-  kind: deployKindSchema,
   filesChanged: z.number().int().nonnegative(),
   /** Cloudflare'in dosya yüklemesi bitince verdiği jeton. */
   completionToken: z.string().min(1).max(10_000),
   headers: z.string().max(100_000),
   redirects: z.string().max(500_000),
 });
+
+export const finalizeDeployInputSchema = builtVersionSchema.extend({
+  kind: deployKindSchema.exclude(['scheduled']),
+});
 export type FinalizeDeployInput = z.infer<typeof finalizeDeployInputSchema>;
+
+export const scheduleVersionInputSchema = builtVersionSchema.extend({
+  postId: z.string().min(1),
+  /** Derlenen yazının sürümü. */
+  postVersion: z.number().int().positive(),
+});
+export type ScheduleVersionInput = z.infer<typeof scheduleVersionInputSchema>;
+export type BuiltVersion = z.infer<typeof builtVersionSchema>;
 
 /** Ücretsiz planda sürüm başına dosya sınırı 20.000'dir. */
 export const MAX_SITE_FILES = 20_000;
