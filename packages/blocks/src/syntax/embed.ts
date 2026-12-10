@@ -1,3 +1,4 @@
+import { parseAttributes } from './attributes.ts';
 import { lineStart, oneLine } from './container.ts';
 import type { BlockSyntax } from './types.ts';
 
@@ -80,14 +81,4 @@ export function writeEmbed(target: EmbedTarget, title: string): string {
   const titlePart = safeTitle ? ` title="${safeTitle}"` : '';
   if (target.provider === 'youtube') return `::youtube{id=${target.id}${titlePart}}`;
   return `::embed{url="${embedHref(target)}"${titlePart}}`;
-}
-
-/** `ad=değer ad="boşluklu değer"` */
-function parseAttributes(source: string): Readonly<Record<string, string>> {
-  const attributes: Record<string, string> = {};
-  for (const match of source.matchAll(/([a-z]+)=(?:"([^"]*)"|([^\s"]+))/g)) {
-    const name = match[1];
-    if (name !== undefined) attributes[name] ??= match[2] ?? match[3] ?? '';
-  }
-  return attributes;
 }

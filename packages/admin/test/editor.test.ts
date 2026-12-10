@@ -24,6 +24,7 @@ const SAFE: Record<string, string> = {
     ':::detay Aç\n:::ipucu\n```md\n:::not\n:::\n```\n:::\n\n:::tabs\n@tab Bir\nx\n\n| a |\n| - |\n| b |\n@tab İki\n- y\n:::\n:::\n\nson',
   'alıntıda kutu': '> :::not\n> c\n> :::',
   video: '::youtube{id=dQw4w9WgXcQ title="Örnek"}\n\n::embed{url="https://vimeo.com/76979871"}',
+  'eklenti bloğu': 'önce\n\n::galeri{ad="a b" n=3}\n\n- liste\n\n::bos{}',
   'bağlantı olan gömme': '::embed{url="https://ornek.com/a?b=1&c=2"}',
   dipnot: 'a[^1] b[^iki]\n\n[^iki]: İkinci\n\n    - madde\n\n[^1]: Birinci `kod`\n\nson',
   'kapanmamış blok': ':::not\nkapanmadı',

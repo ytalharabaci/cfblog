@@ -9,6 +9,14 @@ export type SiteManifest = Readonly<
   Record<string, { readonly hash: string; readonly size: number }>
 >;
 
+/** Bir yayının kaydı: siteyi aynen yeniden yayınlamaya yeter. */
+export const deployRecordSchema = z.object({
+  files: siteManifestSchema,
+  headers: z.string(),
+  redirects: z.string(),
+});
+export type DeployRecord = z.infer<typeof deployRecordSchema>;
+
 /** Kurulu Worker sürümü. Kurulum aracı yazar, yayın akışı yalnızca okur. */
 export const releaseSchema = z.object({
   id: z.string().min(1),
@@ -24,6 +32,21 @@ export const releaseSchema = z.object({
   files: siteManifestSchema,
 });
 export type Release = z.infer<typeof releaseSchema>;
+
+/** Kurulumda belirlenen adresler; ilk kurulum ekranı kullanır. Kurulum aracı yazar. */
+export const installInfoSchema = z.object({
+  baseUrl: z.string(),
+  mediaBaseUrl: z.string(),
+  turnstileSiteKey: z.string(),
+});
+export type InstallInfo = z.infer<typeof installInfoSchema>;
+
+/** `needed`: henüz hiç yayın yapılmamış. */
+export const setupStateSchema = z.object({
+  needed: z.boolean(),
+  install: installInfoSchema.nullable(),
+});
+export type SetupState = z.infer<typeof setupStateSchema>;
 
 export const deployKindSchema = z.enum(['publish', 'rebuild', 'scheduled', 'theme']);
 export type DeployKind = z.infer<typeof deployKindSchema>;

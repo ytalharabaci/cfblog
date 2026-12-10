@@ -3,7 +3,14 @@ import { ApiError } from '../api/client.ts';
 
 export type DraftForm = Pick<
   Post,
-  'title' | 'slug' | 'excerpt' | 'contentMd' | 'termIds' | 'commentsEnabled' | 'likesEnabled'
+  | 'title'
+  | 'slug'
+  | 'excerpt'
+  | 'contentMd'
+  | 'coverMediaId'
+  | 'termIds'
+  | 'commentsEnabled'
+  | 'likesEnabled'
 >;
 
 /** Yazının metniyle birlikte değişen yayın durumu. */
@@ -178,8 +185,18 @@ export class DraftSession {
 }
 
 function formOf(post: Post): DraftForm {
-  const { title, slug, excerpt, contentMd, termIds, commentsEnabled, likesEnabled } = post;
-  return { title, slug, excerpt, contentMd, termIds, commentsEnabled, likesEnabled };
+  const { title, slug, excerpt, contentMd, coverMediaId, termIds } = post;
+  const { commentsEnabled, likesEnabled } = post;
+  return {
+    title,
+    slug,
+    excerpt,
+    contentMd,
+    coverMediaId,
+    termIds,
+    commentsEnabled,
+    likesEnabled,
+  };
 }
 
 function sameForm(a: DraftForm, b: DraftForm): boolean {
@@ -188,6 +205,7 @@ function sameForm(a: DraftForm, b: DraftForm): boolean {
     a.slug === b.slug &&
     a.excerpt === b.excerpt &&
     a.contentMd === b.contentMd &&
+    a.coverMediaId === b.coverMediaId &&
     a.commentsEnabled === b.commentsEnabled &&
     a.likesEnabled === b.likesEnabled &&
     a.termIds.toSorted().join() === b.termIds.toSorted().join()

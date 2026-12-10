@@ -18,6 +18,7 @@ export const API_TOKEN = 'cok-gizli-token';
 export const appEnv = {
   DB: db,
   BUCKET: bucket,
+  MEDIA: env.MEDIA,
   TEAM_DOMAIN,
   POLICY_AUD,
   OWNER_EMAIL,
@@ -100,6 +101,8 @@ export async function resetDatabase(): Promise<void> {
       'terms',
       'media',
       'deploys',
+      'packages',
+      'webhooks',
       'site_settings',
     ].map((table) =>
       db.prepare(

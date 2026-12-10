@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  DEFAULT_THEME,
+  packageNameSchema,
+  packageRefSchema,
+  packageValuesSchema,
+} from './package.ts';
 
 function doesNotThrow(check: () => unknown): boolean {
   try {
@@ -58,6 +64,11 @@ export const siteSettingsSchema = z.object({
     .default(''),
   /** Yorum formunda bağlantı verilen gizlilik sayfası. */
   privacyUrl: z.literal('').or(menuUrlSchema).default(''),
+  theme: packageRefSchema.default({ name: DEFAULT_THEME, version: null }),
+  /** Açık eklentiler. */
+  plugins: z.array(packageRefSchema).max(50).default([]),
+  /** Tema ve eklentilerin ayarları; anahtar paketin adıdır. */
+  packageSettings: z.record(packageNameSchema, packageValuesSchema).default({}),
   menus: z.record(z.string(), z.array(menuItemSchema)).default({}),
 });
 

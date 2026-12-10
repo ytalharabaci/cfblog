@@ -1,7 +1,66 @@
 {
   "name": "minimal",
+  "title": "Minimal",
+  "description": "Sade, metin odaklı.",
   "version": "0.1.0",
   "author": "cfblog",
   "engine": "^0.1.0",
-  "type": "theme"
+  "type": "theme",
+  "settings": {
+    "accent": {
+      "type": "color",
+      "label": "Vurgu rengi (açık mod)",
+      "hint": "Bağlantı ve düğmeler. Beyaz zeminde okunaklı, koyu bir renk seçin.",
+      "default": "#0b57d0"
+    },
+    "accent_dark": {
+      "type": "color",
+      "label": "Vurgu rengi (koyu mod)",
+      "hint": "Koyu zeminde okunaklı, açık bir renk seçin.",
+      "default": "#8ab4f8"
+    },
+    "font": {
+      "type": "select",
+      "label": "Yazı tipi",
+      "options": [
+        {
+          "value": "system-ui",
+          "label": "Düz (sistem)"
+        },
+        {
+          "value": "serif",
+          "label": "Tırnaklı"
+        }
+      ],
+      "default": "system-ui"
+    },
+    "measure": {
+      "type": "range",
+      "label": "Metin genişliği",
+      "hint": "Bir satırdaki karakter sayısı.",
+      "min": 60,
+      "max": 80,
+      "unit": "ch",
+      "default": 68
+    },
+    "scale": {
+      "type": "select",
+      "label": "Başlık büyüklüğü",
+      "options": [
+        {
+          "value": "1.2",
+          "label": "Küçük"
+        },
+        {
+          "value": "1.25",
+          "label": "Orta"
+        },
+        {
+          "value": "1.333",
+          "label": "Büyük"
+        }
+      ],
+      "default": "1.25"
+    }
+  }
 }

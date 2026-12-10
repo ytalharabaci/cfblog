@@ -1,8 +1,10 @@
 import { type Editor, useEditorState } from '@tiptap/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadPluginBlocks } from '../packages/plugin-blocks.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import {
   type BlockSettings,
+  type InsertableBlock,
   INSERTABLE_BLOCKS,
   SETTINGS,
   TAB_TOOLS,
@@ -125,6 +127,11 @@ const ALL_SETTINGS: readonly BlockSettings[] = [ALT_TEXT, ...SETTINGS];
 export function Toolbar({ editor, onPickImage }: ToolbarProps) {
   const [settings, setSettings] = useState<BlockSettings | null>(null);
   const [picking, setPicking] = useState(false);
+  const [pluginBlocks, setPluginBlocks] = useState<readonly InsertableBlock[]>([]);
+  useEffect(() => {
+    // Yüklenemezse yalnızca eklenti blokları listede görünmez.
+    loadPluginBlocks().then(setPluginBlocks, () => undefined);
+  }, []);
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -200,7 +207,7 @@ export function Toolbar({ editor, onPickImage }: ToolbarProps) {
       )}
       {picking && (
         <BlockPicker
-          blocks={INSERTABLE_BLOCKS}
+          blocks={[...INSERTABLE_BLOCKS, ...pluginBlocks]}
           onPick={(block) => {
             setPicking(false);
             block.insert(editor);

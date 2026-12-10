@@ -6,6 +6,7 @@ const formSchema = z.object({
   slug: z.string(),
   excerpt: z.string(),
   contentMd: z.string(),
+  coverMediaId: z.string().nullable().default(null),
   termIds: z.array(z.string()),
   commentsEnabled: z.boolean().nullable().default(null),
   likesEnabled: z.boolean().nullable().default(null),

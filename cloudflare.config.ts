@@ -6,6 +6,9 @@ export default defineConfig({
     name: 'cfblog',
     compatibilityDate: '2026-11-01',
     entrypoint,
+    // Access yalnızca kendi alan adını korur; workers.dev adresi açık kalmamalı.
+    workersDev: false,
+    previewUrls: false,
     assets: {
       // Public sayfalar Worker çalıştırmaz; kota dolsa bile site açık kalır.
       runWorkerFirst: ['/api/*', '/admin/api/*'],
@@ -18,7 +21,10 @@ export default defineConfig({
     ],
     env: {
       DB: bindings.d1({ name: 'cfblog' }),
+      // Dışarıya kapalı: yayın kayıtları, Worker paketi, temalar.
       BUCKET: bindings.r2({ name: 'cfblog' }),
+      // Görseller; kendi alan adından herkese açık sunulur.
+      MEDIA: bindings.r2({ name: 'cfblog-media' }),
       ANALYTICS: bindings.analyticsEngineDataset({ name: 'cfblog_hits' }),
       MAILER: bindings.sendEmail(),
       // Kurulum aracı yazar. Tanımlı değilse yönetim API'si kilitli kalır.

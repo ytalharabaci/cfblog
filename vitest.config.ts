@@ -7,7 +7,7 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['packages/{core,renderer,blocks,admin}/test/**/*.test.ts'],
+          include: ['packages/{core,renderer,blocks,admin,cli}/test/**/*.test.ts'],
         },
       },
       {

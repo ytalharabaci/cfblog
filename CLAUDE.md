@@ -13,7 +13,7 @@ Bu dosya projenin anayasasıdır. Mimari kararlar burada gerekçeleriyle yazıl�
 - İçerik, tarayıcıda çalışan bir **CMS** (admin paneli) ile yönetilir. "Yayınla" butonu sayfaları **tarayıcıda derler** ve yeni bir static assets sürümü olarak deploy eder.
 - WordPress benzeri özellikler: yorum, beğeni, okunma istatistiği, arama, kategoriler/etiketler, sabit sayfalar, zamanlanmış yayın, sürüm geçmişi, temalar ve eklenti paketleri.
 - **Hedef plan: Cloudflare Workers Free.** Her özellik ücretsiz planda çalışmak zorundadır. Ücretli plan gerektiren bir özellik ancak isteğe bağlı bir eklenti olarak, varsayılanda kapalı şekilde eklenebilir.
-- **Git yok:** Kurulan site hiçbir Git reposuna bağlı değildir. GitHub reposu yalnızca kaynak kodun ve sürüm paketlerinin (Releases) dağıtım yeridir.
+- **Git yok:** Kurulan site hiçbir Git reposuna bağlı değildir. GitHub reposu yalnızca kaynak kodun yeridir; sürümler `cfblog` npm paketiyle dağıtılır.
 - **Dil:** Baştan sona TypeScript. PHP yok, başka bir sunucu dili yok.
 
 ---
@@ -54,9 +54,10 @@ Cron ──► zamanlanmış sürümleri yayına al · saatlik istatistik özeti
 | Worker (Hono) | `/api/*`, `/admin/api/*`, cron, deploy aracısı |
 | Static Assets | Public site + admin SPA + çekirdek island scriptleri + tema dosyaları |
 | D1 | Tek gerçeklik kaynağı: içerik, yorum, beğeni, ayarlar, yönlendirmeler |
-| R2 | `media/` (görseller), `themes/` (yüklenen paketler), `system/` (Worker paketi, `release.json`, yayın manifestleri, `stats.json`), `backups/` |
+| R2 `cfblog-media` (`MEDIA`) | Yalnızca görseller. Özel alan adıyla herkese açıktır, başka hiçbir şey yazılmaz. |
+| R2 `cfblog` (`BUCKET`) | **Dışarıya kapalı:** `themes/` (yüklenen paketler), `system/` (Worker paketi, `release.json`, `install.json`, yayın manifestleri, `stats.json`) |
 | Analytics Engine | Okunma, referrer, ülke, cihaz bilgisi (D1'e okunma yazılmaz) |
-| Email Routing `send_email` | Yalnızca yöneticinin **doğrulanmış** adresine bildirim gönderir. Binding `destination_address` ile tek adrese kilitlenir. |
+| Email Routing `send_email` | Yalnızca yöneticinin **doğrulanmış** adresine bildirim gönderir. Binding `destination_address` ile tek adrese kilitlenir. Varsayılanda kapalıdır; alan adında Email Routing zaten açıksa kurulumda sorulur (açmak MX kayıtlarını değiştirir). |
 | Turnstile | Yorum ve beğeni bot koruması |
 | Access | `/admin` ve `/admin/api` koruması |
 | Cron Triggers | Zamanlanmış yayın, istatistik özeti |
@@ -103,13 +104,13 @@ cfblog/
 │  ├─ worker/                    # Hono uygulaması: api, admin-api, deploy aracısı, cron, adapter'lar
 │  ├─ admin/                     # React + Vite SPA: editör, medya, yorumlar, temalar, ayarlar, istatistik
 │  ├─ themes/                    # Dahili temalar (minimal, dergi, dokumantasyon), §10'daki paket formatında
-│  └─ cli/                       # npx cfblog install | update | backup | theme dev | theme pack
+│  └─ cli/                       # npx cfblog install | update | backup | restore
 ├─ migrations/                   # 0001_init.sql, 0002_… (yalnızca ileri yönlü)
 └─ docs/                         # Kurulum, tema geliştirme, eklenti formatı
 ```
 
 Bağımlılık yönü tek yönlüdür:
-`core ← renderer ← blocks ← (admin, worker, cli)`. `core` hiçbir pakete bağımlı olamaz. `worker`, `admin` paketini import edemez, `admin` de `worker` paketini import edemez. Ortak tipler `core` paketindedir.
+`core ← renderer ← blocks ← (admin, worker, cli)`. `core` hiçbir pakete bağımlı olamaz. `cli` yalnızca `core`'a bağımlıdır. `worker`, `admin` paketini import edemez, `admin` de `worker` paketini import edemez. Ortak tipler `core` paketindedir.
 
 ---
 
@@ -168,6 +169,7 @@ redirects     (from_path PK, to_path, code 301|302)
 deploys       (id, kind publish|rebuild|scheduled|theme, status, files_changed, started_at, finished_at, error)
 pending_versions (id, post_id, post_version, publish_at, base_deploy_id, version_id, files_changed, problem, created_at)
 webhooks      (id, event, url, secret, active)
+packages      (name, version, manifest_json, created_at, PK(name, version))  -- yüklenmiş tema ve eklentiler; dosyaları R2'de
 ```
 
 - Migration'lar `migrations/` klasöründe, yalnızca ileri yönlüdür. Worker ilk istekte `schema_version` değerine bakar ve eksik migration'ları uygular. Aynı anda iki migration çalışmasın diye `site_settings` tablosundaki bir kilit kaydı kullanılır.
@@ -199,10 +201,13 @@ Yazılar (CRUD, sürümler, çöp kutusu), terimler, medya yükleme, yorum moder
 - `GET /admin/api/deploy/base`: Son yayının kimliğini, kurulu sürümü ve korunan panel dosyalarını döner. Manifesti tarayıcı birleştirir.
 - `POST /admin/api/deploy/session`: Manifesti Cloudflare'e iletir (`assets-upload-session`), yüklenmesi gereken paketleri döner.
 - `POST /admin/api/deploy/upload`: Her çağrıda **tek bir paket** iletir. Gövde tarayıcıda base64'e çevrilmiş olarak gelir, Worker yalnızca stream eder.
-- `PUT /admin/api/deploy/manifests/:id`: Yayının manifestini R2'ye yazar.
+- `PUT /admin/api/deploy/manifests/:id`: Yayının manifestini, `_headers` ve `_redirects` içeriğiyle birlikte R2'ye yazar (`npx cfblog update` siteyi bununla korur).
+- `GET /admin/api/deploy/setup`: Hiç yayın yapılmadıysa `needed: true` ve kurulum aracının yazdığı adresler.
 - `POST /admin/api/deploy/finalize`: Arada başka yayın olduysa 409 döner. Worker paketini R2'deki `system/worker/<ver>/` klasöründen akıtır; binding'leri `inherit` olarak sayıp `bindings_inherit=strict` ile yeni sürümü yükler ve deploy eder.
 
 - `GET/POST/DELETE /admin/api/deploy/schedule`: Zamanlanmış sürümlerin durumu, yüklenmesi ve silinmesi.
+- `/admin/api/packages`: Tema ve eklenti paketleri. Zip `/:ad/:sürüm/file` ucundan Worker'da açılmadan R2'ye akıtılır; etkin paket silinemez.
+- `/admin/api/webhooks`: Webhook ekleme, silme, deneme. En fazla 5 `https` adresi; imza anahtarı yalnızca eklenirken döner. Gövde HMAC-SHA256 ile imzalanır, tekrar denenmez.
 
 Cloudflare API token'ı yalnızca **Workers Scripts: Edit** iznine sahiptir, secret olarak saklanır ve hiçbir yanıtta dönmez.
 
@@ -252,17 +257,21 @@ Her blok, blok kaydına (`createBlocks`) eklenen bir `RenderBlock` nesnesidir: `
 ├─ theme.json | plugin.json   # name, version, author, engine (çekirdek semver aralığı), type, settings şeması
 ├─ templates/                 # layout, index, post, page, archive, 404 (.liquid). Eksik olanlar varsayılan temadan alınır.
 ├─ partials/
-├─ blocks/                    # eklenti: blok render partial'ları
+├─ blocks/                    # eklenti: içerik bloğu şablonları (`::ad{…}`), manifestteki `blocks` ile tanımlanır
+├─ slots/                     # eklenti: sayfaya eklenen parçalar (head, post_end, footer)
 ├─ assets/                    # css, js, font, görsel
 ├─ locales/tr.json, en.json
 └─ screenshot.webp
 ```
 
-- Paket yüklenirken zod ile manifest doğrulaması, çekirdek sürüm uyumu kontrolü, izin verilen uzantı listesi (`.liquid .json .css .js .woff2 .webp .avif .svg .png`), dosya başına boyut sınırı ve zip-slip (yol geçişi) koruması uygulanır. JS içeren paketler için yükleme sırasında uyarı gösterilir.
-- Paketler R2'de `themes/<ad>/<sürüm>/` klasöründe saklanır. Etkinleştirilen temanın dosyaları sitede `/_theme/<ad>/<sürüm>/` altında, immutable cache başlığıyla yayınlanır.
-- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% islands %}`. Temalar yorum, beğeni veya SEO mantığını kendileri kurmaz.
-- `settings` şemasından admin'de form otomatik üretilir. Desteklenen tipler: `color`, `select`, `toggle`, `range`, `image`, `text`. Değerler D1'de saklanır, şablona `settings.*` olarak, sayfaya da CSS değişkeni olarak aktarılır.
+- Paket yüklenirken zod ile manifest doğrulaması, çekirdek sürüm uyumu kontrolü, izin verilen uzantı listesi (`.liquid .json .css .js .woff2 .webp .avif .svg .png`), dosya başına boyut sınırı ve zip-slip (yol geçişi) koruması uygulanır. JS içeren paketler için yükleme sırasında uyarı gösterilir. Bu denetimleri **panel** yapar; paket her kullanımda yeniden doğrulanır.
+- Paketler R2'de tek zip olarak (`themes/<ad>/<sürüm>/package.zip`) saklanır; zip'i panel açar. Yüklenmiş sürümün üzerine yazılmaz. Etkin paketlerin dosyaları sitede `/_theme/<ad>/<sürüm>-<özet>/` altında, immutable cache başlığıyla yayınlanır.
+- Temada olmayan şablon, metin ve dosyalar `minimal`'dan alınır. `assets/extend.css`, `minimal`'ın stilinin sonuna eklenir.
+- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% widgets "post_end" %}` (eklenti parçaları), `{% islands %}`. Temalar yorum, beğeni veya SEO mantığını kendileri kurmaz.
+- `settings` şemasından admin'de form otomatik üretilir. Desteklenen tipler: `color`, `select`, `toggle`, `range`, `image`, `text`. Değerler D1'de saklanır, şablona `settings.*` olarak, varsayılandan farklıysa temanın CSS dosyasına değişken olarak (`--theme-<ayar>`, eklentide `--<eklenti>-<ayar>`) yazılır. Serbest metin ve görsel CSS'e yazılmaz. Satır içi stil kullanılmaz (CSP).
 - Eklenti türleri: tema, içerik bloğu, widget, head/footer kod parçası. Sunucu tarafında mantık gerektiren entegrasyonlar eklentiyle değil webhook'larla yapılır.
+- Eklenti bloğunun çıktısı da sanitize edilir. Kapalı eklentinin bloğu düz metin olarak görünür. Eklentiler için CSP gevşetilmez; dış adresten script yüklenemez.
+- Rehber: `docs/tema-ve-eklenti.md`.
 - Dahili temalar da aynı formatta yazılır. Tema geliştiricileri için örnek olarak bunlara bakılır.
 
 ---
@@ -349,7 +358,7 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 ## 14. Güvenlik
 
 - Admin'de Access JWT doğrulaması (§2.3). JWT'deki e-posta, `OWNER_EMAIL` secret'ındaki blog sahibinin adresiyle aynı olmalıdır. Başka her e-posta 403 alır.
-- İlk kurulum ekranı `/admin/setup` adresindedir, yani Access arkasındadır. `TEAM_DOMAIN`, `POLICY_AUD` veya `OWNER_EMAIL` tanımlı değilse admin tamamen kilitli kalır ve yalnızca kurulum talimatı gösterir. `workers.dev` adresi kapatılır veya Access ile korunur.
+- İlk kurulum ekranı `/admin/#/setup` adresindedir, yani Access arkasındadır. `TEAM_DOMAIN`, `POLICY_AUD` veya `OWNER_EMAIL` tanımlı değilse admin tamamen kilitli kalır ve yalnızca kurulum talimatı gösterir. `workers.dev` adresi kapatılır veya Access ile korunur.
 - CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
 - Ziyaretçi verisi: IP adresi hiçbir zaman ham olarak saklanmaz, yalnızca tuzlanmış (salted) SHA-256 özeti tutulur. `site_salt` kurulumda üretilen bir secret'tır.
 - Secret'lar (API token, Turnstile secret key, salt) yalnızca Worker secret'ı olarak saklanır, D1'e, R2'ye veya log'lara yazılmaz.
@@ -360,14 +369,16 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 ## 15. Kurulum ve güncelleme
 
 1. Kullanıcı yerelde `npx cfblog install` komutunu çalıştırır. Araç `cf` CLI üzerinden tarayıcıda Cloudflare girişini açar.
-2. Araç sırasıyla şunları yapar: D1 veritabanını, R2 bucket'ı, Analytics Engine dataset'ini ve Turnstile widget'ını oluşturur → migration'ları uygular → domaini Custom Domain olarak bağlar → `media.<domain>` için R2 custom domain ekler → `/admin` için Access uygulaması oluşturur → `TEAM_DOMAIN`, `POLICY_AUD`, `OWNER_EMAIL` ve secret'ları yazar → Email Routing'de yönetici adresini doğrulama sürecini başlatır → Worker paketini ve ilk assets'i deploy eder.
-3. Kullanıcı `/admin/setup` ekranında site adını, dilini, saat dilimini ve temayı seçer. Örnek bir yazı ve gizlilik sayfası derlenip yayınlanır.
+2. Araç yapacaklarını listeleyip onay alır (`--dry-run` yalnızca listeler), sonra sırasıyla: D1 ve iki R2 deposu → `/admin` için Access uygulaması (**Worker'dan önce**; panel hiçbir an açıkta kalmaz) → Turnstile → Worker, panel, secret'lar ve Custom Domain tek deploy'da → görsellerin R2 custom domain'i → `install.json` ve `release.json` → girişsiz erişim denetimi. Migration'ları Worker ilk istekte uygular. API token'larını kullanıcı izinleri seçili bağlantıdan oluşturur, çünkü `cf` girişinin token oluşturma izni yoktur.
+3. Kullanıcı `/admin/` adresinde açılan ilk kurulum ekranında site adını, dilini, saat dilimini ve temayı seçer. Örnek bir yazı ve gizlilik sayfası derlenip yayınlanır.
+
+Kurallar: her adım yeniden çalıştırılabilir; dolu bir adresin veya bu araçla kurulmamış bir kaynağın üzerine yazılmaz; secret'lar komut satırına veya ekrana yazılmaz. Cloudflare'e yalnızca `CloudflareAccount` portu üzerinden erişilir, testlerde `FakeAccount` kullanılır. Rehber: `docs/kurulum.md`.
 
 Ön şart: domainin DNS'i Cloudflare'de olmalıdır (ücretsiz zone planı yeterli).
 
-Güncelleme: Admin paneli GitHub Releases'taki `releases.json` dosyasını kontrol eder. Yeni sürüm varsa kullanıcı `npx cfblog update` komutunu çalıştırır. Paket SHA-256 özetiyle doğrulanır, migration'lar otomatik uygulanır.
+Güncelleme: Panelin Ayarlar sayfası npm kaydındaki son sürümü denetler. Kullanıcı `npx cfblog@latest update` çalıştırır; paketin bütünlüğünü npm doğrular. `cf deploy` yalnızca verilen dosyaları yayında tutar; bu yüzden araç önce yayındaki siteyi indirip özetlerini manifestle karşılaştırır, biri bile farklıysa durur.
 
-Yedek: D1 Time Travel (ücretsiz planda 7 gün) + `npx cfblog backup` (D1 dökümü ve R2 medyası, yerel diske) + admin panelinden Markdown/JSON dışa aktarma.
+Yedek: D1 Time Travel (ücretsiz planda 7 gün) + `npx cfblog backup` (D1 verisi JSON olarak, görseller ve paketler; yerel diske) ve `npx cfblog restore` (yalnızca boş kuruluma) + admin panelinden Markdown/JSON dışa aktarma.
 
 ---
 
@@ -383,7 +394,7 @@ pnpm test           # vitest (birim + sözleşme testleri) + Workers entegrasyon
 pnpm typecheck      # tsc -b
 pnpm lint           # eslint + prettier --check
 pnpm e2e            # kurulu Chrome ile: yaz → yayınla → sitede gör, 320/768/1280 px, açık/koyu, axe
-pnpm release        # sürüm paketi: worker bundle + assets + migrations + releases.json
+pnpm release        # npm paketi (packages/cli/release/*.tgz); yüklemez
 ```
 
 ---

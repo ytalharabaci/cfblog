@@ -367,6 +367,45 @@ legend,
   object-fit: cover;
 }
 
+/* Görünüm */
+
+.package-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-m);
+  margin: 0 0 var(--space-m);
+  padding: 0;
+  list-style: none;
+}
+
+.package-card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.package-card h3,
+.package-card p {
+  margin: 0 0 var(--space-s);
+}
+
+.package-card .actions {
+  margin-block-start: auto;
+}
+
+.package-card > img,
+.image-field img {
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.secret {
+  overflow-wrap: anywhere;
+}
+
 /* Bildirimler ve pencereler */
 
 .notice {

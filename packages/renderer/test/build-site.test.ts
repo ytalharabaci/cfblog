@@ -5,12 +5,12 @@ import {
   type BuildOptions,
   renderPostPage,
   type SiteSnapshot,
-  type ThemePackage,
+  type SitePackage,
 } from '../src/index.ts';
 import { THEME_INIT_SCRIPT } from '../src/tags/content-tags.ts';
 import { makePost, makeSnapshot, makeTerm, NOW, rawHtml } from './fixtures.ts';
 
-let theme: ThemePackage;
+let theme: SitePackage;
 beforeAll(async () => {
   theme = await loadBuiltInTheme('minimal');
 });

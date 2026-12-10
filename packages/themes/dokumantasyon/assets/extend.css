@@ -1,0 +1,97 @@
+/* Dokümantasyon: geniş ekranda solda konu menüsü, dar ekranda sayfanın sonunda. */
+
+:root {
+  --page-width: 90rem;
+}
+
+.docs {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+}
+
+.docs-nav {
+  padding: var(--space-m) var(--gutter) var(--space-l);
+  border-block-start: 1px solid var(--color-border);
+  font-size: 0.9375em;
+}
+
+.docs-nav p {
+  margin: var(--space-m) 0 0;
+  font-weight: 700;
+}
+
+.docs-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-nav a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding-inline: 0.75rem;
+  border-inline-start: 3px solid transparent;
+  color: inherit;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.docs-nav a[aria-current='page'] {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+@media (min-width: 64rem) {
+  .docs {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .docs > main {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding-inline-start: var(--space-xl);
+  }
+
+  .docs-nav {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: 0;
+    align-self: start;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    border: 0;
+  }
+
+  .docs:has(.docs-nav) > main {
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .docs-nav-link {
+    display: none;
+  }
+
+  .docs .post-layout:has(.toc) {
+    gap: var(--space-l);
+  }
+}
+
+@media (hover: hover) {
+  .docs-nav a:hover {
+    color: var(--color-accent);
+  }
+}
+
+@media print {
+  .docs-nav {
+    display: none;
+  }
+}

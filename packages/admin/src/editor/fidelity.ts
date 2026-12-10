@@ -4,7 +4,15 @@ import { Editor } from '@tiptap/core';
 import { Marked } from 'marked';
 import { createExtensions } from './extensions.ts';
 
-const blocks = createBlocks({ language: 'tr', highlight: () => Promise.resolve(null) });
+const blocks = createBlocks({
+  language: 'tr',
+  highlight: () => Promise.resolve(null),
+  // Açık olsun olmasın, her eklenti bloğu editörden kayıpsız geçer.
+  plugins: {
+    hasBlock: () => true,
+    renderBlock: (name, attributes) => JSON.stringify([name, attributes]),
+  },
+});
 
 /**
  * Yazı görsel editörden geçince içeriği değişir mi? Ham HTML gibi editörün bilmediği

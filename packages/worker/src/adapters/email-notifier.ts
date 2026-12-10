@@ -20,7 +20,9 @@ export class EmailNotifier implements Notifier {
   }
 
   async notify(event: OwnerEvent): Promise<void> {
-    const { subject, text } = compose(event);
+    const message = compose(event);
+    if (!message) return;
+    const { subject, text } = message;
     await this.#mailer.send({
       from: this.#from,
       to: this.#to,
@@ -31,7 +33,8 @@ export class EmailNotifier implements Notifier {
   }
 }
 
-function compose(event: OwnerEvent): { subject: string; text: string } {
+/** `null`: bu olay için e-posta gönderilmez. */
+function compose(event: OwnerEvent): { subject: string; text: string } | null {
   switch (event.kind) {
     case 'comment':
       return {
@@ -45,5 +48,7 @@ function compose(event: OwnerEvent): { subject: string; text: string } {
         subject: `Zamanlanmış yazı yayınlanamadı: ${event.postTitle}`,
         text: `${event.reason}\n\nYazı beklemede. Sitenin kalanı etkilenmedi.`,
       };
+    case 'published':
+      return null;
   }
 }

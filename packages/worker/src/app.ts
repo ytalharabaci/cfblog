@@ -9,11 +9,13 @@ import { sameOriginWrites } from './http/same-origin.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { deployRoutes } from './routes/deploy.ts';
 import { mediaRoutes } from './routes/media.ts';
+import { packageRoutes } from './routes/packages.ts';
 import { postRoutes } from './routes/posts.ts';
 import { siteRoutes } from './routes/site.ts';
 import { statsRoutes } from './routes/stats.ts';
 import { termRoutes } from './routes/terms.ts';
 import { visitorRoutes } from './routes/visitor.ts';
+import { webhookRoutes } from './routes/webhooks.ts';
 
 const MAX_VISITOR_BODY = 64 * 1024;
 
@@ -37,7 +39,10 @@ export function createApp({ keySetFor = remoteKeySet }: AppOptions = {}) {
       const token = c.req.header('Cf-Access-Jwt-Assertion');
       const email = await verifyAccessToken(token, c.env, keySetFor);
       await ensureSchema(c.env.DB);
-      c.set('container', createContainer(c.env));
+      c.set(
+        'container',
+        createContainer(c.env, (task) => c.executionCtx.waitUntil(task)),
+      );
       c.set('email', email);
       await next();
       c.header('Cache-Control', 'no-store');
@@ -49,6 +54,8 @@ export function createApp({ keySetFor = remoteKeySet }: AppOptions = {}) {
     .route('/site', siteRoutes)
     .route('/deploy', deployRoutes)
     .route('/comments', commentRoutes)
+    .route('/packages', packageRoutes)
+    .route('/webhooks', webhookRoutes)
     .route('/stats', statsRoutes);
 
   const visitor = new Hono<VisitorEnv>()

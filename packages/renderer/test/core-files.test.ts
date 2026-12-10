@@ -60,7 +60,8 @@ describe('çekirdek dosyaları', () => {
   });
 
   it('performans bütçesi aşılmaz', () => {
-    const themeJs = text('_theme/minimal/0.1.0/theme.js');
+    const themeJs = text([...site.files.keys()].find((path) => path.endsWith('/theme.js')) ?? '');
+    expect(themeJs).not.toBe('');
     const baseJs =
       gzip(bundle.loader) + gzip(bundle.visit) + gzip(themeJs) + gzip(THEME_INIT_SCRIPT);
     expect(gzip(bundle.loader)).toBeLessThan(2 * 1024);

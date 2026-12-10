@@ -1,13 +1,17 @@
 import { lazy, Suspense } from 'react';
+import { AppearancePage } from './pages/appearance-page.tsx';
 import { CommentsPage } from './pages/comments-page.tsx';
 import { MediaPage } from './pages/media-page.tsx';
 import { PostsPage } from './pages/posts-page.tsx';
 import { SettingsPage } from './pages/settings-page.tsx';
+import { SetupPage } from './setup/setup-page.tsx';
 import { StatsPage } from './pages/stats-page.tsx';
 import { TermsPage } from './pages/terms-page.tsx';
 import { usePublishing } from './publish/publish-context.ts';
 import { PublishProvider } from './publish/publish-provider.tsx';
+import { container } from './container.ts';
 import { useRoute } from './router.ts';
+import { useLoad } from './ui/use-load.ts';
 
 // Editör panelin en büyük parçasıdır; yalnızca yazı açılınca indirilir.
 const PostEditorPage = lazy(async () => ({
@@ -21,6 +25,7 @@ const SECTIONS = [
   { path: 'stats', label: 'İstatistik' },
   { path: 'media', label: 'Görseller' },
   { path: 'terms', label: 'Kategoriler' },
+  { path: 'appearance', label: 'Görünüm' },
   { path: 'settings', label: 'Ayarlar' },
 ] as const;
 
@@ -34,7 +39,10 @@ export function App() {
 
 function Shell() {
   const route = useRoute();
-  const section = route[0] ?? 'posts';
+  const { state: setup } = useLoad(container.api.setup);
+  const isNew = setup.status === 'ready' && setup.data.needed;
+  const isWaiting = route.length === 0 && setup.status === 'loading';
+  const section = route[0] ?? (isNew ? 'setup' : 'posts');
   const { busy, publish } = usePublishing();
   return (
     <>
@@ -67,7 +75,7 @@ function Shell() {
       </header>
       <main id="content" tabIndex={-1}>
         <Suspense fallback={<p role="status">Yükleniyor…</p>}>
-          <Page section={section} id={route[1]} />
+          {isWaiting ? <p role="status">Yükleniyor…</p> : <Page section={section} id={route[1]} />}
         </Suspense>
       </main>
     </>
@@ -85,6 +93,8 @@ function Page({ section, id }: { section: string; id: string | undefined }) {
         <PostEditorPage key={`${type}/${id}`} type={type} id={id === 'new' ? null : id} />
       );
     }
+    case 'setup':
+      return <SetupPage />;
     case 'comments':
       return <CommentsPage />;
     case 'stats':
@@ -93,6 +103,8 @@ function Page({ section, id }: { section: string; id: string | undefined }) {
       return <MediaPage />;
     case 'terms':
       return <TermsPage />;
+    case 'appearance':
+      return <AppearancePage />;
     case 'settings':
       return <SettingsPage />;
     default:

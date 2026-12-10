@@ -1,5 +1,6 @@
 import type { CommentThread, SiteSettings } from '@cfblog/core';
 import type { Island, TocEntry } from '../markdown/types.ts';
+import type { ImageView } from './media-resolver.ts';
 import type { CoreUrls } from './core-file.ts';
 import type { Translate } from '../theme/theme-package.ts';
 
@@ -15,6 +16,7 @@ export interface PostCardView {
   readonly title: string;
   readonly url: string;
   readonly excerpt: string;
+  readonly cover: ImageView | null;
   readonly author: string;
   readonly published_at: string | null;
   readonly updated_at: string;
@@ -65,6 +67,13 @@ export interface PageView {
   readonly pagination?: PaginationView;
 }
 
+export interface NavigationGroup {
+  /** Kategorisiz yazılarda boş. */
+  readonly name: string;
+  readonly url: string;
+  readonly links: readonly { readonly title: string; readonly url: string }[];
+}
+
 /** Şablon etiketlerinin erişebildiği bilgiler. */
 export interface PageContext {
   readonly view: PageView;
@@ -72,4 +81,6 @@ export interface PageContext {
   readonly t: Translate;
   /** Çekirdek dosyalarının adresleri; önizlemede script olmadığı için bulunmayabilir. */
   readonly core: CoreUrls | null;
+  /** Eklentilerin sayfanın bu yerine eklediği HTML. */
+  readonly slot: (name: string) => string;
 }

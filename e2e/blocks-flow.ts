@@ -263,7 +263,7 @@ async function checkSearch(browser: Browser): Promise<void> {
   for (const query of ['IŞIKLI', 'isikli', 'ışık', 'isiklo']) {
     await input.fill(query);
     await page.locator('.search-results a', { hasText: 'Bloklar' }).waitFor();
-    await page.getByText('1 sonuç bulundu.').waitFor();
+    await page.getByText(/^[1-9]\d* sonuç bulundu\.$/).waitFor();
     await input.fill('');
     await page.waitForFunction(() => !document.querySelector('.search-results li'));
   }

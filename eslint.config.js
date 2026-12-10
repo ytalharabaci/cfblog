@@ -28,7 +28,15 @@ function boundary(name, allowed) {
 }
 
 export default tseslint.config(
-  { ignores: ['dist-demo/', '.tsbuild/', '.cloudflare/', '**/node_modules/'] },
+  {
+    ignores: [
+      'dist-demo/',
+      '.tsbuild/',
+      '.cloudflare/',
+      'packages/cli/release/',
+      '**/node_modules/',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -63,5 +71,6 @@ export default tseslint.config(
   boundary('themes', ['core', 'renderer']),
   boundary('worker', ['core']),
   boundary('admin', ['core', 'renderer', 'blocks', 'islands', 'themes']),
+  boundary('cli', ['core']),
   prettier,
 );

@@ -1,4 +1,4 @@
-import type { DeployKind, Release, SiteManifest } from '../entities/deploy.ts';
+import type { DeployKind, InstallInfo, Release, SiteManifest } from '../entities/deploy.ts';
 
 /** Derlenen dosyalar. Anahtarlar başında `/` olmayan yollardır: `blog/merhaba/index.html`. */
 export type SiteFiles = ReadonlyMap<string, string | Uint8Array<ArrayBuffer>>;
@@ -30,6 +30,7 @@ export interface DeployLog {
 
 export interface ReleaseReader {
   current(): Promise<Release | null>;
+  install(): Promise<InstallInfo | null>;
 }
 
 export interface ManifestReader {

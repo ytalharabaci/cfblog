@@ -1,0 +1,54 @@
+# cfblog kurulumu
+
+cfblog, kendi Cloudflare hesabınızda ve kendi alan adınızda çalışan bir blogdur. Cloudflare'in
+ücretsiz planı yeterlidir.
+
+## Gerekenler
+
+- **Node.js** 22, 24 veya 26: <https://nodejs.org>
+- **Cloudflare hesabı** ve Cloudflare'e eklenmiş bir alan adı
+- Cloudflare panelinde **R2** ve **Zero Trust**'ın ücretsiz planları açılmış olmalı. Açık değilse
+  kurulum aracı açacağınız sayfayı gösterir.
+
+## Kurulum
+
+```bash
+npx cfblog install
+```
+
+Araç tarayıcıda Cloudflare girişini açar, blogun adresini sorar, yapacaklarını listeler ve onayınızı
+alır. Önce denemek için sonuna `--dry-run` ekleyin: hiçbir şey değiştirilmez.
+
+Kurulum sırasında iki Cloudflare token'ı istenir. Araç, izinleri seçili sayfanın bağlantısını verir:
+
+| Token                   | Ne için                                 |
+| ----------------------- | --------------------------------------- |
+| Workers Scripts: Edit   | Panelden yayın yapmak. Zorunlu.         |
+| Account Analytics: Read | İstatistik sayfası. Boş geçebilirsiniz. |
+
+Yarıda kalırsa komutu yeniden çalıştırın; tamamlanan adımlar tekrarlanmaz. Araç dolu bir adresin,
+veritabanının veya deponun üzerine yazmaz.
+
+Sonra `https://<blogunuz>/admin/` adresini açıp giriş yapın. Blogun adını ve temasını seçince site
+yayınlanır.
+
+## Güncelleme
+
+```bash
+npx cfblog@latest update
+```
+
+Site aynen korunur. Bitince panelde "Siteyi yayınla" düğmesine basın.
+
+## Yedek
+
+```bash
+npx cfblog backup            # bulunduğunuz klasörde yeni bir yedek klasörü açar
+npx cfblog restore <klasör>  # yedeği boş bir kuruluma yükler
+```
+
+Yedekte yorum yazanların e-postaları ve webhook anahtarları bulunur; başkasıyla paylaşmayın. Geri
+yüklemek için aynı cfblog sürümü kurulu ve blog boş olmalıdır. Panelde kurulum ekranını doldurmadan
+`restore` çalıştırın.
+
+Yanlışlıkla silinen veriler için Cloudflare D1'in "Time Travel" özelliği son 7 güne geri dönebilir.

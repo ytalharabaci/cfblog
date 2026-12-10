@@ -30,7 +30,8 @@ export const seoTag: TemplateTag = {
             meta('property', 'article:modified_time', view.post?.updated_at ?? ''),
           ]
         : []),
-      meta('name', 'twitter:card', 'summary'),
+      meta('property', 'og:image', view.post?.cover?.src ?? ''),
+      meta('name', 'twitter:card', view.post?.cover ? 'summary_large_image' : 'summary'),
       ...structuredData(view, settings, url).map(
         (data) => `<script type="application/ld+json">${jsonForScript(data)}</script>`,
       ),
@@ -69,6 +70,7 @@ function structuredData(
       description: view.description,
       url,
       mainEntityOfPage: url,
+      ...(post.cover && { image: post.cover.src }),
       inLanguage: settings.language,
       datePublished: post.published_at,
       dateModified: post.updated_at,

@@ -2,7 +2,7 @@ import type { SiteSettings } from '@cfblog/core';
 import {
   type Context,
   type Emitter,
-  Liquid,
+  type Liquid,
   type TagToken,
   Tag,
   type TopLevelToken,
@@ -10,47 +10,41 @@ import {
 import type { Registry } from '../registry.ts';
 import type { TemplateTag } from '../tags/template-tag.ts';
 import type { CoreUrls } from '../site/core-file.ts';
-import type { PageContext, PageView } from '../site/page-view.ts';
-import { createTranslator, themeBasePath, type ThemePackage } from './theme-package.ts';
+import type { NavigationGroup, PageContext, PageView } from '../site/page-view.ts';
+import { createLiquid } from './liquid.ts';
+import type { PluginSet } from './plugin-set.ts';
+import type { MountedPackage, Translate } from './theme-package.ts';
 
 export interface ThemeEngine {
   render(view: PageView): Promise<string>;
 }
 
+export interface ThemeEngineOptions {
+  readonly theme: MountedPackage;
+  readonly settings: SiteSettings;
+  /** Temanın ayarları; şablonda `settings.*`. */
+  readonly themeSettings: Readonly<Record<string, unknown>>;
+  readonly navigation: readonly NavigationGroup[];
+  readonly tags: Registry<TemplateTag>;
+  readonly plugins: PluginSet | null;
+  readonly core: CoreUrls | null;
+  readonly t: Translate;
+}
+
 const PAGE_CONTEXT = '__cfblog';
 
-export function createThemeEngine(
-  theme: ThemePackage,
-  settings: SiteSettings,
-  tags: Registry<TemplateTag>,
-  core: CoreUrls | null,
-): ThemeEngine {
-  const t = createTranslator(theme, settings.language);
-  const liquid = new Liquid({
-    templates: theme.templates,
-    outputEscape: 'escape',
-    ownPropertyOnly: true,
-    strictFilters: true,
-  });
-
-  const dateFormat = new Intl.DateTimeFormat(settings.language, {
-    dateStyle: 'long',
-    timeZone: settings.timeZone,
-  });
-  liquid.registerFilter('localdate', (value: unknown) =>
-    typeof value === 'string' ? dateFormat.format(new Date(value)) : '',
-  );
-  liquid.registerFilter('asset_url', (file: unknown) => themeBasePath(theme) + String(file));
-  liquid.registerFilter('t', (key: unknown, ...args: readonly [string, unknown][]) =>
-    t(String(key), Object.fromEntries(args)),
-  );
+export function createThemeEngine(options: ThemeEngineOptions): ThemeEngine {
+  const { theme, settings, themeSettings, navigation, tags, plugins, core, t } = options;
+  const { templates } = theme.pkg;
+  const liquid = createLiquid({ templates, settings, t, basePath: theme.basePath });
   for (const tag of tags.all()) liquid.registerTag(tag.name, toLiquidTag(tag));
 
   return {
     async render(view) {
-      const pageContext: PageContext = { view, settings, t, core };
+      const slot = (name: string) => plugins?.slot(name, view) ?? '';
+      const pageContext: PageContext = { view, settings, t, core, slot };
       const { template, ...data } = view;
-      const scope = { ...data, site: settings };
+      const scope = { ...data, navigation, site: settings, settings: themeSettings };
       const html: unknown = await liquid.renderFile(template, scope, {
         globals: { [PAGE_CONTEXT]: pageContext },
       });

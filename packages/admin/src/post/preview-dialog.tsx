@@ -7,6 +7,15 @@ import { LoadView } from '../ui/load-view.tsx';
 
 export function PreviewDialog({ post, onClose }: { post: Post; onClose: () => void }) {
   const load = useCallback(async () => buildPreview(await container.api.siteData(), post), [post]);
+  return <PreviewFrame load={load} onClose={onClose} />;
+}
+
+interface PreviewFrameProps {
+  readonly load: () => Promise<string>;
+  readonly onClose: () => void;
+}
+
+export function PreviewFrame({ load, onClose }: PreviewFrameProps) {
   return (
     <Dialog title="Önizleme" wide onClose={onClose}>
       <LoadView load={load}>

@@ -31,6 +31,7 @@ function relay(response: Response): Response {
 /** Gövdeler Worker'da çözülmez, yalnızca akıtılır: CPU süresi 10 ms ile sınırlıdır. */
 export const deployRoutes = new Hono<AppEnv>()
   .get('/base', async (c) => c.json(await c.var.container.deploys.base()))
+  .get('/setup', async (c) => c.json(await c.var.container.deploys.setup()))
   .get('/manifests/:id', validate('param', idSchema), async (c) => {
     const object = await c.var.container.system.readManifest(c.req.valid('param').id);
     if (!object) throw new NotFoundError('Yayının dosya listesi bulunamadı.');

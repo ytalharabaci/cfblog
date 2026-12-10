@@ -1,7 +1,7 @@
 import { postSchema, siteDataSchema } from '@cfblog/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { bucket, OWNER_EMAIL, request, resetDatabase, signToken } from './helpers.ts';
+import { appEnv, bucket, OWNER_EMAIL, request, resetDatabase, signToken } from './helpers.ts';
 
 let token: string;
 beforeEach(async () => {
@@ -108,8 +108,11 @@ describe('medya', () => {
     expect(await send('PATCH', `/media/${id}`, { alt: 'Yeni' })).toMatchObject({
       body: { alt: 'Yeni' },
     });
-    expect((await send('DELETE', `/media/${id}`)).status).toBe(204);
+    // Herkese açık depo yalnızca görselleri tutar.
     expect(await bucket.head(`${key}-480.webp`)).toBeNull();
+    expect(await appEnv.MEDIA.head(`${key}-480.webp`)).not.toBeNull();
+    expect((await send('DELETE', `/media/${id}`)).status).toBe(204);
+    expect(await appEnv.MEDIA.head(`${key}-480.webp`)).toBeNull();
   });
 
   it('başka yola ve türe yazdırmaz', async () => {

@@ -2,14 +2,15 @@ import type { MenuItem, SiteSettings } from '@cfblog/core';
 import { type SubmitEvent, useState } from 'react';
 import { container } from '../container.ts';
 import { Field } from '../ui/field.tsx';
+import { LocaleFields } from '../ui/locale-fields.tsx';
 import { LoadView } from '../ui/load-view.tsx';
+import { UpdateNotice } from '../ui/update-notice.tsx';
 import { errorMessage } from '../ui/use-load.ts';
 import { InteractionSettings } from './interaction-settings.tsx';
 import { MenuEditor } from './menu-editor.tsx';
+import { WebhookSettings } from './webhook-settings.tsx';
 
 const load = async () => (await container.api.siteData()).settings;
-
-const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
 export function SettingsPage() {
   return (
@@ -17,7 +18,9 @@ export function SettingsPage() {
       <div className="page-title">
         <h1>Ayarlar</h1>
       </div>
+      <UpdateNotice />
       <LoadView load={load}>{(settings) => <SettingsForm initial={settings} />}</LoadView>
+      <WebhookSettings />
     </>
   );
 }
@@ -42,7 +45,10 @@ function SettingsForm({ initial }: { readonly initial: SiteSettings }) {
   const save = async (event: SubmitEvent) => {
     event.preventDefault();
     try {
-      setForm(await container.api.saveSettings(form));
+      // Görünüm sayfasından değişen ayarların üzerine yazılmasın.
+      const { theme, plugins, packageSettings } = await container.api.settings();
+      const saved = { ...form, theme, plugins, packageSettings };
+      setForm(await container.api.saveSettings(saved));
       setMessage({
         kind: 'success',
         text: 'Kaydedildi. Sitede görünmesi için "Siteyi yayınla" düğmesini kullanın.',
@@ -75,33 +81,7 @@ function SettingsForm({ initial }: { readonly initial: SiteSettings }) {
       </section>
       <section className="card">
         <h2>Dil ve zaman</h2>
-        <Field label="Dil">
-          {(p) => (
-            <select
-              {...p}
-              value={form.language}
-              onChange={({ target }) => set('language', target.value)}
-            >
-              {!['tr', 'en'].includes(form.language) && <option>{form.language}</option>}
-              <option value="tr">Türkçe</option>
-              <option value="en">English</option>
-            </select>
-          )}
-        </Field>
-        <Field label="Saat dilimi">
-          {(p) => (
-            <select
-              {...p}
-              value={form.timeZone}
-              onChange={({ target }) => set('timeZone', target.value)}
-            >
-              {!TIME_ZONES.includes(form.timeZone) && <option>{form.timeZone}</option>}
-              {TIME_ZONES.map((zone) => (
-                <option key={zone}>{zone}</option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <LocaleFields value={form} onChange={set} />
         <Field label="Sayfa başına yazı">
           {(p) => (
             <input

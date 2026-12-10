@@ -4,6 +4,8 @@ import {
   countChanges,
   type DeployBase,
   type DeployKind,
+  type DeployRecord,
+  deployRecordSchema,
   fileUrlPath,
   hashFile,
   MAX_SITE_FILES,
@@ -123,22 +125,24 @@ export class DeployClient {
     const completionToken = await this.#upload(files, manifest, onProgress);
 
     const deployId = crypto.randomUUID();
-    await this.#api.send(`/deploy/manifests/${deployId}`, { method: 'PUT', json: manifest });
+    const { headers, redirects } = site;
+    const record: DeployRecord = { files: manifest, headers, redirects };
+    await this.#api.send(`/deploy/manifests/${deployId}`, { method: 'PUT', json: record });
     const payload = {
       deployId,
       baseDeployId: base.baseDeployId,
       releaseId: base.releaseId,
       filesChanged: countChanges(previous, manifest),
       completionToken,
-      headers: site.headers,
-      redirects: site.redirects,
+      headers,
+      redirects,
     };
     return { payload, manifest, fileCount };
   }
 
   async #previousManifest({ baseDeployId }: DeployBase): Promise<SiteManifest> {
     if (baseDeployId === null) return {};
-    return this.#api.get(`/deploy/manifests/${baseDeployId}`, siteManifestSchema);
+    return (await this.#api.get(`/deploy/manifests/${baseDeployId}`, deployRecordSchema)).files;
   }
 
   /** Cloudflare yalnızca elinde olmayan dosyaları ister. */

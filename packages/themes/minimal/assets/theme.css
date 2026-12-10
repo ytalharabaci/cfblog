@@ -5,20 +5,21 @@
   --color-muted: #59616b;
   --color-border: #d9dde2;
   --color-surface: #f4f5f7;
-  --color-accent: #0b57d0;
+  --color-accent: var(--theme-accent, #0b57d0);
   --color-on-accent: #ffffff;
 
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-body:
+    var(--theme-font, system-ui), -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
   --font-size: clamp(1rem, 0.95rem + 0.35vw, 1.1875rem);
   --line-height: 1.7;
   --heading-line-height: 1.25;
-  --scale: 1.25;
+  --scale: var(--theme-scale, 1.25);
   --step-1: calc(1em * var(--scale));
   --step-2: calc(var(--step-1) * var(--scale));
   --step-3: calc(var(--step-2) * var(--scale));
 
-  --measure: 68ch;
+  --measure: var(--theme-measure, 68ch);
   --page-width: 76rem;
   --space-s: 0.5rem;
   --space-m: 1rem;
@@ -36,7 +37,7 @@
   --color-muted: #a3abb6;
   --color-border: #343a42;
   --color-surface: #1e2228;
-  --color-accent: #8ab4f8;
+  --color-accent: var(--theme-accent-dark, #8ab4f8);
   --color-on-accent: #10141a;
 }
 
@@ -49,7 +50,7 @@
     --color-muted: #a3abb6;
     --color-border: #343a42;
     --color-surface: #1e2228;
-    --color-accent: #8ab4f8;
+    --color-accent: var(--theme-accent-dark, #8ab4f8);
     --color-on-accent: #10141a;
   }
 }

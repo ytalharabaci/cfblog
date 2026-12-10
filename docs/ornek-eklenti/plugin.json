@@ -1,0 +1,26 @@
+{
+  "name": "alinti-kutusu",
+  "title": "Alıntı kutusu",
+  "description": "Yazıya kaynaklı alıntı, yazı sonuna imza ekler.",
+  "version": "1.0.0",
+  "author": "cfblog",
+  "engine": "^0.1.0",
+  "type": "plugin",
+  "settings": {
+    "signature": {
+      "type": "text",
+      "label": "Yazı sonu imzası",
+      "default": "Okuduğunuz için teşekkürler."
+    },
+    "line": { "type": "color", "label": "Çizgi rengi", "default": "#0b57d0" }
+  },
+  "blocks": {
+    "alinti": {
+      "label": "Kaynaklı alıntı",
+      "fields": {
+        "metin": { "label": "Alıntı" },
+        "kaynak": { "label": "Kaynak", "hint": "Kişi veya kitap adı." }
+      }
+    }
+  }
+}

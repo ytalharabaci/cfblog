@@ -8,6 +8,7 @@
     { "path": "packages/themes" },
     { "path": "packages/worker" },
     { "path": "packages/admin" },
+    { "path": "packages/cli" },
     { "path": "tsconfig.tools.json" }
   ]
 }

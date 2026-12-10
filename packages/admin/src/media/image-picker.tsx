@@ -8,18 +8,23 @@ import { MediaGrid } from './media-grid.tsx';
 import { MediaUpload } from './media-upload.tsx';
 
 interface ImagePickerProps {
+  readonly confirmLabel?: string;
   readonly onPick: (media: Media, src: string, alt: string) => void;
   readonly onClose: () => void;
 }
 
 const load = async () => (await container.api.siteData()).media;
 
-export function ImagePicker({ onPick, onClose }: ImagePickerProps) {
+export function ImagePicker({ confirmLabel = 'Yazıya ekle', onPick, onClose }: ImagePickerProps) {
   const [chosen, setChosen] = useState<Media | null>(null);
   return (
     <Dialog title={chosen ? 'Alt metin' : 'Görsel seç'} wide={!chosen} onClose={onClose}>
       {chosen ? (
-        <AltForm media={chosen} onSubmit={(alt) => onPick(chosen, MEDIA_SCHEME + chosen.id, alt)} />
+        <AltForm
+          media={chosen}
+          confirmLabel={confirmLabel}
+          onSubmit={(alt) => onPick(chosen, MEDIA_SCHEME + chosen.id, alt)}
+        />
       ) : (
         <>
           <MediaUpload onUploaded={setChosen} />
@@ -41,10 +46,11 @@ export function ImagePicker({ onPick, onClose }: ImagePickerProps) {
 
 interface AltFormProps {
   readonly media: Media;
+  readonly confirmLabel: string;
   readonly onSubmit: (alt: string) => void;
 }
 
-function AltForm({ media, onSubmit }: AltFormProps) {
+function AltForm({ media, confirmLabel, onSubmit }: AltFormProps) {
   const [alt, setAlt] = useState(media.alt);
   return (
     <form
@@ -67,7 +73,7 @@ function AltForm({ media, onSubmit }: AltFormProps) {
         )}
       </Field>
       <button type="submit" className="primary">
-        Yazıya ekle
+        {confirmLabel}
       </button>
     </form>
   );

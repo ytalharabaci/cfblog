@@ -1,0 +1,11 @@
+{
+  "name": "@cfblog/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cfblog/core": "workspace:*",
+    "cf": "1.0.0",
+    "zod": "^4.6.7"
+  }
+}

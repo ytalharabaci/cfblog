@@ -113,9 +113,11 @@ describe('DeployService', () => {
       log,
       deployer,
       releases: {
+        install: async () => null,
         current: async () => (options.release === undefined ? release : options.release),
       },
       manifests: { exists: async () => options.manifest ?? true },
+      notifications: { send: () => undefined },
       clock: { now: () => new Date(0) },
     });
     return { service, finished, deployed };

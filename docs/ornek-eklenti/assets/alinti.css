@@ -1,0 +1,11 @@
+.alinti-kutusu {
+  margin: 0 0 1.15em;
+  padding-inline-start: 1rem;
+  border-inline-start: 4px solid var(--alinti-kutusu-line, #0b57d0);
+}
+
+.alinti-kutusu blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

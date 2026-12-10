@@ -241,3 +241,12 @@
   display: block;
   max-block-size: 10rem;
 }
+
+.rich-text .block-plugin {
+  padding: var(--space-m);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

@@ -31,7 +31,8 @@ export async function headersFile({ turnstileSiteKey }: SiteSettings): Promise<s
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
-    "connect-src 'self'",
+    // Yeni sürüm denetimi.
+    "connect-src 'self' https://registry.npmjs.org",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

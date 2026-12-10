@@ -16,11 +16,14 @@ import {
   isCalloutKind,
   parseEmbedUrl,
   tabsSyntax,
+  type PluginToken,
+  pluginSyntax,
   type TabsToken,
   writeCallout,
   writeDetails,
   writeEmbed,
   writeFootnote,
+  writePlugin,
   writeTab,
   writeTabs,
 } from '@cfblog/blocks/syntax';
@@ -178,6 +181,28 @@ export const Embed = Node.create({
   },
 });
 
+/** Eklenti bloğu: şablonu yayınlarken işlenir, editörde yalnızca adı ve değerleri görünür. */
+export const PluginBlock = Node.create({
+  name: pluginSyntax.name,
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({ name: dataAttribute('name'), attributes: dataAttribute('attributes') }),
+  parseHTML: () => [{ tag: 'div.block-plugin' }],
+  renderHTML: ({ HTMLAttributes, node }) => [
+    'div',
+    mergeAttributes({ class: 'block-plugin' }, HTMLAttributes),
+    `⧉ ${asText(node.attrs['name'])} ${asText(node.attrs['attributes'])}`,
+  ],
+  markdownTokenizer: tokenizer(pluginSyntax),
+  parseMarkdown(token, helpers) {
+    const { name, attributes } = token as unknown as PluginToken;
+    return helpers.createNode('plugin', { name, attributes });
+  },
+  renderMarkdown: (node) =>
+    writePlugin(asText(node.attrs?.['name']), asText(node.attrs?.['attributes'])),
+});
+
 export const FootnoteRef = Node.create({
   name: footnoteRefSyntax.name,
   group: 'inline',
@@ -217,4 +242,4 @@ export const Footnote = Node.create({
     writeFootnote(asText(node.attrs?.['id']), inner(node, helpers)),
 });
 
-export const blockNodes = [Callout, Details, Tabs, Tab, Embed, FootnoteRef, Footnote];
+export const blockNodes = [Callout, Details, Tabs, Tab, Embed, PluginBlock, FootnoteRef, Footnote];

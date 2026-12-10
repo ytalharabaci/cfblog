@@ -2,7 +2,10 @@ import type { Mailer } from './adapters/email-notifier.ts';
 
 export interface WorkerEnv {
   readonly DB: D1Database;
+  /** Dışarıya kapalı. */
   readonly BUCKET: R2Bucket;
+  /** Görseller; herkese açık. */
+  readonly MEDIA: R2Bucket;
   readonly ANALYTICS?: AnalyticsEngineDataset;
   readonly MAILER?: Mailer;
   // Secret'lar kurulum bitmeden tanımlı olmayabilir.

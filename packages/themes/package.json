@@ -8,6 +8,7 @@
     "./node": "./src/node.ts"
   },
   "dependencies": {
+    "@cfblog/core": "workspace:*",
     "@cfblog/renderer": "workspace:*"
   }
 }

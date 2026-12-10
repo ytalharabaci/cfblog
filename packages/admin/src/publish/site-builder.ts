@@ -1,37 +1,42 @@
 import type { Post, SiteData } from '@cfblog/core';
 import type { BuildOptions, BuiltSite, SiteSnapshot } from '@cfblog/renderer';
+import { loadActivePackages } from '../packages/package-loader.ts';
 import type { AdminApi } from '../api/admin-api.ts';
 
-/** Derleyici, bloklar ve temizleyici yalnızca gerektiğinde indirilir. */
-async function loadBuilder() {
+/** Derleyici, bloklar, temizleyici ve tema yalnızca gerektiğinde indirilir. */
+async function loadBuilder(data: SiteData) {
   const [
     renderer,
     { createBlocks },
     { createShikiHighlighter },
     { blockStyles },
     { islandBundle },
-    { bundledTheme },
     { domPurifySanitizer },
     { drawDiagram },
+    packages,
   ] = await Promise.all([
     import('@cfblog/renderer'),
     import('@cfblog/blocks'),
     import('@cfblog/blocks/highlighter'),
     import('@cfblog/blocks/bundled'),
     import('@cfblog/islands/bundled'),
-    import('@cfblog/themes/bundled'),
     import('./sanitizer.ts'),
     import('./diagrams.ts'),
+    loadActivePackages(data.settings),
   ]);
   highlight ??= createShikiHighlighter();
-  const blockDeps = { highlight, drawDiagram };
-  const options = (language: string): BuildOptions => ({
-    theme: bundledTheme(),
+  const { settings } = data;
+  const findImage = renderer.createImageFinder(data);
+  const plugins = await renderer.createPluginSet(packages.plugins, settings, findImage);
+  const { language } = settings;
+  const options: BuildOptions = {
+    theme: packages.theme,
+    plugins,
     sanitizer: domPurifySanitizer,
-    blocks: createBlocks({ language, ...blockDeps }),
+    blocks: createBlocks({ language, highlight, drawDiagram, plugins }),
     core: { blockStyles, ...islandBundle },
     now: new Date(),
-  });
+  };
   return { renderer, options };
 }
 
@@ -58,14 +63,14 @@ export async function buildWholeSite(
   now: Date,
   onProgress: (done: number, total: number) => void,
 ): Promise<BuiltSite> {
-  const { renderer, options } = await loadBuilder();
+  const { renderer, options } = await loadBuilder(snapshot);
   const posts = snapshot.posts.map((post) =>
     post.status === 'scheduled' ? { ...post, status: 'published' as const } : post,
   );
   return renderer.buildSite(
     { ...snapshot, posts },
     {
-      ...options(snapshot.settings.language),
+      ...options,
       now,
       onProgress,
       pause: () => new Promise((resolve) => setTimeout(resolve)),
@@ -78,7 +83,7 @@ export async function buildWholeSite(
  * dosya yükleyemez.
  */
 export async function buildPreview(data: SiteData, post: Post): Promise<string> {
-  const { renderer, options } = await loadBuilder();
+  const { renderer, options } = await loadBuilder(data);
   const now = new Date();
   const published = {
     ...post,
@@ -88,7 +93,7 @@ export async function buildPreview(data: SiteData, post: Post): Promise<string> 
         ? post.publishedAt
         : now.toISOString(),
   };
-  const settings = { ...options(data.settings.language), now };
+  const settings = { ...options, now };
   const page = await renderer.renderPostPage(
     { ...data, posts: [], comments: [] },
     published,
@@ -99,9 +104,5 @@ export async function buildPreview(data: SiteData, post: Post): Promise<string> 
     if (!file.endsWith('.svg')) continue;
     html = html.replaceAll(`/${file}`, `data:image/svg+xml,${encodeURIComponent(content)}`);
   }
-  const css = [...settings.theme.assets, ...page.files]
-    .filter(([name]) => name.endsWith('.css'))
-    .map(([, content]) => (typeof content === 'string' ? content : ''))
-    .join('\n');
-  return html.replace('</head>', () => `<style>${css}</style></head>`);
+  return html.replace('</head>', () => `<style>${page.styles}</style></head>`);
 }

@@ -16,12 +16,16 @@ const server = await createServer({ root, logLevel: 'warn', server: { port: 5199
 await server.listen();
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
+  const { setupFlow } = await import('./setup-flow.ts');
   const { publishFlow } = await import('./publish-flow.ts');
+  const { packagesFlow } = await import('./packages-flow.ts');
   const { blocksFlow } = await import('./blocks-flow.ts');
   const { interactionsFlow } = await import('./interactions-flow.ts');
   const { appearance } = await import('./appearance.ts');
   const admin = `${server.resolvedUrls?.local[0] ?? ''}admin/`;
+  await setupFlow(browser, admin);
   await publishFlow(browser, admin);
+  await packagesFlow(browser, admin);
   // Bloklardan önce: o akış bozuk bir diyagram bırakır, ardından yayın yapılamaz.
   await interactionsFlow(browser, admin);
   await blocksFlow(browser, admin);

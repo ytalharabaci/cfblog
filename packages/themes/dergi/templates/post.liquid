@@ -1,0 +1,28 @@
+{% layout "layout" %}
+{% block content %}
+<article class="post">
+<header class="page-header">
+<h1>{{ post.title }}</h1>
+<p class="post-meta">
+{% if post.author != "" %}<span>{{ post.author }}</span>{% endif %}
+<time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time>
+{% reading_time %}
+</p>
+{% if post.cover %}<img class="post-cover" src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="(min-width: 76rem) 72rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="{{ post.cover.alt }}" fetchpriority="high">{% endif %}
+</header>
+<div class="post-layout">
+{% toc %}
+<div class="prose">{{ post.content | raw }}</div>
+</div>
+{% if post.terms.size > 0 %}
+<footer>
+<ul class="terms" aria-label="{{ 'terms' | t }}">
+{% for term in post.terms %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}
+</ul>
+</footer>
+{% endif %}
+{% like_button %}
+{% widgets "post_end" %}
+</article>
+{% comments %}
+{% endblock %}

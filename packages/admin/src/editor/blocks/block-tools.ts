@@ -121,6 +121,9 @@ export const SETTINGS: readonly BlockSettings[] = [
   detailsSettings,
   tabSettings,
   embedSettings,
+  attributeSettings('plugin', 'Eklenti bloğu ayarları', [
+    { name: 'attributes', label: 'Değerler', hint: 'Örneğin ad="değer" sayi=3' },
+  ]),
 ];
 
 const paragraph: JSONContent = { type: 'paragraph' };

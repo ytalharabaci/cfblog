@@ -9,6 +9,10 @@ export class MediaIndex {
     this.#byId = new Map(media.map((item) => [item.id, item]));
   }
 
+  get(id: string | null): Media | null {
+    return id === null ? null : (this.#byId.get(id) ?? null);
+  }
+
   add(media: Media): void {
     this.#byId.set(media.id, media);
   }

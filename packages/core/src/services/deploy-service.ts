@@ -1,4 +1,4 @@
-import type { BuiltVersion, FinalizeDeployInput, Release } from '../entities/deploy.ts';
+import type { BuiltVersion, FinalizeDeployInput, Release, SetupState } from '../entities/deploy.ts';
 import { ConflictError, UnavailableError, ValidationError } from '../errors/domain-error.ts';
 import type {
   DeployBase,
@@ -7,6 +7,7 @@ import type {
   ReleaseReader,
   VersionDeployer,
 } from '../ports/publisher.ts';
+import type { OwnerNotifications } from '../ports/notifier.ts';
 import type { Clock } from '../ports/system.ts';
 
 /** Yarıda kalan bir yayın bu süre sonunda yenisini engellemez. */
@@ -17,6 +18,7 @@ export interface DeployServiceDeps {
   readonly releases: ReleaseReader;
   readonly manifests: ManifestReader;
   readonly deployer: VersionDeployer;
+  readonly notifications: OwnerNotifications;
   readonly clock: Clock;
 }
 
@@ -36,8 +38,14 @@ export class DeployService {
     };
   }
 
+  async setup(): Promise<SetupState> {
+    const { log, releases } = this.#deps;
+    const [latestId, install] = await Promise.all([log.latestId(), releases.install()]);
+    return { needed: latestId === null, install };
+  }
+
   async finalize(input: FinalizeDeployInput): Promise<void> {
-    const { log, deployer, clock } = this.#deps;
+    const { log, deployer, notifications, clock } = this.#deps;
     const release = await this.releaseFor(input);
 
     const now = clock.now();
@@ -59,6 +67,7 @@ export class DeployService {
       throw error;
     }
     await log.finish(input.deployId, clock.now().toISOString(), null);
+    notifications.send({ kind: 'published', filesChanged: input.filesChanged });
   }
 
   /** Derlemenin kurulu sürümle uyumlu ve eksiksiz olduğunu doğrular. */

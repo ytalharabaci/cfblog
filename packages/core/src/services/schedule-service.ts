@@ -125,6 +125,7 @@ export class ScheduleService {
       return false;
     }
     await store.complete(version, clock.now().toISOString());
+    this.#deps.notifications.send({ kind: 'published', filesChanged: version.filesChanged });
     return true;
   }
 

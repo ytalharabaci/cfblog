@@ -1,5 +1,5 @@
 import { Registry } from '../registry.ts';
-import { menuTag, readingTimeTag, themeInitTag, tocTag } from './content-tags.ts';
+import { menuTag, readingTimeTag, themeInitTag, tocTag, widgetsTag } from './content-tags.ts';
 import { commentsTag, likeButtonTag } from './interaction-tags.ts';
 import { islandsTag, searchBoxTag } from './island-tags.ts';
 import { seoTag } from './seo.ts';
@@ -12,6 +12,7 @@ export function createDefaultTags(): Registry<TemplateTag> {
     menuTag,
     tocTag,
     readingTimeTag,
+    widgetsTag,
     islandsTag,
     searchBoxTag,
     commentsTag,

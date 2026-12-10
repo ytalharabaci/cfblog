@@ -62,7 +62,8 @@ export const mount: Mount = (element, labels) => {
     timer = setTimeout(() => void search(), TYPING_PAUSE_MS);
   });
 
-  input.value = new URL(location.href).searchParams.get('q') ?? '';
+  // Script yüklenene kadar yazılmış olanı silmez.
+  input.value ||= new URL(location.href).searchParams.get('q') ?? '';
   if (input.value) void search();
   else input.focus();
 };

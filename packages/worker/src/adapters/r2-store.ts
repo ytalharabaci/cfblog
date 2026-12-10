@@ -1,5 +1,7 @@
 import {
   ConflictError,
+  type InstallInfo,
+  installInfoSchema,
   type ManifestReader,
   MEDIA_MIME,
   type MediaFileStore,
@@ -9,6 +11,7 @@ import {
 } from '@cfblog/core';
 
 const RELEASE_KEY = 'system/release.json';
+const INSTALL_KEY = 'system/install.json';
 const STATS_KEY = 'system/stats.json';
 const manifestKey = (deployId: string) => `system/manifests/${deployId}.json`;
 
@@ -54,6 +57,11 @@ export class R2SystemStore implements ReleaseReader, ManifestReader {
   async current(): Promise<Release | null> {
     const object = await this.#bucket.get(RELEASE_KEY);
     return object ? releaseSchema.parse(await object.json()) : null;
+  }
+
+  async install(): Promise<InstallInfo | null> {
+    const object = await this.#bucket.get(INSTALL_KEY);
+    return object ? installInfoSchema.parse(await object.json()) : null;
   }
 
   async exists(deployId: string): Promise<boolean> {

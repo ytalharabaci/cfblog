@@ -9,6 +9,7 @@ import { localBackup } from '../post/local-backup.ts';
 import { PreviewDialog } from '../post/preview-dialog.tsx';
 import { ScheduleDialog } from '../post/schedule-dialog.tsx';
 import { TermPicker } from '../post/term-picker.tsx';
+import { ImageField } from '../packages/package-settings.tsx';
 import { usePublishing } from '../publish/publish-context.ts';
 import { navigate } from '../router.ts';
 import { ConfirmDialog } from '../ui/dialog.tsx';
@@ -272,6 +273,14 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
               />
             )}
           </Field>
+          <ImageField
+            label="Kapak görseli"
+            value={media.get(form.coverMediaId)}
+            onChange={(cover) => {
+              if (cover) media.add(cover);
+              session.edit({ coverMediaId: cover?.id ?? null });
+            }}
+          />
           {post.type === 'post' && (
             <TermPicker
               terms={data.terms}

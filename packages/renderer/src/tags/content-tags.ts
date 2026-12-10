@@ -12,8 +12,18 @@ export const THEME_INIT_SCRIPT =
 
 export const themeInitTag: TemplateTag = {
   name: 'theme_init',
-  render: () =>
-    `<meta name="color-scheme" content="light dark">\n<script>${THEME_INIT_SCRIPT}</script>`,
+  render: ({ slot }) =>
+    `<meta name="color-scheme" content="light dark">\n<script>${THEME_INIT_SCRIPT}</script>` +
+    `\n${slot('head')}`,
+};
+
+/** Eklentilerin sayfaya ekledikleri: `{% widgets "post_end" %}` */
+export const widgetsTag: TemplateTag = {
+  name: 'widgets',
+  render({ slot }, name) {
+    const html = slot(name);
+    return html && `<div class="widgets">${html}</div>`;
+  },
 };
 
 export const menuTag: TemplateTag = {

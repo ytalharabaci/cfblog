@@ -85,6 +85,15 @@ describe('yayın API', () => {
     expect((await send('GET', '/base')).status).toBe(503);
   });
 
+  it('kurulum durumunu bildirir', async () => {
+    const install = { baseUrl: 'https://a.b', mediaBaseUrl: 'https://m.b', turnstileSiteKey: 'x' };
+    expect((await send('GET', '/setup')).body).toEqual({ needed: true, install: null });
+    await bucket.put('system/install.json', JSON.stringify(install));
+    await finalize();
+    expect((await send('GET', '/setup')).body).toEqual({ needed: false, install });
+    await bucket.delete('system/install.json');
+  });
+
   it('manifesti saklar ve geri verir', async () => {
     const id = crypto.randomUUID();
     const manifest = { '/index.html': { hash: 'c'.repeat(32), size: 1 } };
@@ -181,6 +190,7 @@ describe('yayın API', () => {
     const env = {
       DB: db,
       BUCKET: bucket,
+      MEDIA: bucket,
       TEAM_DOMAIN: 'https://test.cloudflareaccess.com',
       POLICY_AUD: 'test-aud',
       OWNER_EMAIL,

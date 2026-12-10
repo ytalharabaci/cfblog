@@ -7,6 +7,7 @@ import {
   threadComments,
 } from '@cfblog/core';
 import { truncate } from '../html.ts';
+import { createImageFinder, type ImageFinder } from './media-resolver.ts';
 import type { RenderedMarkdown } from '../markdown/types.ts';
 import type { InteractionsView, PostCardView, PostView, TermView } from './page-view.ts';
 import { type PublishedPost, publishedPosts, type SiteSnapshot } from './snapshot.ts';
@@ -23,6 +24,7 @@ export class SiteModel {
   readonly terms: readonly Term[];
   readonly #termsById: ReadonlyMap<string, Term>;
   readonly #rendered: ReadonlyMap<string, RenderedMarkdown>;
+  readonly #findImage: ImageFinder;
   readonly #comments: ReadonlyMap<string, readonly PublicComment[]>;
 
   constructor(
@@ -34,6 +36,7 @@ export class SiteModel {
     this.snapshot = snapshot;
     this.now = now;
     this.#rendered = rendered;
+    this.#findImage = createImageFinder(snapshot);
     this.#comments = Map.groupBy(snapshot.comments, ({ postId }) => postId);
     this.all = publishedPosts(snapshot, now);
     this.posts = this.all.filter((post) => post.type === 'post');
@@ -69,6 +72,7 @@ export class SiteModel {
       title: post.title,
       url: postPath(post),
       excerpt: this.excerpt(post),
+      cover: this.#findImage(post.coverMediaId),
       author: this.snapshot.settings.authorName,
       published_at: post.publishedAt,
       updated_at: post.updatedAt,
