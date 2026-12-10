@@ -79,6 +79,12 @@ async function inspect({ account, prompter }: Deps): Promise<Plan> {
   if (!isOurs) await refuseForeign(account, databaseId, buckets);
 
   const installed = worker?.domains[0];
+  if (installed !== undefined) {
+    prompter.say(
+      `Cloudflare hesabınızda yarım kalmış bir kurulum bulundu: ${installed}\n` +
+        'Köşeli parantez içindekiler öneridir; kabul etmek için Enter’a basın.\n',
+    );
+  }
   const host = await askHost(prompter, 'Blogun adresi', installed ?? '');
   if (worker?.domains.some((domain) => domain !== host)) {
     throw new CliError(`cfblog şu anda ${worker.domains.join(', ')} adresine bağlı.`);

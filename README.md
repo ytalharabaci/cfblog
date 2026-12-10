@@ -1,13 +1,23 @@
 # cfblog
 
-Cloudflare üzerinde çalışan statik blog ve CMS. Proje geliştirme aşamasındadır; mimari kararlar
-[CLAUDE.md](CLAUDE.md) dosyasındadır.
+Kendi Cloudflare hesabınızda, kendi alan adınızda çalışan kişisel blog. Cloudflare'in ücretsiz
+planı yeterlidir; sunucu veya Git bağlantısı gerekmez.
+
+- Ziyaretçiye giden site tamamen statiktir, hızlı açılır.
+- Yazılar tarayıcıdaki panelden yazılır: görsel, kod, diyagram, video.
+- Yorum, beğeni, arama, istatistik, zamanlanmış yayın, temalar ve eklentiler.
 
 ## Kurulum
 
-[docs/kurulum.md](docs/kurulum.md)
+```bash
+npx cfblog install
+```
+
+Gerekenler ve adımlar: [docs/kurulum.md](docs/kurulum.md)
 
 ## Geliştirme
+
+Mimari kararlar [CLAUDE.md](CLAUDE.md) dosyasındadır.
 
 Node.js 22, 24 veya 26 ve pnpm gerekir.
 

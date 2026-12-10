@@ -95,6 +95,22 @@ describe('install', () => {
     expect(account.deployed?.secrets).toMatchObject({ MAIL_FROM: 'blog@example.com' });
   });
 
+  it('adres önermez; yarım kalmış kurulum varsa nereden bildiğini söyler', async () => {
+    const { deps, account, prompter } = await setup();
+    const asked: string[] = [];
+    prompter.ask = async (question: string, fallback: string) => {
+      asked.push(`${question}: ${fallback}`);
+      return question === 'Blogun adresi' ? 'example.com' : fallback;
+    };
+    await install(deps, { dryRun: true });
+    expect(asked[0]).toBe('Blogun adresi: ');
+    expect(prompter.output.join()).not.toContain('yarım kalmış');
+
+    account.installed = { domains: ['example.com'], secretNames: ['POLICY_AUD'] };
+    await install(deps, { dryRun: true });
+    expect(prompter.output.join()).toContain('yarım kalmış bir kurulum bulundu: example.com');
+  });
+
   it('geçersiz token’da kurulumdan önce durur', async () => {
     const { deps, account, web } = await setup();
     web.tokenStatus = 403;
