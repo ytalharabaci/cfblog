@@ -1,0 +1,16 @@
+{
+  "name": "@cfblog/islands",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bundled": "./src/build/bundled.ts",
+    "./node": "./src/build/bundle.ts",
+    "./vite": "./src/build/vite-plugin.ts"
+  },
+  "dependencies": {
+    "@cfblog/core": "workspace:*",
+    "minisearch": "^7.2.0",
+    "rolldown": "~1.4.0"
+  }
+}

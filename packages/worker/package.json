@@ -1,0 +1,16 @@
+{
+  "name": "@cfblog/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cfblog/core": "workspace:*",
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^5.0.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@cfblog/blocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./syntax": "./src/syntax/index.ts",
+    "./highlighter": "./src/code/shiki-highlighter.ts",
+    "./bundled": "./src/bundled.ts",
+    "./node": "./src/node.ts"
+  },
+  "dependencies": {
+    "@cfblog/renderer": "workspace:*",
+    "marked": "^17.0.6",
+    "shiki": "^4.6.1"
+  }
+}

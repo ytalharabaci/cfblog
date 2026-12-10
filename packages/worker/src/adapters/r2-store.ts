@@ -1,0 +1,75 @@
+import {
+  ConflictError,
+  type ManifestReader,
+  MEDIA_MIME,
+  type MediaFileStore,
+  type Release,
+  releaseSchema,
+  type ReleaseReader,
+} from '@cfblog/core';
+
+const RELEASE_KEY = 'system/release.json';
+const manifestKey = (deployId: string) => `system/manifests/${deployId}.json`;
+
+export class R2MediaFiles implements MediaFileStore {
+  readonly #bucket: R2Bucket;
+
+  constructor(bucket: R2Bucket) {
+    this.#bucket = bucket;
+  }
+
+  async exists(key: string): Promise<boolean> {
+    return (await this.#bucket.head(key)) !== null;
+  }
+
+  async delete(keys: readonly string[]): Promise<void> {
+    await this.#bucket.delete([...keys]);
+  }
+
+  read(key: string): Promise<R2ObjectBody | null> {
+    return this.#bucket.get(key);
+  }
+
+  /** Dosyalar sonsuza dek önbelleğe alındığı için var olanın üzerine yazılmaz. */
+  async write(key: string, body: ReadableStream): Promise<void> {
+    const saved = await this.#bucket.put(key, body, {
+      onlyIf: new Headers({ 'If-None-Match': '*' }),
+      httpMetadata: {
+        contentType: MEDIA_MIME,
+        cacheControl: 'public, max-age=31536000, immutable',
+      },
+    });
+    if (saved === null) throw new ConflictError('Bu görsel zaten yüklenmiş.');
+  }
+}
+
+export class R2SystemStore implements ReleaseReader, ManifestReader {
+  readonly #bucket: R2Bucket;
+
+  constructor(bucket: R2Bucket) {
+    this.#bucket = bucket;
+  }
+
+  async current(): Promise<Release | null> {
+    const object = await this.#bucket.get(RELEASE_KEY);
+    return object ? releaseSchema.parse(await object.json()) : null;
+  }
+
+  async exists(deployId: string): Promise<boolean> {
+    return (await this.#bucket.head(manifestKey(deployId))) !== null;
+  }
+
+  readManifest(deployId: string): Promise<R2ObjectBody | null> {
+    return this.#bucket.get(manifestKey(deployId));
+  }
+
+  async writeManifest(deployId: string, body: ReadableStream): Promise<void> {
+    await this.#bucket.put(manifestKey(deployId), body, {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  }
+
+  readBundle(release: Release): Promise<R2ObjectBody | null> {
+    return this.#bucket.get(release.bundleKey);
+  }
+}

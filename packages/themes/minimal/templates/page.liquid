@@ -1,0 +1,7 @@
+{% layout "layout" %}
+{% block content %}
+<article class="post">
+<header class="page-header"><h1>{{ post.title }}</h1></header>
+<div class="prose">{{ post.content | raw }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% layout "layout" %}
+{% block content %}
+<article class="post">
+<header class="page-header">
+<h1>{{ post.title }}</h1>
+<p class="post-meta">
+{% if post.author != "" %}<span>{{ post.author }}</span>{% endif %}
+<time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time>
+{% reading_time %}
+</p>
+</header>
+<div class="post-layout">
+{% toc %}
+<div class="prose">{{ post.content | raw }}</div>
+</div>
+{% if post.terms.size > 0 %}
+<footer>
+<ul class="terms" aria-label="{{ 'terms' | t }}">
+{% for term in post.terms %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}
+</ul>
+</footer>
+{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/admin",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  },
+  "include": ["src", "test"],
+  "references": [
+    { "path": "../core" },
+    { "path": "../renderer" },
+    { "path": "../blocks" },
+    { "path": "../islands" },
+    { "path": "../themes" }
+  ]
+}

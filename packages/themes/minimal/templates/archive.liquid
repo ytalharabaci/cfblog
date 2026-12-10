@@ -1,0 +1,9 @@
+{% layout "layout" %}
+{% block content %}
+<header class="page-header">
+<p class="eyebrow">{{ term.taxonomy | t }}</p>
+<h1>{{ term.name }}</h1>
+{% if term.description != "" %}<p class="lead">{{ term.description }}</p>{% endif %}
+</header>
+{% render "post-list", posts: posts, pagination: pagination %}
+{% endblock %}

@@ -1,0 +1,211 @@
+import type { Taxonomy, Term } from '@cfblog/core';
+import { useState } from 'react';
+import { container } from '../container.ts';
+import { ConfirmDialog, Dialog } from '../ui/dialog.tsx';
+import { Field } from '../ui/field.tsx';
+import { LoadView } from '../ui/load-view.tsx';
+import { errorMessage } from '../ui/use-load.ts';
+
+const load = () => container.api.siteData();
+
+const GROUPS: readonly { readonly taxonomy: Taxonomy; readonly title: string }[] = [
+  { taxonomy: 'category', title: 'Kategoriler' },
+  { taxonomy: 'tag', title: 'Etiketler' },
+];
+
+export function TermsPage() {
+  return (
+    <>
+      <div className="page-title">
+        <h1>Kategoriler ve etiketler</h1>
+      </div>
+      <LoadView load={load}>
+        {({ terms }, reload) =>
+          GROUPS.map(({ taxonomy, title }) => (
+            <TermGroup
+              key={taxonomy}
+              taxonomy={taxonomy}
+              title={title}
+              terms={terms.filter((term) => term.taxonomy === taxonomy)}
+              onChange={reload}
+            />
+          ))
+        }
+      </LoadView>
+    </>
+  );
+}
+
+interface TermGroupProps {
+  readonly taxonomy: Taxonomy;
+  readonly title: string;
+  readonly terms: readonly Term[];
+  readonly onChange: () => void;
+}
+
+function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [editing, setEditing] = useState<Term | null>(null);
+  const [deleting, setDeleting] = useState<Term | null>(null);
+
+  const run = async (action: () => Promise<unknown>) => {
+    setError('');
+    try {
+      await action();
+      setName('');
+      onChange();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      )}
+      <ul className="list">
+        {terms.map((term) => (
+          <li key={term.id}>
+            <span>{term.name}</span>
+            <code>{term.slug}</code>
+            <span className="actions">
+              <button
+                type="button"
+                aria-label={`Düzenle: ${term.name}`}
+                onClick={() => setEditing(term)}
+              >
+                Düzenle
+              </button>
+              <button
+                type="button"
+                aria-label={`Sil: ${term.name}`}
+                onClick={() => setDeleting(term)}
+              >
+                Sil
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="inline-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run(() => container.api.createTerm({ taxonomy, name }));
+        }}
+      >
+        <Field label={taxonomy === 'category' ? 'Yeni kategori' : 'Yeni etiket'}>
+          {(props) => (
+            <input
+              {...props}
+              required
+              maxLength={100}
+              value={name}
+              onChange={({ target }) => setName(target.value)}
+            />
+          )}
+        </Field>
+        <button type="submit">Ekle</button>
+      </form>
+      {editing && (
+        <TermDialog
+          term={editing}
+          parents={taxonomy === 'category' ? terms.filter(({ id }) => id !== editing.id) : []}
+          onSave={(changes) => void run(() => container.api.updateTerm(editing.id, changes))}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title="Sil"
+          message={`"${deleting.name}" silinir. İçindeki yazılar silinmez.`}
+          confirmLabel="Sil"
+          onConfirm={() => void run(() => container.api.deleteTerm(deleting.id))}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+interface TermDialogProps {
+  readonly term: Term;
+  readonly parents: readonly Term[];
+  readonly onSave: (changes: Pick<Term, 'name' | 'slug' | 'description' | 'parentId'>) => void;
+  readonly onClose: () => void;
+}
+
+function TermDialog({ term, parents, onSave, onClose }: TermDialogProps) {
+  const [form, setForm] = useState(term);
+  return (
+    <Dialog title={`Düzenle: ${term.name}`} onClose={onClose}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const { name, slug, description, parentId } = form;
+          onClose();
+          onSave({ name, slug, description, parentId });
+        }}
+      >
+        <Field label="Ad">
+          {(props) => (
+            <input
+              {...props}
+              required
+              maxLength={100}
+              value={form.name}
+              onChange={({ target }) => setForm({ ...form, name: target.value })}
+            />
+          )}
+        </Field>
+        <Field label="Adres" hint="Küçük harf, rakam ve tire.">
+          {(props) => (
+            <input
+              {...props}
+              required
+              value={form.slug}
+              onChange={({ target }) => setForm({ ...form, slug: target.value })}
+            />
+          )}
+        </Field>
+        {parents.length > 0 && (
+          <Field label="Üst kategori">
+            {(props) => (
+              <select
+                {...props}
+                value={form.parentId ?? ''}
+                onChange={({ target }) => setForm({ ...form, parentId: target.value || null })}
+              >
+                <option value="">Yok</option>
+                {parents.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
+        <Field label="Açıklama">
+          {(props) => (
+            <textarea
+              {...props}
+              rows={3}
+              maxLength={1000}
+              value={form.description}
+              onChange={({ target }) => setForm({ ...form, description: target.value })}
+            />
+          )}
+        </Field>
+        <button type="submit" className="primary">
+          Kaydet
+        </button>
+      </form>
+    </Dialog>
+  );
+}

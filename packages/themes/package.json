@@ -1,0 +1,13 @@
+{
+  "name": "@cfblog/themes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bundled": "./src/bundled.ts",
+    "./node": "./src/node.ts"
+  },
+  "dependencies": {
+    "@cfblog/renderer": "workspace:*"
+  }
+}

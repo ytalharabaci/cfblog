@@ -1,0 +1,388 @@
+/* İçerik bloklarının stili. Renkler temanın değişkenlerinden gelir; tema isterse ezer. */
+
+:root {
+  --tk-keyword: #a8123e;
+  --tk-string: #0b5c2e;
+  --tk-comment: #59616b;
+  --tk-constant: #0a4ea3;
+  --tk-function: #6427a8;
+  --tk-parameter: #7d4300;
+  --tk-punctuation: #3f464e;
+  --tk-added-bg: #dcf3e1;
+  --tk-removed-bg: #fde3e3;
+  --tk-line-bg: #e3ebfb;
+  --callout-not: #0b57d0;
+  --callout-ipucu: #0f6b36;
+  --callout-uyari: #855000;
+  --callout-tehlike: #b3142c;
+}
+
+:root[data-theme='dark'] {
+  --tk-keyword: #ff9ba8;
+  --tk-string: #9fdcab;
+  --tk-comment: #a3abb6;
+  --tk-constant: #8fc7ff;
+  --tk-function: #d7b4ff;
+  --tk-parameter: #f5bf85;
+  --tk-punctuation: #c3cad3;
+  --tk-added-bg: #163522;
+  --tk-removed-bg: #452126;
+  --tk-line-bg: #263349;
+  --callout-not: #8ab4f8;
+  --callout-ipucu: #81d69b;
+  --callout-uyari: #f2bd6b;
+  --callout-tehlike: #ff9ba8;
+}
+
+/* Yukarıdaki blokla aynı olmalı. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --tk-keyword: #ff9ba8;
+    --tk-string: #9fdcab;
+    --tk-comment: #a3abb6;
+    --tk-constant: #8fc7ff;
+    --tk-function: #d7b4ff;
+    --tk-parameter: #f5bf85;
+    --tk-punctuation: #c3cad3;
+    --tk-added-bg: #163522;
+    --tk-removed-bg: #452126;
+    --tk-line-bg: #263349;
+    --callout-not: #8ab4f8;
+    --callout-ipucu: #81d69b;
+    --callout-uyari: #f2bd6b;
+    --callout-tehlike: #ff9ba8;
+  }
+}
+
+:is(.code, .callout, .details, .tabs, .embed, .diagram) {
+  margin: 0 0 1.15em;
+}
+
+:is(.callout, .details, .tab) > :last-child {
+  margin-block-end: 0;
+}
+
+:is(.code-tools, .tab-list, .diagram, .zoom-dialog) button {
+  min-block-size: var(--target, 2.75rem);
+  min-inline-size: var(--target, 2.75rem);
+  padding-inline: var(--space-m, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Kod */
+
+.code pre {
+  margin: 0;
+}
+
+.code figcaption {
+  padding: 0.4em var(--space-m, 1rem);
+  border: 1px solid var(--color-border);
+  border-block-end: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.code figcaption + pre {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.code pre > code {
+  display: block;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.code-wrapped pre > code {
+  inline-size: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-s, 0.5rem);
+  margin-block-start: var(--space-s, 0.5rem);
+}
+
+.code-tools button[aria-pressed='true'] {
+  border-color: currentcolor;
+}
+
+.line {
+  display: inline-block;
+  min-inline-size: 100%;
+}
+
+.line-highlighted {
+  background: var(--tk-line-bg);
+}
+
+.line-added {
+  background: var(--tk-added-bg);
+}
+
+.line-removed {
+  background: var(--tk-removed-bg);
+}
+
+.tk-keyword {
+  color: var(--tk-keyword);
+}
+
+:is(.tk-string, .tk-string-expression, .tk-inserted) {
+  color: var(--tk-string);
+}
+
+.tk-comment {
+  color: var(--tk-comment);
+  font-style: italic;
+}
+
+:is(.tk-constant, .tk-link) {
+  color: var(--tk-constant);
+}
+
+.tk-function {
+  color: var(--tk-function);
+}
+
+:is(.tk-parameter, .tk-changed) {
+  color: var(--tk-parameter);
+}
+
+.tk-punctuation {
+  color: var(--tk-punctuation);
+}
+
+.tk-deleted {
+  color: var(--tk-keyword);
+}
+
+/* Kutu ve akordeon */
+
+.callout {
+  padding: var(--space-m, 1rem);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--callout);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.callout .callout-title {
+  margin-block: 0 0.4em;
+  color: var(--callout);
+  font-weight: 700;
+}
+
+.callout-not {
+  --callout: var(--callout-not);
+}
+
+.callout-ipucu {
+  --callout: var(--callout-ipucu);
+}
+
+.callout-uyari {
+  --callout: var(--callout-uyari);
+}
+
+.callout-tehlike {
+  --callout: var(--callout-tehlike);
+}
+
+.details {
+  padding: 0 var(--space-m, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.details[open] {
+  padding-block-end: var(--space-m, 1rem);
+}
+
+.details > summary {
+  padding-block: 0.7em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Sekmeler */
+
+.tab {
+  padding: var(--space-m, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tab + .tab {
+  margin-block-start: var(--space-s, 0.5rem);
+}
+
+.tabs-ready > .tab {
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+}
+
+.tab > .tab-title {
+  margin-block: 0 0.4em;
+  font-weight: 700;
+}
+
+.tab-list {
+  display: flex;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.tab-list button {
+  flex: none;
+  border-block-end: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--color-muted);
+}
+
+.tab-list button[aria-selected='true'] {
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: inset 0 3px var(--color-accent);
+}
+
+.tab-list button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Video */
+
+.embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #10141a;
+}
+
+.embed > a {
+  display: flex;
+  align-items: end;
+  block-size: 100%;
+}
+
+.embed img {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.embed-label {
+  position: relative;
+  inline-size: 100%;
+  padding: var(--space-m, 1rem);
+  background: #10141a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.embed-label::before {
+  content: '▶ ' / '';
+}
+
+.embed iframe {
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+/* Diyagram */
+
+.diagram {
+  text-align: center;
+}
+
+.diagram > button {
+  margin-block-start: var(--space-s, 0.5rem);
+}
+
+:root:not([data-theme='dark']) .only-dark,
+:root[data-theme='dark'] .only-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .only-light {
+    display: none;
+  }
+
+  :root:not([data-theme]) .only-dark {
+    display: revert;
+  }
+}
+
+.zoom-dialog {
+  max-inline-size: none;
+  max-block-size: none;
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  padding: var(--space-m, 1rem);
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.zoom-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: end;
+  gap: var(--space-s, 0.5rem);
+}
+
+.zoom-content {
+  inline-size: 100%;
+  overflow: auto;
+}
+
+.zoom-content img {
+  max-inline-size: none;
+  inline-size: max(100%, 60rem);
+}
+
+/* Dipnot */
+
+.footnote-ref {
+  line-height: 1;
+}
+
+.footnote-ref a {
+  padding-inline: 0.25em;
+}
+
+.footnotes {
+  margin-block-start: var(--space-l, 2rem);
+  padding-block-start: var(--space-m, 1rem);
+  border-block-start: 1px solid var(--color-border);
+  font-size: 0.9em;
+}
+
+.footnotes :target,
+.footnote-ref a:target {
+  background: var(--color-surface);
+}
+
+@media print {
+  .code-tools,
+  .diagram > button {
+    display: none;
+  }
+}

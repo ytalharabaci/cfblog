@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist-demo/
+.tsbuild/
+.cloudflare/
+.claude/
+CLAUDE.md
+LICENSE
+*.liquid
+**/__snapshots__/

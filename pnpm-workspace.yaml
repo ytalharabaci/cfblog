@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+# İkili dosyalar isteğe bağlı bağımlılık olarak geliyor; kurulum script'lerine gerek yok.
+allowBuilds:
+  esbuild: false
+  workerd: false

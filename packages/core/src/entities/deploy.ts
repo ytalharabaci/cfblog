@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+/** Anahtar `/blog/x/index.html` gibi bir yoldur. */
+export const siteManifestSchema = z.record(
+  z.string().startsWith('/'),
+  z.object({ hash: z.string().regex(/^[0-9a-f]{32}$/), size: z.number().int().nonnegative() }),
+);
+export type SiteManifest = Readonly<
+  Record<string, { readonly hash: string; readonly size: number }>
+>;
+
+/** Kurulu Worker sürümü. Kurulum aracı yazar, yayın akışı yalnızca okur. */
+export const releaseSchema = z.object({
+  id: z.string().min(1),
+  version: z.string().min(1),
+  /** Worker paketinin R2 yolu. */
+  bundleKey: z.string().startsWith('system/worker/'),
+  mainModule: z.string().regex(/^[\w.-]+$/),
+  compatibilityDate: z.iso.date(),
+  runWorkerFirst: z.array(z.string()),
+  /** Yeni sürüme devredilecek binding'ler. Eksik biri deploy'u hataya düşürür. */
+  bindings: z.array(z.string().min(1)).min(1),
+  /** Panelin ve çekirdeğin dosyaları; site yayını bunlara dokunamaz. */
+  files: siteManifestSchema,
+});
+export type Release = z.infer<typeof releaseSchema>;
+
+export const deployKindSchema = z.enum(['publish', 'rebuild', 'scheduled', 'theme']);
+export type DeployKind = z.infer<typeof deployKindSchema>;
+
+export const finalizeDeployInputSchema = z.object({
+  deployId: z.uuid(),
+  /** Derleme başladığında yayında olan sürüm; `null` ise henüz hiç yayın yapılmamış. */
+  baseDeployId: z.string().nullable(),
+  releaseId: z.string().min(1),
+  kind: deployKindSchema,
+  filesChanged: z.number().int().nonnegative(),
+  /** Cloudflare'in dosya yüklemesi bitince verdiği jeton. */
+  completionToken: z.string().min(1).max(10_000),
+  headers: z.string().max(100_000),
+  redirects: z.string().max(500_000),
+});
+export type FinalizeDeployInput = z.infer<typeof finalizeDeployInputSchema>;
+
+/** Ücretsiz planda sürüm başına dosya sınırı 20.000'dir. */
+export const MAX_SITE_FILES = 20_000;
+export const SITE_FILES_WARNING = 18_000;

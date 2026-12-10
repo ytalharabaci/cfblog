@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Markdown > temel öğeleri işler 1`] = `
+"<h2 id="baslik">Başlık</h2>
+<p>Paragraf <strong>kalın</strong> <del>silik</del></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> iş</li>
+</ul>
+<pre tabindex="0"><code class="language-ts">if (a &lt; b) {}
+</code></pre>
+<div class="table-scroll" role="region" aria-label="Tablo" tabindex="0"><table>
+<thead>
+<tr><th scope="col">a</th><th scope="col" align="right">b</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1</code></td><td align="right">2</td></tr>
+</tbody></table></div>
+"
+`;

@@ -67,6 +67,9 @@ web_modules/
 
 # dotenv environment variable files
 .env
+.cloudflare/
+.tsbuild/
+dist-demo/
 .env.*
 !.env.example
 

@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild/tools",
+    "types": ["node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "scripts",
+    "e2e",
+    "packages/core/test",
+    "packages/renderer/test",
+    "packages/blocks/test",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/renderer" },
+    { "path": "packages/blocks" },
+    { "path": "packages/islands" },
+    { "path": "packages/themes" }
+  ]
+}

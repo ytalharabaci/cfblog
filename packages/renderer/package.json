@@ -1,0 +1,16 @@
+{
+  "name": "@cfblog/renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cfblog/core": "workspace:*",
+    "liquidjs": "^10.31.0",
+    "marked": "^17.0.6",
+    "zod": "^4.6.7"
+  }
+}
