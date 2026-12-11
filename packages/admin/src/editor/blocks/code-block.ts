@@ -105,7 +105,9 @@ class CodeBlockView implements NodeView {
       if (!drawing) return document.createElement('span');
       const picture = document.createElement('picture');
       const dark = document.createElement('source');
-      dark.media = '(prefers-color-scheme: dark)';
+      const { theme } = document.documentElement.dataset;
+      dark.media =
+        theme === undefined ? '(prefers-color-scheme: dark)' : theme === 'dark' ? 'all' : 'not all';
       dark.srcset = dataUrl(drawing.dark.svg);
       const image = document.createElement('img');
       image.alt = 'Diyagram önizlemesi';

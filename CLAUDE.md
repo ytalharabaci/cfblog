@@ -289,6 +289,7 @@ Tüm renk, boşluk, yazı tipi ve yarıçap değerleri `:root` üzerinde CSS cus
 
 - Üç durum vardır: **Sistem** (varsayılan), **Açık**, **Koyu**. Seçim `localStorage` içinde saklanır, okuma ve yazma `try/catch` içinde yapılır.
 - `{% theme_init %}`, `<head>` içine satır içi (inline) küçük bir script basar. Bu script `data-theme` niteliğini sayfa çizilmeden **önce** ayarlar, böylece sayfa yüklenirken renk yanıp sönmesi (FOUC) olmaz.
+- Panel, etkin temanın renklerini ve siteyle aynı açık/koyu seçimini kullanır. Renkler temanın stilinden yalnızca hex değeri olarak okunur, okunaklı değilse panel kendi renklerinde kalır.
 - Koyu mod `@media (prefers-color-scheme: dark)` + `:root:not([data-theme="light"])` ve `:root[data-theme="dark"]` seçicileriyle tanımlanır. `color-scheme` özelliği her iki modda da doğru ayarlanır.
 - Kod blokları (Shiki), Mermaid SVG'leri, callout'lar ve embed önizlemeleri iki modda da test edilir. İki modda da metin kontrastı WCAG AA (4.5:1) seviyesini sağlamalıdır.
 

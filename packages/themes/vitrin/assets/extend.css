@@ -19,11 +19,12 @@
   --shadow: 0 2px 12px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.04);
   --shadow-hover: 0 12px 32px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
 
+  --color-bg: #f8f6f1;
   --color-text: #1d1d1f;
   --color-muted: #515154;
-  --color-border: #e5e5e7;
-  --color-surface: #f5f5f7;
-  --color-card: #ffffff;
+  --color-border: #e0dcd3;
+  --color-surface: #f1eee7;
+  --color-card: #fdfcf9;
   --color-accent: var(--theme-accent, #0066cc);
   /* Beyaz yazının altındaki dolgu iki modda da koyu olmalı. */
   --color-fill: var(--theme-accent, #0066cc);
@@ -32,12 +33,12 @@
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #000000;
+  --color-bg: #17171a;
   --color-text: #f5f5f7;
-  --color-muted: #a1a1a6;
-  --color-border: #2c2c2e;
-  --color-surface: #161618;
-  --color-card: #1c1c1e;
+  --color-muted: #a8a8ad;
+  --color-border: #36363b;
+  --color-surface: #1f1f23;
+  --color-card: #242428;
   --color-accent: var(--theme-accent-dark, #4099ff);
   --color-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --color-dot: rgb(255 255 255 / 0.055);
@@ -48,12 +49,12 @@
 /* Yukarıdaki blokla aynı olmalı. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #000000;
+    --color-bg: #17171a;
     --color-text: #f5f5f7;
-    --color-muted: #a1a1a6;
-    --color-border: #2c2c2e;
-    --color-surface: #161618;
-    --color-card: #1c1c1e;
+    --color-muted: #a8a8ad;
+    --color-border: #36363b;
+    --color-surface: #1f1f23;
+    --color-card: #242428;
     --color-accent: var(--theme-accent-dark, #4099ff);
     --color-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-dot: rgb(255 255 255 / 0.055);

@@ -7,6 +7,8 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
+          // Vitest stil dosyalarını boş verir; testler tema stillerini okur.
+          css: true,
           include: ['packages/{core,renderer,blocks,admin,cli}/test/**/*.test.ts'],
         },
       },

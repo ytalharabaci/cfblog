@@ -17,6 +17,7 @@ const WIDTHS = [320, 768, 1280];
 
 /** Her ekran: yatay taşma yok, erişilebilirlik ihlali yok, açık ve koyu modda. */
 export async function appearance(browser: Browser, admin: string): Promise<void> {
+  await followTheme(browser, admin);
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme });
     const page = await context.newPage();
@@ -41,6 +42,31 @@ export async function appearance(browser: Browser, admin: string): Promise<void>
     await context.close();
     console.log(`✓ görünüm ve erişilebilirlik (${colorScheme})`);
   }
+}
+
+/** Panel, sitenin temasıyla ve renk seçimiyle aynı görünür. */
+async function followTheme(browser: Browser, admin: string): Promise<void> {
+  const context = await browser.newContext({ colorScheme: 'light' });
+  const page = await context.newPage();
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto(`${admin}#/appearance`);
+  const theme = page.locator('.package-card', {
+    has: page.getByRole('heading', { name: 'Vitrin' }),
+  });
+  await theme.getByRole('button', { name: 'Etkinleştir' }).click();
+  await theme.getByText('Etkin', { exact: true }).waitFor();
+  await page.waitForFunction(
+    () => getComputedStyle(document.body).backgroundColor === 'rgb(248, 246, 241)',
+  );
+  await page.getByRole('button', { name: 'Koyu', exact: true }).click();
+  assert.equal(await background(), 'rgb(23, 23, 26)');
+  await page.reload();
+  await theme.waitFor();
+  assert.equal(await background(), 'rgb(23, 23, 26)', 'renk seçimi hatırlanmadı');
+  await page.getByRole('button', { name: 'Sistem', exact: true }).click();
+  assert.equal(await background(), 'rgb(248, 246, 241)');
+  await context.close();
+  console.log('✓ panel sitenin renklerini ve renk seçimini izliyor');
 }
 
 async function check(page: Page, name: string, scheme: string, width: number): Promise<void> {

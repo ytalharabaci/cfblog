@@ -79,6 +79,8 @@ async function writePost(page: Page, admin: string): Promise<void> {
   const tools = await page.getByRole('group', { name: 'Biçimlendirme' }).boundingBox();
   const bar = await page.locator('.editor-bar').boundingBox();
   assert.ok(tools && bar && bar.y >= 0 && tools.y >= bar.y + bar.height - 1);
+  const line = await page.locator('.rich-text p').first().boundingBox();
+  assert.ok(line && tools.width - line.width < 160, 'yazı kutunun genişliğini kullanmıyor');
   assert.ok(tools.y < 200, 'uzun yazıda biçimlendirme düğmeleri ekranda kalmadı');
   await page.screenshot({ path: '.cloudflare/e2e/uzun-yazi.png' });
   step('uzun yazıda düğmeler ekranda kalıyor');

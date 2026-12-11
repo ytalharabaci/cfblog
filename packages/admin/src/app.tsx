@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppearancePage } from './pages/appearance-page.tsx';
 import { CommentsPage } from './pages/comments-page.tsx';
 import { MediaPage } from './pages/media-page.tsx';
@@ -11,6 +11,8 @@ import { usePublishing } from './publish/publish-context.ts';
 import { PublishProvider } from './publish/publish-provider.tsx';
 import { container } from './container.ts';
 import { useRoute } from './router.ts';
+import { ColorModePicker } from './ui/color-mode.tsx';
+import { followSiteColors } from './ui/site-colors.ts';
 import { UpdateNotice } from './ui/update-notice.tsx';
 import { useLoad } from './ui/use-load.ts';
 
@@ -46,6 +48,13 @@ function Shell() {
   const section = route[0] ?? (isNew ? 'setup' : 'posts');
   const { busy, publish } = usePublishing();
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    // Renkler yalnızca görünüştür; okunamazsa panel kendi renkleriyle çalışır.
+    container.api
+      .settings()
+      .then(followSiteColors)
+      .catch(() => undefined);
+  }, []);
   return (
     <>
       <a
@@ -84,6 +93,7 @@ function Shell() {
             ))}
           </ul>
         </nav>
+        <ColorModePicker />
         <a className="button site-link" href="/" target="_blank" rel="noreferrer">
           Siteyi aç
         </a>
