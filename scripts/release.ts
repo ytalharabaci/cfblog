@@ -60,6 +60,13 @@ interface Manifest {
 const readManifest = (path: string) =>
   JSON.parse(readFileSync(join(root, path), 'utf8')) as Manifest;
 const { license, engines } = readManifest('package.json');
+// Panel, güncelleme kutusundaki açıklamayı npm kaydındaki bu alandan okur.
+const releaseNotes = JSON.parse(
+  readFileSync(join(root, 'packages/cli/release-notes.json'), 'utf8'),
+) as readonly { readonly version: string; readonly notes: readonly string[] }[];
+if (releaseNotes[0]?.version !== CORE_VERSION) {
+  throw new Error(`packages/cli/release-notes.json dosyasına ${CORE_VERSION} notlarını ekleyin.`);
+}
 const { cf } = readManifest('packages/cli/package.json').dependencies;
 const manifest = {
   name: 'cfblog',
@@ -72,6 +79,7 @@ const manifest = {
   files: ['cfblog.js', 'files'],
   engines,
   dependencies: { cf },
+  releaseNotes,
 };
 writeFileSync(join(target, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 cpSync(join(root, 'LICENSE'), join(target, 'LICENSE'));

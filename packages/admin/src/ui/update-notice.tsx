@@ -8,9 +8,28 @@ export function UpdateNotice() {
   const { busy, update } = usePublishing();
   if (state.status !== 'ready' || state.data === null) return null;
   const release = state.data;
+  const notes = release.releaseNotes.flatMap((entry) => entry.notes);
   return (
     <div className="notice update-notice">
-      <p>cfblog {release.version} çıktı. Yazılarınız ve ayarlarınız korunur.</p>
+      <div className="update-summary">
+        <p>
+          <strong>cfblog {release.version} çıktı.</strong>
+        </p>
+        {notes.length > 0 && (
+          <>
+            <p>Neler değişti:</p>
+            <ul>
+              {notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="hint">
+          Güncelleme bitene kadar bu sekmeyi kapatmayın. Siteniz açık kalır, yazılarınız ve
+          ayarlarınız değişmez.
+        </p>
+      </div>
       <button
         type="button"
         className="primary"

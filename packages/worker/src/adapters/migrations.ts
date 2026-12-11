@@ -8,6 +8,9 @@ export interface Migration {
 const LOCK_KEY = 'migration_lock';
 const VERSION_KEY = 'schema_version';
 const LOCK_TIMEOUT_MS = 60_000;
+// Ücretsiz planda bir çağrı D1'e en fazla 50 sorgu gönderebilir; her deneme iki sorgudur.
+const LOCK_ATTEMPTS = 10;
+const LOCK_PAUSE_MS = 500;
 
 const sqlFiles = import.meta.glob<string>('../../../../migrations/*.sql', {
   query: '?raw',
@@ -37,6 +40,7 @@ function splitStatements(sql: string): readonly string[] {
 export async function migrate(
   db: D1Database,
   migrations: readonly Migration[] = bundledMigrations(),
+  lockPauseMs = LOCK_PAUSE_MS,
 ): Promise<void> {
   const latest = migrations.at(-1)?.version ?? 0;
   if ((await currentVersion(db)) >= latest) return;
@@ -49,8 +53,13 @@ export async function migrate(
     .run();
 
   const owner = crypto.randomUUID();
-  if (!(await acquireLock(db, owner))) {
-    throw new UnavailableError('Veritabanı güncelleniyor, birazdan tekrar deneyin.');
+  for (let attempt = 1; !(await acquireLock(db, owner)); attempt += 1) {
+    if (attempt === LOCK_ATTEMPTS) {
+      throw new UnavailableError('Veritabanı güncelleniyor, birazdan tekrar deneyin.');
+    }
+    // Panel açılırken birkaç istek birden gelir; kilidi alamayanlar ilkinin bitmesini bekler.
+    await new Promise((resolve) => setTimeout(resolve, lockPauseMs));
+    if ((await currentVersion(db)) >= latest) return;
   }
   try {
     // Kilit alınana kadar başka bir Worker işi bitirmiş olabilir.

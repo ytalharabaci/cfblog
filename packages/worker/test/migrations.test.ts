@@ -56,11 +56,17 @@ describe('migrate', () => {
     await migrate(db, [{ version: 1, statements: ['CREATE TABLE a (x)'] }]);
   });
 
+  it('aynı anda gelen istekler ilkinin bitmesini bekler', async () => {
+    await Promise.all(Array.from({ length: 5 }, () => migrate(db, bundledMigrations(), 20)));
+    expect(await setting('schema_version')).toBe(String(bundledMigrations().at(-1)?.version));
+    expect(await setting('migration_lock')).toBeNull();
+  });
+
   it('kilit başkasındayken çalışmaz, eskimiş kilidi devralır', async () => {
     await migrate(db, [{ version: 1, statements: [] }]);
     await lockAt(new Date());
     const v2 = [{ version: 2, statements: ['CREATE TABLE c (x)'] }];
-    await expect(migrate(db, v2)).rejects.toMatchObject({ code: 'unavailable' });
+    await expect(migrate(db, v2, 1)).rejects.toMatchObject({ code: 'unavailable' });
 
     await db.prepare("DELETE FROM site_settings WHERE key = 'migration_lock'").run();
     await lockAt(new Date(Date.now() - 120_000));

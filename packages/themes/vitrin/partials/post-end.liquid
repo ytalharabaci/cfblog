@@ -1,0 +1,25 @@
+{% if post.related.size > 0 %}
+<section class="related" aria-labelledby="related-title">
+<h2 id="related-title">{{ 'related' | t }}</h2>
+<ul>
+{% for item in post.related %}
+{% assign tone = forloop.index0 | modulo: 3 %}
+<li class="related-card">
+<div class="post-card-cover tone-{{ tone }}">
+{% render "cover", post: item, sizes: "(min-width: 48rem) 24rem, 100vw", is_first: false %}
+</div>
+<div class="related-text">
+<p class="post-meta"><time datetime="{{ item.published_at }}">{{ item.published_at | localdate }}</time></p>
+<h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+</div>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% if post.previous or post.next %}
+<nav class="post-nav" aria-label="{{ 'post_nav' | t }}">
+{% if post.previous %}<a rel="prev" href="{{ post.previous.url }}"><span>← {{ 'previous_post' | t }}</span> {{ post.previous.title }}</a>{% endif %}
+{% if post.next %}<a class="post-nav-next" rel="next" href="{{ post.next.url }}"><span>{{ 'next_post' | t }} →</span> {{ post.next.title }}</a>{% endif %}
+</nav>
+{% endif %}

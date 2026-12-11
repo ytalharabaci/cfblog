@@ -22,6 +22,7 @@ export async function updateFlow(browser: Browser, admin: string): Promise<void>
       : route.fulfill({
           json: {
             version: '9.9.9',
+            releaseNotes: [{ version: '9.9.9', notes: ['Yeni bir tema eklendi.'] }],
             dist: { tarball: `${REGISTRY}/-/cfblog-9.9.9.tgz`, integrity },
           },
           headers: { 'Access-Control-Allow-Origin': '*' },
@@ -37,6 +38,7 @@ export async function updateFlow(browser: Browser, admin: string): Promise<void>
 
   await page.goto(admin);
   const button = page.getByRole('button', { name: 'Güncelle' });
+  await page.getByText('Yeni bir tema eklendi.').waitFor();
   await button.click();
   await page.getByText('İndirilen paket npm kaydıyla uyuşmuyor').waitFor();
   damaged = false;

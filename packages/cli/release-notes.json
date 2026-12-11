@@ -1,0 +1,20 @@
+[
+  {
+    "version": "0.1.6",
+    "notes": [
+      "Vitrin teması yenilendi. Kartlar yan yana üçlü veya yatay olarak alt alta dizilebilir, kapağı olmayan yazılar da düzgün görünür.",
+      "Güncelleme kutusu yeni sürümde neyin değiştiğini gösterir.",
+      "Güncellemeden hemen sonra çıkan “Veritabanı güncelleniyor” hatası giderildi."
+    ]
+  },
+  {
+    "version": "0.1.5",
+    "notes": [
+      "Yeni tema: Vitrin. Yazılar kart olarak, bölüm menüsü yazının solunda görünür. Görünüm ekranından seçebilirsiniz.",
+      "Yazılara paylaş düğmeleri, ilgili yazılar, okuma çubuğu ve yazar kutusu eklendi.",
+      "Kapak görselleri sosyal medyaya uygun ölçüye kırpılır.",
+      "Kategoriler sıralanabilir, yazı yazarken yeni kategori eklenebilir.",
+      "Site simgesi, paylaşım görseli ve öne çıkan yazı Ayarlar ekranından seçilir."
+    ]
+  }
+]

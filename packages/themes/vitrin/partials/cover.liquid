@@ -1,0 +1,1 @@
+{% if post.cover %}<img src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="{{ sizes }}" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="" {% if is_first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>{% else %}<span class="cover-letter" aria-hidden="true">{{ post.title | slice: 0 }}</span>{% endif %}
