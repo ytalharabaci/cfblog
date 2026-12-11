@@ -57,11 +57,11 @@ try {
   const html = await (await fetch(`${site}/blog/yorumlu/`)).text();
   const postId = /data-post="([^"]+)"/.exec(html)?.[1];
   if (!postId) throw new Error('Yazının kimliği sayfada bulunamadı.');
-  writeFileSync(`${dir}/api.json`, JSON.stringify(visitorApi(site, postId)));
+  writeFileSync(`${dir}/openapi.json`, JSON.stringify(visitorApi(site, postId)));
 
   const failures = [
     ...(await scan('site', ['zap-baseline.py', '-t', `${site}/`, '-m', '2'])),
-    ...(await scan('api', ['zap-api-scan.py', '-t', 'api.json', '-f', 'openapi'])),
+    ...(await scan('api', ['zap-api-scan.py', '-t', 'openapi.json', '-f', 'openapi'])),
   ];
   if (failures.length > 0) throw new Error(`Güvenlik bulguları:\n${failures.join('\n')}`);
   console.log('DAST taraması geçti.');
