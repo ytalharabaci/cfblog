@@ -16,15 +16,17 @@ import {
   postSummarySchema,
   type PostType,
   type PostWriter,
+  readSeries,
   type Redirect,
 } from '@cfblog/core';
+import { z } from 'zod';
 import { runBatch } from './d1-errors.ts';
 
 const SUMMARY_COLUMNS = `id, type, slug, title, excerpt, cover_media_id AS coverMediaId,
   status, published_at AS publishedAt, updated_at AS updatedAt, version,
-  comments_enabled AS commentsEnabled, likes_enabled AS likesEnabled`;
+  comments_enabled AS commentsEnabled, likes_enabled AS likesEnabled, meta_json AS meta`;
 
-const POST_COLUMNS = `${SUMMARY_COLUMNS}, content_md AS contentMd, meta_json AS meta,
+const POST_COLUMNS = `${SUMMARY_COLUMNS}, content_md AS contentMd,
   (SELECT json_group_array(term_id) FROM
     (SELECT term_id FROM post_terms WHERE post_id = posts.id ORDER BY term_id)) AS termIds`;
 
@@ -78,7 +80,7 @@ export class D1PostRepository implements PostReader, PostWriter {
       .bind(...params, query.limit + 1)
       .all<Row>();
 
-    const items = results.slice(0, query.limit).map((row) => postSummarySchema.parse(flags(row)));
+    const items = results.slice(0, query.limit).map(toSummary);
     const last = items.at(-1);
     return {
       items,
@@ -235,6 +237,11 @@ function flags(row: Row): Row {
 
 function parseJson(value: unknown): unknown {
   return JSON.parse(String(value));
+}
+
+function toSummary(row: Row): PostSummary {
+  const series = readSeries(z.record(z.string(), z.unknown()).parse(parseJson(row['meta'])));
+  return postSummarySchema.parse({ ...flags(row), series });
 }
 
 function toPost(row: Row): Post {

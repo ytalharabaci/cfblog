@@ -17,6 +17,7 @@ import type {
   PostView,
   TermView,
 } from './page-view.ts';
+import { findSeries, type Series, seriesView } from './series.ts';
 import { type PublishedPost, publishedPosts, type SiteSnapshot } from './snapshot.ts';
 
 const EXCERPT_LENGTH = 180;
@@ -32,6 +33,7 @@ export class SiteModel {
   readonly all: readonly PublishedPost[];
   readonly posts: readonly PublishedPost[];
   readonly terms: readonly Term[];
+  readonly series: readonly Series[];
   readonly #termsById: ReadonlyMap<string, Term>;
   readonly #rendered: ReadonlyMap<string, RenderedMarkdown>;
   readonly #findImage: ImageFinder;
@@ -50,6 +52,7 @@ export class SiteModel {
     this.#comments = Map.groupBy(snapshot.comments, ({ postId }) => postId);
     this.all = publishedPosts(snapshot, now);
     this.posts = this.all.filter((post) => post.type === 'post');
+    this.series = findSeries(this.posts);
     const usedTermIds = new Set(this.posts.flatMap((post) => post.termIds));
     this.terms = snapshot.terms.filter((term) => usedTermIds.has(term.id));
     this.#termsById = new Map(this.terms.map((term) => [term.id, term]));
@@ -136,14 +139,17 @@ export class SiteModel {
   postView(post: PublishedPost): PostView {
     const { html, toc } = this.rendered(post);
     const index = this.posts.indexOf(post);
+    const found = this.series.find(({ posts }) => posts.includes(post));
+    const series = found ? seriesView(found, post) : null;
     return {
       ...this.card(post),
       is_page: post.type === 'page',
       content: html,
       toc,
       related: this.#related(post).map((other) => this.card(other)),
-      previous: index === -1 ? null : link(this.posts[index + 1]),
-      next: index === -1 ? null : link(this.posts[index - 1]),
+      series,
+      previous: series ? series.previous : index === -1 ? null : link(this.posts[index + 1]),
+      next: series ? series.next : index === -1 ? null : link(this.posts[index - 1]),
     };
   }
 

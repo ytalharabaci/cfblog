@@ -13,6 +13,7 @@ const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'media',
   'page',
   'search',
+  'series',
   'tag',
 ]);
 
@@ -26,6 +27,10 @@ export function postPath(post: { readonly type: PostType; readonly slug: string 
 
 export function termPath(term: { readonly taxonomy: Taxonomy; readonly slug: string }): string {
   return `/${term.taxonomy}/${term.slug}/`;
+}
+
+export function seriesPath(slug: string): string {
+  return `/series/${slug}/`;
 }
 
 /** `/category/x/` + 2 → `/category/x/page/2/` */

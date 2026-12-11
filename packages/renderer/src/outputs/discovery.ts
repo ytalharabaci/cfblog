@@ -1,4 +1,4 @@
-import { normalizeForSearch, postPath, termPath } from '@cfblog/core';
+import { normalizeForSearch, postPath, seriesPath, termPath } from '@cfblog/core';
 import { escapeXml } from '../html.ts';
 import type { SiteModel } from '../site/site-model.ts';
 
@@ -12,6 +12,7 @@ export function sitemap(model: SiteModel): string {
     { path: '/', modified: newest },
     ...model.all.map((post) => ({ path: postPath(post), modified: post.updatedAt })),
     ...model.terms.map((term) => ({ path: termPath(term), modified: '' })),
+    ...model.series.map(({ slug }) => ({ path: seriesPath(slug), modified: '' })),
   ];
   const urls = entries.map(({ path, modified }) => {
     const lastmod = modified ? `<lastmod>${modified}</lastmod>` : '';

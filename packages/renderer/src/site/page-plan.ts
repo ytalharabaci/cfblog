@@ -1,9 +1,10 @@
 import { commentLabels, likeLabels, shareLabels } from '../tags/interaction-labels.ts';
 import type { Island } from '../markdown/types.ts';
-import { paginatedPath, postPath, type Term, termPath } from '@cfblog/core';
+import { paginatedPath, postPath, seriesPath, type Term, termPath } from '@cfblog/core';
 import type { Translate } from '../theme/theme-package.ts';
 import type { PageView } from './page-view.ts';
 import type { SiteModel } from './site-model.ts';
+import type { Series } from './series.ts';
 import type { PublishedPost } from './snapshot.ts';
 
 export interface PlannedPage {
@@ -22,6 +23,7 @@ export function planPages(model: SiteModel, t: Translate): readonly PlannedPage[
     ...planHome(model),
     ...model.all.map((post) => planPost(model, post, t)),
     ...model.terms.flatMap((term) => planTerm(model, term)),
+    ...model.series.flatMap((series) => planSeries(model, series)),
     planSearch(t),
     {
       file: '404.html',
@@ -99,6 +101,18 @@ function planTerm(model: SiteModel, term: Term): readonly PlannedPage[] {
     noindex: false,
     categories: model.categoryViews(term),
     term: { name: term.name, description: term.description, taxonomy: term.taxonomy },
+  }));
+}
+
+function planSeries(model: SiteModel, { name, slug, posts }: Series): readonly PlannedPage[] {
+  return planList(model, seriesPath(slug), posts, (path) => ({
+    template: 'archive',
+    path,
+    page_title: name,
+    description: '',
+    noindex: false,
+    categories: model.categoryViews(null),
+    term: { name, description: '', taxonomy: 'series' },
   }));
 }
 

@@ -1,4 +1,5 @@
 import { escapeHtml } from '../html.ts';
+import { socialLinksHtml } from './social-links.ts';
 import type { TemplateTag } from './template-tag.ts';
 
 /** Okunan miktarı gösteren çizgi ve yukarı çık düğmesi. İkisini de island hareket ettirir. */
@@ -24,14 +25,12 @@ export const authorBoxTag: TemplateTag = {
     const photo =
       image &&
       `<img src="${escapeHtml(image.src)}" width="${image.width}" height="${image.height}" alt="" loading="lazy" decoding="async">`;
-    const links = socialLinks.map(
-      ({ label, url }) => `<li><a href="${escapeHtml(url)}" rel="me">${escapeHtml(label)}</a></li>`,
-    );
+    const links = socialLinksHtml(socialLinks, 'author-links');
     return (
       `<section class="author-box" aria-label="${escapeHtml(t('about_author'))}">${photo ?? ''}<div>` +
       `<p class="author-name">${escapeHtml(authorName || title)}</p>` +
       (authorBio && `<p class="author-bio">${escapeHtml(authorBio)}</p>`) +
-      (links.length > 0 ? `<ul class="author-links">${links.join('')}</ul>` : '') +
+      links +
       `</div></section>`
     );
   },

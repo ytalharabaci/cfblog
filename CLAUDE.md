@@ -174,6 +174,7 @@ packages      (name, version, manifest_json, created_at, PK(name, version))  -- 
 ```
 
 - Migration'lar `migrations/` klasöründe, yalnızca ileri yönlüdür. Worker ilk istekte `schema_version` değerine bakar ve eksik migration'ları uygular. Aynı anda iki migration çalışmasın diye `site_settings` tablosundaki bir kilit kaydı kullanılır.
+- Yazı serisi `posts.meta_json` içindeki `series: {name, part}` alanıdır. Aynı adı taşıyan, yayında en az iki yazı bir seri olur ve `/series/<slug>/` sayfası üretilir.
 - Her sorgu indeksli kolonlarla yapılır. `WHERE` koşulundaki her kolonun indeksi olmalıdır.
 - Kayıt işlemleri iyimser kilit (optimistic lock) kullanır: `UPDATE … WHERE id=? AND version=?`. Hiçbir satır etkilenmediyse `ConflictError` fırlatılır.
 
@@ -270,7 +271,7 @@ Her blok, blok kaydına (`createBlocks`) eklenen bir `RenderBlock` nesnesidir: `
 - Paket yüklenirken zod ile manifest doğrulaması, çekirdek sürüm uyumu kontrolü, izin verilen uzantı listesi (`.liquid .json .css .js .woff2 .webp .avif .svg .png`), dosya başına boyut sınırı ve zip-slip (yol geçişi) koruması uygulanır. JS içeren paketler için yükleme sırasında uyarı gösterilir. Bu denetimleri **panel** yapar; paket her kullanımda yeniden doğrulanır.
 - Paketler R2'de tek zip olarak (`themes/<ad>/<sürüm>/package.zip`) saklanır; zip'i panel açar. Yüklenmiş sürümün üzerine yazılmaz. Etkin paketlerin dosyaları sitede `/_theme/<ad>/<sürüm>-<özet>/` altında, immutable cache başlığıyla yayınlanır.
 - Temada olmayan şablon, metin ve dosyalar `minimal`'dan alınır. `assets/extend.css`, `minimal`'ın stilinin sonuna eklenir.
-- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% share %}` (paylaş bağlantıları), `{% reading_progress %}`, `{% author_box %}`, `{% widgets "post_end" %}` (eklenti parçaları), `{% islands %}`. Temalar yorum, beğeni, paylaşım veya SEO mantığını kendileri kurmaz.
+- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% share %}` (paylaş bağlantıları), `{% reading_progress %}`, `{% author_box %}`, `{% series %}` (yazı serisi), `{% social_links %}` (sosyal hesaplar), `{% widgets "post_end" %}` (eklenti parçaları), `{% islands %}`. Temalar yorum, beğeni, paylaşım veya SEO mantığını kendileri kurmaz.
 - `settings` şemasından admin'de form otomatik üretilir. Desteklenen tipler: `color`, `select`, `toggle`, `range`, `image`, `text`. Değerler D1'de saklanır, şablona `settings.*` olarak, varsayılandan farklıysa temanın CSS dosyasına değişken olarak (`--theme-<ayar>`, eklentide `--<eklenti>-<ayar>`) yazılır. Serbest metin ve görsel CSS'e yazılmaz. Satır içi stil kullanılmaz (CSP).
 - Eklenti türleri: tema, içerik bloğu, widget, head/footer kod parçası. Sunucu tarafında mantık gerektiren entegrasyonlar eklentiyle değil webhook'larla yapılır.
 - Eklenti bloğunun çıktısı da sanitize edilir. Kapalı eklentinin bloğu düz metin olarak görünür. Eklentiler için CSP gevşetilmez; dış adresten script yüklenemez.

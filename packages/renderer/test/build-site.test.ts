@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   buildSite,
   type BuildOptions,
+  headersFile,
   renderPostPage,
   type SiteSnapshot,
   type SitePackage,
@@ -128,6 +129,20 @@ describe('buildSite', () => {
     expect(inline).toBe(THEME_INIT_SCRIPT);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(inline));
     expect(headers).toContain(`'sha256-${Buffer.from(digest).toString('base64')}'`);
+  });
+
+  it('yalnızca sitede olan dosyalar süresiz önbelleklenir', async () => {
+    const { headers } = await build(makeSnapshot());
+    expect(headers).toMatch(/\n\/_theme\/minimal\/[^/]+\/\*\n {2}Cache-Control: .*immutable\n/);
+    expect(headers).not.toContain('/_theme/*');
+
+    const diagrams = Array.from({ length: 200 }, (_, i) => `_core/diagram.${i}.svg`);
+    const files = [...diagrams, '_core/loader.1.js', 'blog/a/index.html'];
+    const rules = await headersFile(makeSnapshot().settings, files);
+    expect(rules).toContain('\n/_core/loader.1.js\n');
+    expect(rules).not.toContain('/blog/a');
+    // Cloudflare'in sınırı 100 kuraldır.
+    expect(rules.match(/^\//gm)?.length).toBeLessThanOrEqual(100);
   });
 
   it('beslemelerde göreli adresleri tamamlar ve CDATA sonunu böler', async () => {

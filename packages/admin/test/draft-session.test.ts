@@ -55,6 +55,18 @@ beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
 describe('DraftSession', () => {
+  it('seriyi diğer meta verilerine dokunmadan kaydeder', async () => {
+    const { open, updates } = setup({ meta: { baska: 1 } });
+    const session = open();
+    session.edit({ series: { name: 'Ağ', part: 2 } });
+    await session.save();
+    expect(updates[0]?.meta).toEqual({ baska: 1, series: { name: 'Ağ', part: 2 } });
+    expect(session.getSnapshot().state).toBe('saved');
+    session.edit({ series: null });
+    await session.save();
+    expect(updates[1]?.meta).toEqual({ baska: 1 });
+  });
+
   it('taslağı en sık 30 saniyede bir kaydeder', async () => {
     const { open, updates } = setup();
     const session = open();

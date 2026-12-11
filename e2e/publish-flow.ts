@@ -127,7 +127,7 @@ async function insertImage(page: Page): Promise<void> {
   await page.locator('.rich-text img').waitFor();
 }
 
-async function waitPublished(page: Page): Promise<void> {
+export async function waitPublished(page: Page): Promise<void> {
   const status = page.locator('.publish-status');
   await status.getByText(/Site yayında|Yayınlanamadı/).waitFor();
   const text = await status.innerText();

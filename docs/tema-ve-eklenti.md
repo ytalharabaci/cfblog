@@ -77,7 +77,9 @@ Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `t
 
 - `categories`: ana sayfada ve arşivde, kategori düğmeleri için `name`, `url`, `is_current`.
 - `post.related`, `post.previous`, `post.next`: ilgili, önceki ve sonraki yazı. Hazır görünümü
-  `{% render "post-end", post: post %}` basar.
+  `{% render "post-end", post: post %}` basar. Seride `previous` ve `next` komşu bölümlerdir.
+- `post.series`: yazı bir serideyse `name`, `url`, `part`, `total` ve `parts` (`title`, `url`,
+  `is_current`), değilse boş. Hazır görünümü `{% series %}` basar.
 - Listedeki yazılarda `is_featured`: öne çıkan yazı. Yalnızca ana sayfada ve en başta olur.
 
 | Etiket                                               | Görevi                                                                        |
@@ -87,6 +89,8 @@ Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `t
 | `{% toc %}`, `{% reading_time %}`                    | İçindekiler ve okuma süresi. `{% toc "h2" %}` yalnızca ana bölümleri listeler |
 | `{% share %}`                                        | Sosyal medyada paylaşma bağlantıları                                          |
 | `{% reading_progress %}`                             | Okuma çubuğu ve yukarı çık düğmesi, `<article>` içinde                        |
+| `{% series %}`                                       | Yazı serisinin bölümleri. Yazı seride değilse boştur                          |
+| `{% social_links %}`                                 | Sosyal hesaplar. X, Bluesky, GitHub ve LinkedIn simgesiyle görünür            |
 | `{% author_box %}`                                   | Yazar kutusu. Ayarlar'da doldurulmamışsa boştur                               |
 | `{% like_button %}`, `{% comments %}`                | Beğeni ve yorumlar                                                            |
 | `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu, arama sayfası formu                                |

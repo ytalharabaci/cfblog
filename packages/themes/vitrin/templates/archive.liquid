@@ -1,6 +1,7 @@
 {% layout "layout" %}
 {% block content %}
 <header class="page-header">
+{% if term.taxonomy == "series" %}<p class="eyebrow">{{ 'series' | t }}</p>{% endif %}
 <h1>{{ term.name }}</h1>
 {% if term.description != "" %}<p class="lead">{{ term.description }}</p>{% endif %}
 </header>

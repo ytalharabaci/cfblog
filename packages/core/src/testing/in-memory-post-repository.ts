@@ -1,5 +1,6 @@
 import type { Post, PostDraft, PostRevision, PostSummary, PostType } from '../entities/post.ts';
 import type { Redirect } from '../entities/redirect.ts';
+import { readSeries } from '../entities/series.ts';
 import { ConflictError, ValidationError } from '../errors/domain-error.ts';
 import { decodePostCursor, encodePostCursor } from '../ports/cursor.ts';
 import {
@@ -112,6 +113,6 @@ function newestFirst(a: SortKey, b: SortKey): number {
 }
 
 function toSummary(post: Post): PostSummary {
-  const { contentMd: _content, meta: _meta, termIds: _terms, ...summary } = post;
-  return summary;
+  const { contentMd: _content, meta, termIds: _terms, ...summary } = post;
+  return { ...summary, series: readSeries(meta) };
 }
