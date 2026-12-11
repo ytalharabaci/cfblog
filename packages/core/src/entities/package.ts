@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Paketlerin `engine` alanı bununla karşılaştırılır. */
-export const CORE_VERSION = '0.1.6';
+export const CORE_VERSION = '0.1.7';
 
 /** Panelle birlikte gelir; aynı adla paket yüklenemez. */
 export const BUILT_IN_THEMES = ['minimal', 'dergi', 'dokumantasyon', 'vitrin'] as const;

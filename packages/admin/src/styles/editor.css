@@ -1,12 +1,19 @@
+/* Yazı ekranı: kâğıt gibi geniş, ekran boyunca uzanan yazı alanı. */
+
+main:has(.post-editor) {
+  max-inline-size: none;
+}
+
+.post-editor {
+  --text-width: 52rem;
+  --text-inset: max(var(--space-m), (100% - var(--text-width)) / 2);
+}
+
 .editor-bar {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-s) var(--space-m);
-  margin-block-end: var(--space-m);
   padding-block: var(--space-s);
   background: var(--bg);
 }
@@ -15,25 +22,72 @@
   margin-inline-start: auto;
 }
 
-.editor-columns {
-  display: grid;
-  gap: var(--space-l);
-}
-
 .editor-columns > * {
   min-inline-size: 0;
 }
 
-@media (min-width: 75rem) {
-  .editor-columns {
-    grid-template-columns: minmax(0, 1fr) 19rem;
+.title-input:not([type='checkbox']) {
+  padding: var(--space-m) var(--text-inset);
+  border-color: transparent;
+  background: none;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Yazı ayarları dar ekranda sağdan açılır, geniş ekranda yazının yanında durur. */
+
+.post-settings {
+  position: fixed;
+  z-index: 4;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(24rem, 100vw);
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 0;
+  box-shadow: 0 0 2rem rgb(0 0 0 / 35%);
+}
+
+.post-settings[hidden] {
+  display: none;
+}
+
+.post-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+@media (min-width: 64rem) {
+  .editor-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+  }
+
+  .editor > :is(.toolbar, .editor-mode) {
+    inset-block-start: var(--bar-height, 0);
   }
 }
 
-.title-input:not([type='checkbox']) {
-  margin-block-end: var(--space-m);
-  font-size: 1.5rem;
-  font-weight: 600;
+@media (min-width: 75rem) {
+  .editor-columns:has(> .post-settings:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+    gap: var(--space-m);
+  }
+
+  .post-settings {
+    position: sticky;
+    inset-block: var(--bar-height, 0) auto;
+    inline-size: auto;
+    max-block-size: calc(100dvh - var(--bar-height, 0px) - var(--space-m));
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
 }
 
 .content-editor > * {
@@ -45,26 +99,49 @@
   gap: var(--space-s);
 }
 
-.source {
-  font-family: var(--mono);
-  font-size: 0.9375rem;
-}
-
+/* Düğmeler üstte sabittir; yazı uzadıkça sayfa uzar. */
 .editor {
-  border: 1px solid var(--control-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
+.editor:focus-within {
+  border-color: var(--accent);
+}
+
+.toolbar,
+.editor-mode {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  grid-row: 1;
+  padding: 0.25rem;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
 .toolbar {
+  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.125rem;
-  padding: 0.25rem;
-  border-block-end: 1px solid var(--border);
+  border-start-start-radius: var(--radius);
 }
 
-@media (max-width: 40rem) {
+.editor-mode {
+  grid-column: 2;
+  border-start-end-radius: var(--radius);
+}
+
+.editor-text {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+@media (max-width: 63.99rem) {
   .toolbar {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -79,20 +156,53 @@
   padding-inline: 0.5rem;
 }
 
+/* Fareyle kullanılan ekranda düğmeler tek satıra sığar. */
+@media (pointer: fine) and (min-width: 64rem) {
+  .toolbar > button {
+    min-inline-size: 2.25rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .editor-mode {
+    position: static;
+    grid-column: 1 / -1;
+    border-start-start-radius: var(--radius);
+  }
+
+  .editor > .toolbar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 .toolbar > button:not([aria-pressed='true']) {
   border-color: transparent;
 }
 
-.rich-text {
-  min-block-size: 24rem;
-  max-inline-size: 72ch;
-  padding: var(--space-m);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+.rich-text,
+.source.editor-text {
+  min-block-size: calc(100dvh - 12rem);
+  padding: clamp(1rem, 3vw, 2.5rem) var(--text-inset);
 }
 
-.rich-text:focus-visible {
-  outline-offset: -2px;
+.rich-text {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.source.editor-text {
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 1rem;
+  line-height: 1.65;
+  field-sizing: content;
+}
+
+/* İmleç odağı gösterir; ekran boyundaki çerçeve yazarken dikkat dağıtır. */
+:is(.rich-text, .source.editor-text):focus-visible {
+  outline: none;
 }
 
 .rich-text > * + * {

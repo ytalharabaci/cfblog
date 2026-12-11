@@ -38,6 +38,7 @@ export async function publishFlow(browser: Browser, admin: string): Promise<void
   await page.keyboard.type('Düz **kalın** metin');
   await page.keyboard.press('Enter');
   await insertImage(page);
+  await page.getByRole('button', { name: 'Yazı ayarları' }).click();
   await page.getByLabel('Işık').check();
   await page.getByRole('button', { name: 'Kaydet', exact: true }).click();
   await page.getByText('Kaydedildi', { exact: true }).waitFor();

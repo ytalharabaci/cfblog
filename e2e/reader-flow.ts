@@ -30,6 +30,7 @@ async function writePost(page: Page, admin: string): Promise<void> {
   await page.goto(`${admin}#/posts/new`);
   await page.getByLabel('Başlık').fill('Kapaklı');
   await page.getByRole('button', { name: 'Yazmaya başla' }).click();
+  await page.getByRole('button', { name: 'Yazı ayarları' }).click();
 
   await page.getByRole('textbox', { name: 'Yeni kategori' }).fill('Gölge');
   await page.getByRole('textbox', { name: 'Yeni kategori' }).press('Enter');
@@ -73,6 +74,14 @@ async function writePost(page: Page, admin: string): Promise<void> {
     (name) => `## ${name}\n\n### ${name} ayrıntısı\n\n${'Uzun bir metin. '.repeat(120)}`,
   );
   await page.getByLabel('İçerik (Markdown)').fill(sections.join('\n\n'));
+  await page.getByRole('button', { name: 'Markdown' }).click();
+  await page.locator('.rich-text').getByRole('heading', { name: 'Sonuç', exact: true }).click();
+  const tools = await page.getByRole('group', { name: 'Biçimlendirme' }).boundingBox();
+  const bar = await page.locator('.editor-bar').boundingBox();
+  assert.ok(tools && bar && bar.y >= 0 && tools.y >= bar.y + bar.height - 1);
+  assert.ok(tools.y < 200, 'uzun yazıda biçimlendirme düğmeleri ekranda kalmadı');
+  await page.screenshot({ path: '.cloudflare/e2e/uzun-yazi.png' });
+  step('uzun yazıda düğmeler ekranda kalıyor');
   await page.getByRole('button', { name: 'Yayınla', exact: true }).click();
   await expectPublished(page);
 }
