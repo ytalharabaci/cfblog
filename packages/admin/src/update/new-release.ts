@@ -40,7 +40,7 @@ export async function downloadRelease({ version, dist }: NewRelease): Promise<Pa
   if (!response.ok) throw new Error('Yeni sürüm indirilemedi. Biraz sonra yeniden deneyin.');
   const tarball = new Uint8Array(await response.arrayBuffer());
   if ((await sha512(tarball)) !== dist.integrity) {
-    throw new Error('İndirilen paket npm kaydıyla uyuşmuyor; kurulmadı.');
+    throw new Error('İndirilen paket npm kaydıyla uyuşmuyor. Kurulmadı.');
   }
 
   const files = await readTarball(tarball);

@@ -86,8 +86,8 @@ export async function backup(
   if (packages.length > 0) prompter.say(`✓ Tema ve eklentiler: ${packages.length} dosya`);
   for (const key of missing) prompter.say(`! Depoda bulunamadı: ${key}`);
   prompter.say(
-    `\nYedek hazır: ${folder}\nİçinde yorum yazanların e-postaları ve webhook anahtarları var; ` +
-      'başkasıyla paylaşmayın.',
+    `\nYedek hazır: ${folder}\nİçinde yorum yazanların e-postaları ve webhook anahtarları var. ` +
+      'Başkasıyla paylaşmayın.',
   );
 }
 

@@ -700,11 +700,6 @@ td[align='center'] {
 
 .comment time,
 .comment em,
-.comment-privacy {
-  color: var(--color-muted);
-  font-size: 0.875em;
-}
-
 .comment-text p {
   margin-block: 0.4em;
   white-space: pre-line;

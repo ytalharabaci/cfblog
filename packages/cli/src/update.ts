@@ -128,7 +128,7 @@ async function downloadSite(
       throw new CliError(
         `Yayındaki "${path}" beklenenden farklı, güncelleme durduruldu. Hiçbir şey değişmedi.\n` +
           'Cloudflare panelinde "Email Address Obfuscation" gibi sayfayı değiştiren bir özellik ' +
-          'açıksa kapatın; değilse panelden "Siteyi yayınla" deyip yeniden deneyin.',
+          'açıksa kapatın. Değilse panelden "Siteyi yayınla" deyip yeniden deneyin.',
       );
     }
     files.set(path, bytes);
@@ -141,7 +141,7 @@ async function ownerEmail(account: CloudflareAccount, host: string): Promise<str
   const emails = (await account.findAccessApp(`${host}/admin`))?.emails ?? [];
   const [email] = emails;
   if (email === undefined || emails.length > 1) {
-    throw new CliError('Panelin Access kuralı okunamadı; yalnızca tek e-posta içermelidir.');
+    throw new CliError('Panelin Access kuralı okunamadı. Yalnızca tek e-posta içermelidir.');
   }
   return email;
 }

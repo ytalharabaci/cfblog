@@ -1,7 +1,7 @@
 # cfblog
 
 Kendi Cloudflare hesabınızda, kendi alan adınızda çalışan kişisel blog. Cloudflare'in ücretsiz
-planı yeterlidir; sunucu veya Git bağlantısı gerekmez.
+planı yeterlidir. Sunucu veya Git bağlantısı gerekmez.
 
 - Ziyaretçiye giden site tamamen statiktir, hızlı açılır.
 - Yazılar tarayıcıdaki panelden yazılır: görsel, kod, diyagram, video.
@@ -29,6 +29,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm e2e         # kurulu Chrome ile uçtan uca test
+pnpm dast        # çalışan siteye güvenlik taraması, Docker gerekir
 pnpm release     # npm paketini hazırlar: packages/cli/release/
 ```
 
@@ -39,12 +40,16 @@ sayfasında site ve görsel adresine `http://localhost:4174` yazın. Yerel veriy
 
 Yerelde bot koruması denetlenmez ve istatistik sayıları örnektir. Yorum ve beğeniyi denemek için
 Ayarlar'daki Turnstile site anahtarına Cloudflare'in test anahtarını yazın:
-`1x00000000000000000000AA`. Cron görevleri kendiliğinden çalışmaz; sunucu açıkken elle çalıştırılır:
+`1x00000000000000000000AA`. Cron görevleri kendiliğinden çalışmaz, sunucu açıkken elle çalıştırılır:
 
 ```bash
 curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=*/5+*+*+*+*"   # zamanlanmış yazılar
 curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=0+*+*+*+*"     # istatistik
 ```
+
+Günlük çalışma `test` dalında yapılır. `prod` dalına yalnızca `test`ten pull request ile geçilir:
+[docs/gelistirme-sureci.md](docs/gelistirme-sureci.md). Güvenlik açığı bildirmek için:
+[SECURITY.md](SECURITY.md).
 
 ## Yorum, beğeni ve istatistik ayarları
 

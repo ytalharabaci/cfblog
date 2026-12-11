@@ -82,7 +82,7 @@ async function inspect({ account, prompter }: Deps): Promise<Plan> {
   if (installed !== undefined) {
     prompter.say(
       `Cloudflare hesabınızda yarım kalmış bir kurulum bulundu: ${installed}\n` +
-        'Köşeli parantez içindekiler öneridir; kabul etmek için Enter’a basın.\n',
+        'Köşeli parantez içindekiler öneridir. Kabul etmek için Enter’a basın.\n',
     );
   }
   const host = await askHost(prompter, 'Blogun adresi', installed ?? '');

@@ -26,7 +26,7 @@ Kurulum sırasında iki Cloudflare token'ı istenir. Araç, izinleri seçili say
 | Workers Scripts: Edit   | Panelden yayın yapmak. Zorunlu.         |
 | Account Analytics: Read | İstatistik sayfası. Boş geçebilirsiniz. |
 
-Yarıda kalırsa komutu yeniden çalıştırın; tamamlanan adımlar tekrarlanmaz. Araç dolu bir adresin,
+Yarıda kalırsa komutu yeniden çalıştırın. Tamamlanan adımlar tekrarlanmaz. Araç dolu bir adresin,
 veritabanının veya deponun üzerine yazmaz.
 
 Sonra `https://<blogunuz>/admin/` adresini açıp giriş yapın. Blogun adını ve temasını seçince site
@@ -52,7 +52,7 @@ npx cfblog backup            # bulunduğunuz klasörde yeni bir yedek klasörü 
 npx cfblog restore <klasör>  # yedeği boş bir kuruluma yükler
 ```
 
-Yedekte yorum yazanların e-postaları ve webhook anahtarları bulunur; başkasıyla paylaşmayın. Geri
+Yedekte yorum yazanların e-postaları ve webhook anahtarları bulunur. Başkasıyla paylaşmayın. Geri
 yüklemek için aynı cfblog sürümü kurulu ve blog boş olmalıdır. Panelde kurulum ekranını doldurmadan
 `restore` çalıştırın.
 

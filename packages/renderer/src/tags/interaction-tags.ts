@@ -84,9 +84,7 @@ function form({ t }: PageContext): string {
     `<p><label for="comment-name">${text('comment_name')}</label>` +
     `<input id="comment-name" name="name" autocomplete="name" maxlength="60" required></p>` +
     `<p><label for="comment-text">${text('comment_text')}</label>` +
-    `<textarea id="comment-text" name="text" rows="5" maxlength="3000" required` +
-    ` aria-describedby="comment-privacy"></textarea></p>` +
-    `<p class="comment-privacy" id="comment-privacy">${text('comment_privacy')}</p>` +
+    `<textarea id="comment-text" name="text" rows="5" maxlength="3000" required></textarea></p>` +
     `<div class="comment-check"></div>` +
     `<button type="submit">${text('comment_send')}</button>` +
     `<p class="comment-status" role="status"></p></form>`

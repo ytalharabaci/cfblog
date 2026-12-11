@@ -110,7 +110,7 @@ function Webhooks({ webhooks, reload }: WebhooksProps) {
             reload();
           }}
         >
-          <p>Bildirimlerin sizden geldiğini doğrulamak için saklayın; bir daha gösterilmez.</p>
+          <p>Bildirimlerin sizden geldiğini doğrulamak için saklayın. Bir daha gösterilmez.</p>
           <p>
             <code className="secret">{created.secret}</code>
           </p>

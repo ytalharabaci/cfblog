@@ -12,6 +12,7 @@
     "build": "vite build",
     "test": "vitest run",
     "e2e": "tsx e2e/run.ts",
+    "dast": "tsx e2e/dast.ts",
     "typecheck": "cf workers types && tsc -b",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

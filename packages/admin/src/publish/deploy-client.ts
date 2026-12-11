@@ -81,7 +81,7 @@ export class DeployClient {
       filesChanged: payload.filesChanged,
       warning:
         fileCount > SITE_FILES_WARNING
-          ? `Site ${fileCount} dosyaya ulaştı; ücretsiz planda sınır ${MAX_SITE_FILES}.`
+          ? `Site ${fileCount} dosyaya ulaştı. Ücretsiz planda sınır ${MAX_SITE_FILES}.`
           : null,
     };
   }
@@ -152,7 +152,7 @@ export class DeployClient {
     const manifest = composeManifest(files, base.protectedFiles);
     const fileCount = Object.keys(manifest).length;
     if (fileCount > MAX_SITE_FILES) {
-      throw new Error(`Site ${fileCount} dosya; ücretsiz planda sınır ${MAX_SITE_FILES}.`);
+      throw new Error(`Site ${fileCount} dosya. Ücretsiz planda sınır ${MAX_SITE_FILES}.`);
     }
 
     const completionToken = await this.#upload(files, manifest, onProgress);

@@ -37,7 +37,7 @@ async function checkLocked(web: Web, url: string, team: string): Promise<string 
     await web.wait(PAUSE_MS);
   }
   return status === null
-    ? `${url} henüz açılmadı. DNS birkaç dakika sürebilir; biraz sonra tarayıcıda deneyin.`
+    ? `${url} henüz açılmadı. DNS birkaç dakika sürebilir. Biraz sonra tarayıcıda deneyin.`
     : `${url} Cloudflare girişine yönlenmiyor (HTTP ${status}). Access ayarını denetleyin.`;
 }
 

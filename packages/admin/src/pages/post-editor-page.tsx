@@ -187,7 +187,7 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
         <div className="notice notice-error" role="alert">
           <p>
             Bu yazı başka bir sekmede değiştirilmiş. Üzerine yazmamak için kaydetme durduruldu.
-            Yenileyince sunucudaki hali açılır; buradaki metni geri yükleyebilirsiniz.
+            Yenileyince sunucudaki hali açılır. Buradaki metni geri yükleyebilirsiniz.
           </p>
           <button
             type="button"

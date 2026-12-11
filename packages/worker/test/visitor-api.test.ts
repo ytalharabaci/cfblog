@@ -63,6 +63,21 @@ const hit = async (postId: string, since = '') =>
 const statsOf = (postId: string) =>
   db.prepare('SELECT * FROM post_stats WHERE post_id = ?').bind(postId).first();
 
+describe('yanıt başlıkları', () => {
+  it('başarılı ve hatalı yanıtta tarayıcının içerik türünü tahmin etmesi engellenir', async () => {
+    const post = await publish();
+    const responses = [
+      await visit('POST', '/hit', { postId: post }),
+      await visit('POST', '/hit', {}),
+      await visit('GET', '/yok'),
+    ];
+    expect(responses.map(({ status }) => status)).toEqual([200, 422, 404]);
+    for (const { headers } of responses) {
+      expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+    }
+  });
+});
+
 describe('yorum', () => {
   it('onaylanınca görünür, sayaç güncellenir', async () => {
     const post = await publish();

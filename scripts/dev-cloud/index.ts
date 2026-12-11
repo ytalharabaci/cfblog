@@ -58,6 +58,11 @@ export function devCloud(): Plugin {
       const api = new FakeDeployApi(store, API_TOKEN);
       const server = createServer((req, res) => {
         route(req, res).catch((error: unknown) => {
+          // Yüzde kodlaması bozuk adres.
+          if (error instanceof URIError) {
+            res.writeHead(400).end();
+            return;
+          }
           vite.config.logger.error(String(error));
           res.writeHead(500).end();
         });
@@ -70,7 +75,13 @@ export function devCloud(): Plugin {
         for (const name of ['host', 'connection', 'origin', 'referer', 'content-length']) {
           headers.delete(name);
         }
-        return fetch(new URL(url.pathname + url.search, workerUrl()), {
+        // Her parça yeniden kodlanır: adres başka bir sunucuyu gösteremez.
+        const path = url.pathname
+          .slice('/api/'.length)
+          .split('/')
+          .map((part) => encodeURIComponent(decodeURIComponent(part)))
+          .join('/');
+        return fetch(`${workerUrl()}api/${path}`, {
           method,
           headers,
           ...(body && { body, duplex: 'half' }),
@@ -98,7 +109,7 @@ export function devCloud(): Plugin {
         }
       }
 
-      server.listen(PORT, 'localhost');
+      server.listen(PORT, '127.0.0.1');
       vite.httpServer?.once('close', () => server.close());
       vite.httpServer?.once('listening', () =>
         vite.config.logger.info(`\n  Panel: /admin/ · Yayınlanan site: ${DEV_CLOUD_URL}\n`),
@@ -127,6 +138,10 @@ function toRequest(req: IncomingMessage, url: URL): Request {
 
 async function send(res: ServerResponse, response: Response): Promise<void> {
   const body = Buffer.from(await response.arrayBuffer());
-  const type = response.headers.get('Content-Type') ?? 'application/octet-stream';
-  res.writeHead(response.status, { 'Content-Type': type }).end(body);
+  const headers = new Headers(response.headers);
+  // Gövde burada açılmış ve uzunluğu değişmiş olabilir.
+  for (const name of ['content-encoding', 'content-length', 'transfer-encoding', 'connection']) {
+    headers.delete(name);
+  }
+  res.writeHead(response.status, Object.fromEntries(headers)).end(body);
 }

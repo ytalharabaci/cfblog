@@ -25,8 +25,8 @@ export function PostsPage({ type }: { readonly type: PostType }) {
           <h1>{type === 'post' ? 'Yazılar' : 'Sayfalar'}</h1>
           <p className="hint">
             {type === 'post'
-              ? 'Tarihe göre sıralanır; ana sayfada, kategorilerde ve RSS’te görünür.'
-              : 'Hakkımda, İletişim gibi kalıcı sayfalar. Yazı listesinde görünmez; Ayarlar’dan menüye eklenir.'}
+              ? 'Tarihe göre sıralanır. Ana sayfada, kategorilerde ve RSS’te görünür.'
+              : 'Hakkımda, İletişim gibi kalıcı sayfalar. Yazı listesinde görünmez. Ayarlar’dan menüye eklenir.'}
           </p>
         </div>
         <a className="button primary" href={`#/${section}/new`}>

@@ -73,6 +73,10 @@ export function createApp({ keySetFor = remoteKeySet }: AppOptions = {}) {
     .route('/', visitorRoutes);
 
   return new Hono<AppEnv>()
+    .use(async (c, next) => {
+      await next();
+      c.header('X-Content-Type-Options', 'nosniff');
+    })
     .route('/admin/api', admin)
     .route('/api', visitor)
     .notFound(handleNotFound)

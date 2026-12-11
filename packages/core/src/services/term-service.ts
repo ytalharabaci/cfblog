@@ -55,7 +55,7 @@ export class TermService {
   }
 
   async #save(term: Term): Promise<Term> {
-    if (!term.slug) throw new ValidationError('Bu addan adres üretilemedi; adresi elle girin.');
+    if (!term.slug) throw new ValidationError('Bu addan adres üretilemedi. Adresi elle girin.');
     const all = await this.#deps.reader.list();
     if (all.some((t) => t.id !== term.id && t.taxonomy === term.taxonomy && t.slug === term.slug)) {
       throw new ConflictError('Bu adres başka bir kategoride veya etikette kullanılıyor.');
