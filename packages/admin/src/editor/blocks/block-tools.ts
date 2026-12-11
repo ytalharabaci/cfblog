@@ -44,7 +44,7 @@ const codeSettings: BlockSettings = {
   label: 'Kod ayarları',
   isActive: (editor) => editor.isActive('codeBlock'),
   fields: [
-    { name: 'language', label: 'Dil', hint: 'Örneğin ts, python, bash; diyagram için mermaid.' },
+    { name: 'language', label: 'Dil', hint: 'Örneğin ts, python, bash. Diyagram için mermaid.' },
     { name: 'title', label: 'Dosya adı' },
     { name: 'highlighted', label: 'Vurgulanan satırlar', hint: 'Örneğin 2,4-6' },
     {
@@ -77,7 +77,7 @@ const codeSettings: BlockSettings = {
 };
 
 const embedFields: readonly FormField[] = [
-  { name: 'url', label: 'Adres', hint: 'YouTube veya Vimeo videosu; diğerleri bağlantı olur.' },
+  { name: 'url', label: 'Adres', hint: 'YouTube veya Vimeo videosu. Diğerleri bağlantı olur.' },
   TITLE,
 ];
 

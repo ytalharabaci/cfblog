@@ -50,7 +50,7 @@ function unzip(zip: Uint8Array, accept: (name: string, size: number) => boolean)
   } catch (error) {
     const [reason] = refused;
     if (reason) throw reason;
-    throw new Error('Dosya açılamadı; geçerli bir .zip değil.', { cause: error });
+    throw new Error('Dosya açılamadı. Geçerli bir .zip değil.', { cause: error });
   }
 }
 

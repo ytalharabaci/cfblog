@@ -87,7 +87,7 @@ main().catch((error: unknown) => {
   const isExpected = error instanceof CliError || error instanceof CfError;
   console.error(isExpected ? `\n${error.message}` : error);
   if (error instanceof CfError) {
-    console.error('\nKomutu yeniden çalıştırabilirsiniz; tamamlanan adımlar tekrarlanmaz.');
+    console.error('\nKomutu yeniden çalıştırabilirsiniz. Tamamlanan adımlar tekrarlanmaz.');
   }
   process.exitCode = 1;
 });

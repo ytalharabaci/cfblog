@@ -10,7 +10,7 @@ interface ContentEditorProps {
   readonly onChange: (markdown: string) => void;
 }
 
-const UNSAFE = 'Bu yazıda görsel editörün desteklemediği öğeler var; Markdown olarak düzenleyin.';
+const UNSAFE = 'Bu yazıda görsel editörün desteklemediği öğeler var. Markdown olarak düzenleyin.';
 
 /** Görsel editör ile Markdown kaynağı arasında geçiş. */
 export function ContentEditor({ markdown, media, onChange }: ContentEditorProps) {

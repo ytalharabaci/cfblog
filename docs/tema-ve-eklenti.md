@@ -51,7 +51,7 @@ Paneldeki form `settings` alanından üretilir. Her ayarda `label` zorunlu, `hin
 | `image`  | —                                               | `src srcset width height alt` veya boş (`null`) |
 
 Şablonda `settings.ad` ile okunur. `text` ve `image` dışındakiler, varsayılandan farklıysa CSS
-değişkeni de olur; bu yüzden CSS'te varsayılanı siz yazarsınız:
+değişkeni de olur. Bu yüzden CSS'te varsayılanı siz yazarsınız:
 
 ```css
 a {
@@ -66,7 +66,7 @@ Ayar adındaki `_`, CSS değişkeninde `-` olur.
 
 ## Tema
 
-Temada olmayan her dosya `minimal` temasından alınır; yalnızca değiştirdiğinizi yazın.
+Temada olmayan her dosya `minimal` temasından alınır. Yalnızca değiştirdiğinizi yazın.
 
 - `assets/extend.css`: `minimal`'ın stilinin sonuna eklenir. En kolay yol budur.
 - `assets/theme.css`: `minimal`'ın stilinin yerine geçer.
@@ -81,7 +81,7 @@ Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `t
 | `{% menu "header" %}`, `{% menu "footer" %}`         | Menü                                           |
 | `{% toc %}`, `{% reading_time %}`                    | İçindekiler ve okuma süresi                    |
 | `{% like_button %}`, `{% comments %}`                | Beğeni ve yorumlar                             |
-| `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu; arama sayfası formu |
+| `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu, arama sayfası formu |
 | `{% widgets "post_end" %}`, `{% widgets "footer" %}` | Eklentilerin parçaları. Yazılmazsa görünmezler |
 
 Süzgeçler: `asset_url` (paketteki dosyanın adresi), `localdate` (tarih), `t` (`locales` metni) ve

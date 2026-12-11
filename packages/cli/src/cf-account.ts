@@ -268,8 +268,10 @@ export class CfAccount implements CloudflareAccount {
       const secretsFile = join(folder, 'secrets.json');
       await writePrivateFile(secretsFile, JSON.stringify(secrets));
       const hasSecrets = Object.keys(secrets).length > 0;
+      // Panelin her yayını Worker'ı API'den günceller; `--force` olmadan `cf` bunu çakışma sayıp durur.
+      // Worker'ın bu araçla kurulduğu ve arada yayın yapılmadığı önceden denetlenir.
       await this.#cf.bytes(
-        ['deploy', '--prebuilt', ...(hasSecrets ? ['--secrets-file', secretsFile] : [])],
+        ['deploy', '--prebuilt', '--force', ...(hasSecrets ? ['--secrets-file', secretsFile] : [])],
         folder,
       );
     });

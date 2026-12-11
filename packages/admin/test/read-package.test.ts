@@ -46,6 +46,6 @@ describe('paket zip dosyası', () => {
   });
 
   it('zip olmayanı reddeder', () => {
-    expect(() => readPackage(strToU8('merhaba'))).toThrow('geçerli bir .zip değil');
+    expect(() => readPackage(strToU8('merhaba'))).toThrow('Geçerli bir .zip değil');
   });
 });
