@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@cfblog/renderer": "workspace:*",
-    "marked": "^17.0.6",
+    "marked": "^18.4.0",
     "shiki": "^4.6.1"
   }
 }

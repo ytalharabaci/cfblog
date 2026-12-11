@@ -10,7 +10,7 @@
   "dependencies": {
     "@cfblog/core": "workspace:*",
     "liquidjs": "^10.31.0",
-    "marked": "^17.0.6",
+    "marked": "^18.4.0",
     "zod": "^4.6.7"
   }
 }

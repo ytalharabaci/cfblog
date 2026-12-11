@@ -150,8 +150,8 @@ importers:
         specifier: ^0.8.4
         version: 0.8.4
       marked:
-        specifier: ^17.0.6
-        version: 17.0.6
+        specifier: ^18.4.0
+        version: 18.4.0
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
@@ -178,8 +178,8 @@ importers:
         specifier: workspace:*
         version: link:../renderer
       marked:
-        specifier: ^17.0.6
-        version: 17.0.6
+        specifier: ^18.4.0
+        version: 18.4.0
       shiki:
         specifier: ^4.6.1
         version: 4.6.1
@@ -223,8 +223,8 @@ importers:
         specifier: ^10.31.0
         version: 10.31.0
       marked:
-        specifier: ^17.0.6
-        version: 17.0.6
+        specifier: ^18.4.0
+        version: 18.4.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2288,6 +2288,11 @@ packages:
 
   marked@17.0.6:
     resolution: {integrity: sha512-gB0gkNafnonOw0obSTEGZTT86IuhILt2Wfx0mWH/1Au83kybTayroZ/V6nS25mN7u8ASy+5fMhgB3XPNrOZdmA==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
+  marked@18.4.0:
+    resolution: {integrity: sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -4923,6 +4928,8 @@ snapshots:
   marked@16.4.2: {}
 
   marked@17.0.6: {}
+
+  marked@18.4.0: {}
 
   mdast-util-to-hast@13.2.2:
     dependencies:
