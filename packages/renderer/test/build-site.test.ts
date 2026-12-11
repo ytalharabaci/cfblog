@@ -124,7 +124,7 @@ describe('buildSite', () => {
 
   it('CSP özeti sayfadaki satır içi script ile eşleşir', async () => {
     const { text, headers } = await build(makeSnapshot());
-    const inline = /<script>(.*?)<\/script>/.exec(text('index.html'))?.[1];
+    const inline = text('index.html').split('<script>')[1]?.split('</script>')[0];
     expect(inline).toBe(THEME_INIT_SCRIPT);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(inline));
     expect(headers).toContain(`'sha256-${Buffer.from(digest).toString('base64')}'`);

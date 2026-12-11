@@ -7,7 +7,7 @@ export interface Container {
 
 /** `:::ad Başlık` ile `:::` arasındaki bölüm. Kapanmamışsa blok sayılmaz. */
 export function readContainer(source: string, names: readonly string[]): Container | undefined {
-  const opening = /^:::(\p{L}+)(?:[ \t]+([^\n]*))?\n/u.exec(source);
+  const opening = /^:::(\p{L}+)(?:[ \t]([^\n]*))?\n/u.exec(source);
   const name = opening?.[1];
   if (!opening || name === undefined || !names.includes(name)) return undefined;
 

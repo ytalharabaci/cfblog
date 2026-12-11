@@ -302,7 +302,8 @@ async function checkSearch(browser: Browser): Promise<void> {
 
 /** Testler dış ağa çıkmasın. */
 async function stubVideos(context: BrowserContext): Promise<void> {
-  await context.route(/ytimg\.com|youtube-nocookie\.com|vimeo\.com/, (route) =>
+  const videos = /^https:\/\/(?:[a-z0-9-]+\.)*(?:ytimg|youtube-nocookie|vimeo)\.com\//;
+  await context.route(videos, (route) =>
     route.fulfill({
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"/>',
