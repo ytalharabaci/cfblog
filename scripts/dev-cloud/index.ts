@@ -75,8 +75,13 @@ export function devCloud(): Plugin {
         for (const name of ['host', 'connection', 'origin', 'referer', 'content-length']) {
           headers.delete(name);
         }
-        const path = url.pathname.slice('/api/'.length);
-        return fetch(`${workerUrl()}api/${path}${url.search}`, {
+        // Her parça yeniden kodlanır: adres başka bir sunucuyu gösteremez.
+        const path = url.pathname
+          .slice('/api/'.length)
+          .split('/')
+          .map((part) => encodeURIComponent(decodeURIComponent(part)))
+          .join('/');
+        return fetch(`${workerUrl()}api/${path}`, {
           method,
           headers,
           ...(body && { body, duplex: 'half' }),
