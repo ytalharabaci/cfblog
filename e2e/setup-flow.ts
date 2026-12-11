@@ -39,7 +39,9 @@ export async function setupFlow(browser: Browser, admin: string): Promise<void> 
   await create.click();
   await page.getByText('Site yayında.').waitFor();
   await page.getByRole('heading', { name: 'Yazılar' }).waitFor();
-  assert.equal(await page.locator('.list a', { hasText: 'Merhaba dünya' }).count(), 1);
+  const posts = page.locator('.list a', { hasText: 'Merhaba dünya' });
+  await posts.first().waitFor();
+  assert.equal(await posts.count(), 1);
 
   for (const [path, heading] of [
     ['/', 'Yeni Blog'],
