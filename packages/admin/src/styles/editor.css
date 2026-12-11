@@ -1,12 +1,11 @@
-/* Yazı ekranı: kâğıt gibi geniş, ekran boyunca uzanan yazı alanı. */
+/* Yazı ekranı: yazı kutunun bütün genişliğini kullanır, kutu ekran boyunca uzanır. */
 
 main:has(.post-editor) {
   max-inline-size: none;
 }
 
 .post-editor {
-  --text-width: 52rem;
-  --text-inset: max(var(--space-m), (100% - var(--text-width)) / 2);
+  --text-inset: clamp(1rem, 2.5vw, 2.5rem);
 }
 
 .editor-bar {
@@ -183,7 +182,7 @@ main:has(.post-editor) {
 .rich-text,
 .source.editor-text {
   min-block-size: calc(100dvh - 12rem);
-  padding: clamp(1rem, 3vw, 2.5rem) var(--text-inset);
+  padding: var(--text-inset);
 }
 
 .rich-text {

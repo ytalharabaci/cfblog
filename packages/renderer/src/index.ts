@@ -11,5 +11,6 @@ export { createImageFinder, type ImageFinder, type ImageView } from './site/medi
 export * from './site/snapshot.ts';
 export * from './tags/default-tags.ts';
 export type * from './tags/template-tag.ts';
+export { settingsCss } from './theme/package-settings.ts';
 export * from './theme/plugin-set.ts';
 export * from './theme/theme-package.ts';

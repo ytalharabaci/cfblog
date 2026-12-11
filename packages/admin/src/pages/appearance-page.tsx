@@ -7,6 +7,7 @@ import { PackageUpload } from '../packages/package-upload.tsx';
 import { ThemePreview } from '../packages/theme-preview.tsx';
 import { ConfirmDialog } from '../ui/dialog.tsx';
 import { LoadView } from '../ui/load-view.tsx';
+import { followSiteColors } from '../ui/site-colors.ts';
 import { errorMessage } from '../ui/use-load.ts';
 
 interface Item {
@@ -80,7 +81,9 @@ function Packages({
     run(async () => {
       // Başka bir sekmede değişen ayarların üzerine yazılmasın.
       const current = await container.api.settings();
-      setSettings(await container.api.saveSettings({ ...current, ...change(current) }));
+      const saved = await container.api.saveSettings({ ...current, ...change(current) });
+      setSettings(saved);
+      followSiteColors(saved).catch(() => undefined);
     }, 'Kaydedildi. Sitede görünmesi için "Siteyi yayınla" düğmesini kullanın.');
   const remove = ({ ref: { name, version } }: Item) =>
     run(async () => {

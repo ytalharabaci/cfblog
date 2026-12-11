@@ -21,6 +21,14 @@
   --target: 2.75rem;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -282,6 +290,42 @@ legend,
   font-weight: 600;
 }
 
+/* Dar ekranda menüyle birlikte açılır. */
+.color-mode {
+  order: 2;
+  display: flex;
+  flex-basis: 100%;
+}
+
+.topbar nav[data-open='false'] + .color-mode {
+  display: none;
+}
+
+.color-mode > button {
+  flex: 1;
+  padding-inline: 0.25rem;
+  border-radius: 0;
+  font-size: 0.875rem;
+}
+
+.color-mode > button + button {
+  margin-inline-start: -1px;
+}
+
+.color-mode > button:first-child {
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+}
+
+.color-mode > button:last-child {
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.color-mode > button:focus-visible {
+  z-index: 1;
+}
+
 /* Geniş ekranda menü solda sabittir, dar ekranda düğmeyle açılır. */
 @media (min-width: 64rem) {
   body {
@@ -315,6 +359,12 @@ legend,
 
   .menu-toggle {
     display: none;
+  }
+
+  .topbar nav[data-open='false'] + .color-mode {
+    display: flex;
+    order: 0;
+    flex: none;
   }
 
   .site-link {

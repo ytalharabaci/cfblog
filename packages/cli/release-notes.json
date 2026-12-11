@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.1.8",
+    "notes": [
+      "Yazı, yazma kutusunun bütün genişliğini kullanır.",
+      "Panele açık ve koyu renk seçimi geldi. Seçim siteyle ortaktır.",
+      "Panel, sitenin temasıyla aynı renkleri kullanır.",
+      "Vitrin temasında beyaz daha yumuşak, siyah daha açık."
+    ]
+  },
+  {
     "version": "0.1.7",
     "notes": [
       "Yazı yazma alanı büyüdü. Ekranı doldurur, yazdıkça uzar ve biçimlendirme düğmeleri hep görünür.",
