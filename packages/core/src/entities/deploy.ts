@@ -17,9 +17,12 @@ export const deployRecordSchema = z.object({
 });
 export type DeployRecord = z.infer<typeof deployRecordSchema>;
 
-/** Kurulu Worker sürümü. Kurulum aracı yazar, yayın akışı yalnızca okur. */
+/** R2 yolunda kullanılır. */
+export const releaseIdSchema = z.string().regex(/^[\w.-]{1,64}$/);
+
+/** Kurulu Worker sürümü. Kurulum aracı veya panelden güncelleme yazar. */
 export const releaseSchema = z.object({
-  id: z.string().min(1),
+  id: releaseIdSchema,
   version: z.string().min(1),
   /** Worker paketinin R2 yolu. */
   bundleKey: z.string().startsWith('system/worker/'),
@@ -67,6 +70,10 @@ export const finalizeDeployInputSchema = builtVersionSchema.extend({
   kind: deployKindSchema.exclude(['scheduled']),
 });
 export type FinalizeDeployInput = z.infer<typeof finalizeDeployInputSchema>;
+
+/** Yayındaki siteyi koruyarak Worker'ı ve paneli yeniler. `releaseId` eski sürümdür. */
+export const updateInputSchema = builtVersionSchema.extend({ release: releaseSchema });
+export type UpdateInput = z.infer<typeof updateInputSchema>;
 
 export const scheduleVersionInputSchema = builtVersionSchema.extend({
   postId: z.string().min(1),

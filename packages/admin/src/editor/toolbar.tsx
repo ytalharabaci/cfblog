@@ -55,8 +55,8 @@ const TOOLS: readonly Tool[] = [
     run: (e) => chain(e).toggleBulletList().run(),
   },
   {
-    label: 'Numaralı liste',
-    text: 'Numaralı',
+    label: '1. Numaralı liste',
+    text: '1.',
     active: (e) => e.isActive('orderedList'),
     run: (e) => chain(e).toggleOrderedList().run(),
   },

@@ -9,7 +9,6 @@ const tr = {
   comment_send: 'Gönder',
   comment_privacy:
     'Adınız ve yorumunuz onaylanınca sitede yayınlanır. IP adresiniz saklanmaz; kötüye kullanımı önlemek için yalnızca özeti tutulur.',
-  privacy_policy: 'Gizlilik politikası',
   comment_sending: 'Gönderiliyor…',
   comment_sent: 'Teşekkürler! Yorumunuz onaylanınca görünecek.',
   comment_failed: 'Gönderilemedi. Yeniden deneyin.',
@@ -36,7 +35,6 @@ const en: typeof tr = {
   comment_send: 'Send',
   comment_privacy:
     'Your name and comment are published after approval. Your IP address is not stored; only a hash is kept to prevent abuse.',
-  privacy_policy: 'Privacy policy',
   comment_sending: 'Sending…',
   comment_sent: 'Thank you! Your comment will appear after approval.',
   comment_failed: 'Could not send. Please try again.',

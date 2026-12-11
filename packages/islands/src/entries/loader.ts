@@ -20,7 +20,15 @@ const observer = new IntersectionObserver(
 );
 
 for (const element of document.querySelectorAll<HTMLElement>('body [data-island]')) {
-  if (links.has(element.dataset['island'])) observer.observe(element);
+  const link = links.get(element.dataset['island']);
+  if (link?.rel === 'modulepreload') observer.observe(element);
+  else if (link) startOnFocus(element);
+}
+
+function startOnFocus(element: HTMLElement): void {
+  // Script yüklenmeden kutuya girilmiş olabilir.
+  if (element.contains(document.activeElement)) void start(element);
+  else element.addEventListener('focusin', () => void start(element), { once: true });
 }
 
 async function start(element: HTMLElement): Promise<void> {

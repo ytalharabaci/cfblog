@@ -186,6 +186,40 @@ describe('yayın API', () => {
     expect((await finalize()).status).toBe(200);
   });
 
+  it('panelden güncelleme yeni paketi yükler ve kaydeder', async () => {
+    const id = '0.2.0-abcdef12';
+    const next = {
+      ...release,
+      id,
+      version: '0.2.0',
+      bundleKey: `system/worker/${id}/index.js`,
+      bindings: ['DB'],
+    };
+    expect((await send('PUT', '/bundles/r1', 'kotu')).status).toBe(409);
+    expect((await send('PUT', '/bundles/..%2Fx', 'kotu')).status).toBe(422);
+    expect((await send('PUT', `/bundles/${id}`, 'yeni worker')).status).toBe(204);
+
+    const deployId = crypto.randomUUID();
+    await send('PUT', `/manifests/${deployId}`, {});
+    const update = await send('POST', '/update', {
+      deployId,
+      baseDeployId: null,
+      releaseId: 'r1',
+      filesChanged: 1,
+      completionToken: 'tamam',
+      headers: '',
+      redirects: '',
+      release: next,
+    });
+    expect(update.status).toBe(204);
+    expect(calls[0]?.body).toContain('yeni worker');
+    expect((await send('GET', '/base')).body).toMatchObject({
+      releaseId: id,
+      baseDeployId: deployId,
+      bindings: ['DB'],
+    });
+  });
+
   it('API bilgisi eksikse veya adres yabancıysa istek göndermez', async () => {
     const env = {
       DB: db,

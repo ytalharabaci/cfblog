@@ -1,10 +1,9 @@
-import type { MenuItem, SiteSettings } from '@cfblog/core';
+import { CORE_VERSION, type MenuItem, type SiteSettings } from '@cfblog/core';
 import { type SubmitEvent, useState } from 'react';
 import { container } from '../container.ts';
 import { Field } from '../ui/field.tsx';
-import { LocaleFields } from '../ui/locale-fields.tsx';
 import { LoadView } from '../ui/load-view.tsx';
-import { UpdateNotice } from '../ui/update-notice.tsx';
+import { TimeZoneField } from '../ui/time-zone-field.tsx';
 import { errorMessage } from '../ui/use-load.ts';
 import { InteractionSettings } from './interaction-settings.tsx';
 import { MenuEditor } from './menu-editor.tsx';
@@ -18,9 +17,9 @@ export function SettingsPage() {
       <div className="page-title">
         <h1>Ayarlar</h1>
       </div>
-      <UpdateNotice />
       <LoadView load={load}>{(settings) => <SettingsForm initial={settings} />}</LoadView>
       <WebhookSettings />
+      <p className="hint">cfblog {CORE_VERSION}</p>
     </>
   );
 }
@@ -80,8 +79,8 @@ function SettingsForm({ initial }: { readonly initial: SiteSettings }) {
         </Field>
       </section>
       <section className="card">
-        <h2>Dil ve zaman</h2>
-        <LocaleFields value={form} onChange={set} />
+        <h2>Zaman ve liste</h2>
+        <TimeZoneField value={form.timeZone} onChange={(zone) => set('timeZone', zone)} />
         <Field label="Sayfa başına yazı">
           {(p) => (
             <input

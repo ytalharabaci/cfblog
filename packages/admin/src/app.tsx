@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AppearancePage } from './pages/appearance-page.tsx';
 import { CommentsPage } from './pages/comments-page.tsx';
 import { MediaPage } from './pages/media-page.tsx';
@@ -11,6 +11,7 @@ import { usePublishing } from './publish/publish-context.ts';
 import { PublishProvider } from './publish/publish-provider.tsx';
 import { container } from './container.ts';
 import { useRoute } from './router.ts';
+import { UpdateNotice } from './ui/update-notice.tsx';
 import { useLoad } from './ui/use-load.ts';
 
 // Editör panelin en büyük parçasıdır; yalnızca yazı açılınca indirilir.
@@ -44,6 +45,7 @@ function Shell() {
   const isWaiting = route.length === 0 && setup.status === 'loading';
   const section = route[0] ?? (isNew ? 'setup' : 'posts');
   const { busy, publish } = usePublishing();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <>
       <a
@@ -58,22 +60,40 @@ function Shell() {
         İçeriğe geç
       </a>
       <header className="topbar">
-        <nav aria-label="Yönetim">
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span> Menü
+        </button>
+        <nav id="menu" aria-label="Yönetim" data-open={menuOpen}>
           <ul>
             {SECTIONS.map(({ path, label }) => (
               <li key={path}>
-                <a href={`#/${path}`} aria-current={section === path ? 'page' : undefined}>
+                <a
+                  href={`#/${path}`}
+                  aria-current={section === path ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
                   {label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
+        <a className="button site-link" href="/" target="_blank" rel="noreferrer">
+          Siteyi aç
+        </a>
         <button type="button" disabled={busy} onClick={() => void publish('rebuild')}>
           Siteyi yayınla
         </button>
       </header>
       <main id="content" tabIndex={-1}>
+        {/* Editörde görünmez: güncelleme sayfayı yeniler. */}
+        {route.length < 2 && section !== 'setup' && !isWaiting && <UpdateNotice />}
         <Suspense fallback={<p role="status">Yükleniyor…</p>}>
           {isWaiting ? <p role="status">Yükleniyor…</p> : <Page section={section} id={route[1]} />}
         </Suspense>

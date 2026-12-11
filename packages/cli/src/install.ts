@@ -1,4 +1,4 @@
-import type { InstallInfo } from '@cfblog/core';
+import { type InstallInfo, releaseOf } from '@cfblog/core';
 import { z } from 'zod';
 import {
   type AccessApp,
@@ -8,7 +8,7 @@ import {
   PRIVATE_BUCKET,
   type Zone,
 } from './account.ts';
-import { type PackageFiles, releaseOf, workerConfig } from './package-files.ts';
+import { type PackageFiles, workerConfig } from './package-files.ts';
 import type { Prompter } from './prompter.ts';
 import { latestDeployId, SystemStore, tableNames } from './store.ts';
 import { ANALYTICS_TOKEN, askToken, DEPLOY_TOKEN } from './tokens.ts';

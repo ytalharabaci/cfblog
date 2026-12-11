@@ -97,6 +97,7 @@ describe('DeployService', () => {
   ) {
     const finished: (string | null)[] = [];
     const deployed: string[] = [];
+    const written: string[] = [];
     const log: DeployLog = {
       latestId: async () => null,
       begin: async () => options.begin ?? true,
@@ -114,19 +115,54 @@ describe('DeployService', () => {
       deployer,
       releases: {
         install: async () => null,
+        writeRelease: async ({ id }) => void written.push(id),
         current: async () => (options.release === undefined ? release : options.release),
       },
       manifests: { exists: async () => options.manifest ?? true },
       notifications: { send: () => undefined },
       clock: { now: () => new Date(0) },
     });
-    return { service, finished, deployed };
+    return { service, finished, deployed, written };
   }
 
   it('yayınlar ve başarıyı kaydeder', async () => {
     const { service, finished, deployed } = setup();
     await service.finalize(input);
     expect({ finished, deployed }).toEqual({ finished: [null], deployed: ['r1'] });
+  });
+
+  describe('güncelleme', () => {
+    const next: Release = {
+      ...release,
+      id: '0.10.0-abcdef12',
+      version: '0.10.0',
+      bundleKey: 'system/worker/0.10.0-abcdef12/index.js',
+      files: { '/admin/index.html': entry('a') },
+    };
+
+    it('yeni sürümü yayınlar ve kaydeder', async () => {
+      const { service, deployed, written } = setup();
+      await service.update({ ...input, release: next });
+      expect({ deployed, written }).toEqual({ deployed: [next.id], written: [next.id] });
+    });
+
+    it('yayın başarısızsa kurulu sürümün kaydı değişmez', async () => {
+      const { service, written } = setup({ fail: true });
+      await expect(service.update({ ...input, release: next })).rejects.toThrow('olmadı');
+      expect(written).toEqual([]);
+    });
+
+    it.each([
+      ['eski sürüm', { version: '0.1.0' }, 'conflict'],
+      ['kurulu olmayan binding', { bindings: ['DB', 'BASKA'] }, 'validation'],
+      ['başka paket', { bundleKey: 'system/worker/baska/index.js' }, 'validation'],
+      ['panel dışı dosya', { files: { '/index.html': entry('a') } }, 'validation'],
+    ])('%s kurulmaz', async (_, change, code) => {
+      const { service, deployed } = setup();
+      const update = service.update({ ...input, release: { ...next, ...change } });
+      await expect(update).rejects.toMatchObject({ code });
+      expect(deployed).toEqual([]);
+    });
   });
 
   it('eşzamanlı yayında çakışma verir, hiçbir şey yayınlamaz', async () => {

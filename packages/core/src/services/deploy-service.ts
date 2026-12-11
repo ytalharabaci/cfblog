@@ -1,21 +1,31 @@
-import type { BuiltVersion, FinalizeDeployInput, Release, SetupState } from '../entities/deploy.ts';
+import type {
+  BuiltVersion,
+  DeployKind,
+  FinalizeDeployInput,
+  Release,
+  SetupState,
+  UpdateInput,
+} from '../entities/deploy.ts';
 import { ConflictError, UnavailableError, ValidationError } from '../errors/domain-error.ts';
 import type {
   DeployBase,
   DeployLog,
   ManifestReader,
   ReleaseReader,
+  ReleaseWriter,
   VersionDeployer,
 } from '../ports/publisher.ts';
 import type { OwnerNotifications } from '../ports/notifier.ts';
 import type { Clock } from '../ports/system.ts';
+import { isProtectedPath } from '../publish/manifest.ts';
+import { bundleKey, isNewerVersion } from '../publish/release-package.ts';
 
 /** Yarıda kalan bir yayın bu süre sonunda yenisini engellemez. */
 export const STALE_AFTER_MS = 5 * 60 * 1000;
 
 export interface DeployServiceDeps {
   readonly log: DeployLog;
-  readonly releases: ReleaseReader;
+  readonly releases: ReleaseReader & ReleaseWriter;
   readonly manifests: ManifestReader;
   readonly deployer: VersionDeployer;
   readonly notifications: OwnerNotifications;
@@ -35,6 +45,7 @@ export class DeployService {
       baseDeployId: await this.#deps.log.latestId(),
       releaseId: release.id,
       protectedFiles: release.files,
+      bindings: release.bindings,
     };
   }
 
@@ -45,13 +56,37 @@ export class DeployService {
   }
 
   async finalize(input: FinalizeDeployInput): Promise<void> {
-    const { log, deployer, notifications, clock } = this.#deps;
-    const release = await this.releaseFor(input);
+    await this.#deploy(await this.releaseFor(input), input, input.kind);
+    this.#deps.notifications.send({ kind: 'published', filesChanged: input.filesChanged });
+  }
 
+  async update(input: UpdateInput): Promise<void> {
+    const current = await this.releaseFor(input);
+    const { release } = input;
+    if (!isNewerVersion(release.version, current.version)) {
+      throw new ConflictError('cfblog zaten güncel. Sayfayı yenileyin.');
+    }
+    const isValid =
+      release.bundleKey === bundleKey(release.id) &&
+      release.bindings.every((name) => current.bindings.includes(name)) &&
+      Object.keys(release.files).every(isProtectedPath);
+    if (!isValid) throw new ValidationError('Güncelleme paketi geçersiz.');
+
+    await this.#deploy(release, input, 'rebuild');
+    // Yayından sonra yazılır: deploy başarısızsa eski sürümün kaydı geçerli kalır.
+    await this.#deps.releases.writeRelease(release);
+  }
+
+  async #deploy(
+    release: Release,
+    input: Omit<BuiltVersion, 'releaseId'>,
+    kind: DeployKind,
+  ): Promise<void> {
+    const { log, deployer, clock } = this.#deps;
     const now = clock.now();
     const started = await log.begin({
       id: input.deployId,
-      kind: input.kind,
+      kind,
       baseDeployId: input.baseDeployId,
       filesChanged: input.filesChanged,
       startedAt: now.toISOString(),
@@ -67,7 +102,6 @@ export class DeployService {
       throw error;
     }
     await log.finish(input.deployId, clock.now().toISOString(), null);
-    notifications.send({ kind: 'published', filesChanged: input.filesChanged });
   }
 
   /** Derlemenin kurulu sürümle uyumlu ve eksiksiz olduğunu doğrular. */

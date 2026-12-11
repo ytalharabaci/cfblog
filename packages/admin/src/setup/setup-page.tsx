@@ -1,4 +1,4 @@
-import { postPath, type SiteSettings } from '@cfblog/core';
+import type { SiteSettings } from '@cfblog/core';
 import { type SubmitEvent, useState } from 'react';
 import { container } from '../container.ts';
 import { builtInThemes } from '../packages/package-loader.ts';
@@ -6,9 +6,9 @@ import { usePublishing } from '../publish/publish-context.ts';
 import { navigate } from '../router.ts';
 import { Field } from '../ui/field.tsx';
 import { LoadView } from '../ui/load-view.tsx';
-import { LocaleFields } from '../ui/locale-fields.tsx';
+import { TimeZoneField } from '../ui/time-zone-field.tsx';
 import { errorMessage } from '../ui/use-load.ts';
-import { firstContent } from './first-content.ts';
+import { FIRST_POST } from './first-content.ts';
 
 interface SetupData {
   readonly settings: SiteSettings;
@@ -89,7 +89,7 @@ function SetupForm({ settings, themes }: SetupData) {
             />
           )}
         </Field>
-        <LocaleFields value={form} onChange={set} />
+        <TimeZoneField value={form.timeZone} onChange={(zone) => set('timeZone', zone)} />
         <Field label="Tema">
           {(p) => (
             <select
@@ -122,14 +122,9 @@ function SetupForm({ settings, themes }: SetupData) {
 /** Yarıda kalıp tekrarlanırsa içerik çoğalmaz. */
 async function saveSite(settings: SiteSettings): Promise<void> {
   const { api } = container;
-  const { post, privacy } = firstContent(settings.language);
-  for (const [type, content] of [
-    ['post', post],
-    ['page', privacy],
-  ] as const) {
-    const { items } = await api.listPosts({ type, status: null });
-    if (items.length === 0) await api.createPost({ ...content, type, status: 'published' });
+  const { items } = await api.listPosts({ type: 'post', status: null });
+  if (items.length === 0) {
+    await api.createPost({ ...FIRST_POST, type: 'post', status: 'published' });
   }
-  const privacyUrl = postPath({ type: 'page', slug: privacy.slug ?? '' });
-  await api.saveSettings({ ...settings, privacyUrl });
+  await api.saveSettings(settings);
 }

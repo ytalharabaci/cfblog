@@ -52,6 +52,17 @@ if (settings) {
   setUpFontButtons(settings.querySelectorAll('[data-font]'));
   setUpThemeToggle(settings.querySelector('[data-theme-toggle]'));
   settings.hidden = false;
+  const fonts = settings.querySelector('details');
+  if (fonts) {
+    document.addEventListener('pointerdown', ({ target }) => {
+      if (!fonts.contains(target)) fonts.open = false;
+    });
+    fonts.addEventListener('keydown', ({ key }) => {
+      if (key !== 'Escape') return;
+      fonts.open = false;
+      fonts.querySelector('summary').focus();
+    });
+  }
 }
 
 // Dar ekranda açık içindekiler yazıyı aşağı iter.

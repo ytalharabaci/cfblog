@@ -2,13 +2,15 @@ import {
   type DeployRecord,
   fileUrlPath,
   hashFile,
+  isNewerVersion,
   isProtectedPath,
   type Release,
+  releaseOf,
 } from '@cfblog/core';
 import { type Bytes, CliError, type CloudflareAccount, type InstalledWorker } from './account.ts';
 import { inParallel } from './in-parallel.ts';
 import type { Deps } from './install.ts';
-import { releaseOf, workerConfig } from './package-files.ts';
+import { workerConfig } from './package-files.ts';
 import { latestDeployId, SystemStore } from './store.ts';
 import type { Web } from './web.ts';
 
@@ -42,7 +44,7 @@ export async function update(
     prompter.say('Blogunuz zaten güncel.');
     return;
   }
-  if (isOlder(files.version, release.version)) {
+  if (isNewerVersion(release.version, files.version)) {
     throw new CliError('Bu paket kurulu sürümden eski. En yenisi için: npx cfblog@latest update');
   }
   const notifyEmail = release.bindings.includes('MAILER') ? await ownerEmail(account, host) : null;
@@ -142,8 +144,4 @@ async function ownerEmail(account: CloudflareAccount, host: string): Promise<str
     throw new CliError('Panelin Access kuralı okunamadı; yalnızca tek e-posta içermelidir.');
   }
   return email;
-}
-
-function isOlder(version: string, than: string): boolean {
-  return version.localeCompare(than, 'en', { numeric: true }) < 0;
 }

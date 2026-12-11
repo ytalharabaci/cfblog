@@ -16,7 +16,7 @@ describe('site ayarları', () => {
 
   it('geçersiz değerleri reddeder', () => {
     expect(accepts({ timeZone: 'Mars/Olympus' })).toBe(false);
-    expect(accepts({ language: '!!' })).toBe(false);
+    expect(siteSettingsSchema.parse({ language: 'en' }).language).toBe('tr');
     expect(accepts({ baseUrl: 'ftp://ornek.com' })).toBe(false);
   });
 

@@ -14,6 +14,7 @@ Bu dosya projenin anayasasıdır. Mimari kararlar burada gerekçeleriyle yazıl�
 - WordPress benzeri özellikler: yorum, beğeni, okunma istatistiği, arama, kategoriler/etiketler, sabit sayfalar, zamanlanmış yayın, sürüm geçmişi, temalar ve eklenti paketleri.
 - **Hedef plan: Cloudflare Workers Free.** Her özellik ücretsiz planda çalışmak zorundadır. Ücretli plan gerektiren bir özellik ancak isteğe bağlı bir eklenti olarak, varsayılanda kapalı şekilde eklenebilir.
 - **Git yok:** Kurulan site hiçbir Git reposuna bağlı değildir. GitHub reposu yalnızca kaynak kodun yeridir; sürümler `cfblog` npm paketiyle dağıtılır.
+- **Arayüz dili:** Site ve panel yalnızca Türkçedir, dil seçimi yoktur.
 - **Dil:** Baştan sona TypeScript. PHP yok, başka bir sunucu dili yok.
 
 ---
@@ -205,6 +206,7 @@ Yazılar (CRUD, sürümler, çöp kutusu), terimler, medya yükleme, yorum moder
 - `GET /admin/api/deploy/setup`: Hiç yayın yapılmadıysa `needed: true` ve kurulum aracının yazdığı adresler.
 - `POST /admin/api/deploy/finalize`: Arada başka yayın olduysa 409 döner. Worker paketini R2'deki `system/worker/<ver>/` klasöründen akıtır; binding'leri `inherit` olarak sayıp `bindings_inherit=strict` ile yeni sürümü yükler ve deploy eder.
 
+- `PUT /admin/api/deploy/bundles/:id` ve `POST /admin/api/deploy/update`: Panelden güncelleme. Yeni Worker paketini R2'ye akıtır; yalnızca daha yeni sürümü ve kurulu binding'leri kabul eder.
 - `GET/POST/DELETE /admin/api/deploy/schedule`: Zamanlanmış sürümlerin durumu, yüklenmesi ve silinmesi.
 - `/admin/api/packages`: Tema ve eklenti paketleri. Zip `/:ad/:sürüm/file` ucundan Worker'da açılmadan R2'ye akıtılır; etkin paket silinemez.
 - `/admin/api/webhooks`: Webhook ekleme, silme, deneme. En fazla 5 `https` adresi; imza anahtarı yalnızca eklenirken döner. Gövde HMAC-SHA256 ile imzalanır, tekrar denenmez.
@@ -295,7 +297,7 @@ Tüm renk, boşluk, yazı tipi ve yarıçap değerleri `:root` üzerinde CSS cus
 - Akışkan yazı boyutu: `font-size: clamp(1rem, 0.95rem + 0.35vw, 1.1875rem)`. Başlıklar modüler bir ölçekle büyür, ölçek oranı tema ayarıdır.
 - Gövde metninde `line-height` 1.65–1.75, başlıklarda 1.2–1.3. Paragraflar arasında yeterli boşluk bırakılır.
 - Fontlar siteyle birlikte barındırılır (self-hosted), `woff2` formatında ve **latin-ext alt kümesiyle** gelir (ğ, ş, ı, İ için zorunlu). `font-display: swap` kullanılır ve ana font preload edilir. İstenirse sistem font yığını seçeneği de sunulur.
-- `<html lang="tr">` (sitenin diline göre) ayarlanmalıdır. `text-transform: uppercase` ancak bu sayede "i → İ" dönüşümünü doğru yapar. Tarihler `Intl.DateTimeFormat` ile, site ayarındaki saat dilimine göre biçimlenir.
+- `<html lang="tr">` ayarlanmalıdır. `text-transform: uppercase` ancak bu sayede "i → İ" dönüşümünü doğru yapar. Tarihler `Intl.DateTimeFormat` ile, site ayarındaki saat dilimine göre biçimlenir.
 - Okuyucu kontrolleri: yazı boyutu (A− / A / A+) ve tema seçimi. Tercihler `localStorage`'da saklanır.
 - Geniş ekranda yapışkan (sticky) içindekiler tablosu, dar ekranda açılır-kapanır içindekiler. Okuma süresi gösterilir. Okuma ilerleme çubuğu isteğe bağlıdır.
 - Uzun kod satırları yatay kaydırılır, metin kaydırması (wrap) kullanıcı tarafından açılabilir. Kod fontu gövde metninden biraz küçüktür ama 14px'in altına inmez.
@@ -362,7 +364,7 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 - CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
 - Ziyaretçi verisi: IP adresi hiçbir zaman ham olarak saklanmaz, yalnızca tuzlanmış (salted) SHA-256 özeti tutulur. `site_salt` kurulumda üretilen bir secret'tır.
 - Secret'lar (API token, Turnstile secret key, salt) yalnızca Worker secret'ı olarak saklanır, D1'e, R2'ye veya log'lara yazılmaz.
-- KVKK: yorum formunda kısa bir bilgilendirme metni ve gizlilik politikası bağlantısı bulunur. Kurulumda örnek bir gizlilik sayfası otomatik oluşturulur.
+- KVKK: yorum formunda kısa bir bilgilendirme metni bulunur. Gizlilik sayfası oluşturulmaz.
 
 ---
 
@@ -370,13 +372,13 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 
 1. Kullanıcı yerelde `npx cfblog install` komutunu çalıştırır. Araç `cf` CLI üzerinden tarayıcıda Cloudflare girişini açar.
 2. Araç yapacaklarını listeleyip onay alır (`--dry-run` yalnızca listeler), sonra sırasıyla: D1 ve iki R2 deposu → `/admin` için Access uygulaması (**Worker'dan önce**; panel hiçbir an açıkta kalmaz) → Turnstile → Worker, panel, secret'lar ve Custom Domain tek deploy'da → görsellerin R2 custom domain'i → `install.json` ve `release.json` → girişsiz erişim denetimi. Migration'ları Worker ilk istekte uygular. API token'larını kullanıcı izinleri seçili bağlantıdan oluşturur, çünkü `cf` girişinin token oluşturma izni yoktur.
-3. Kullanıcı `/admin/` adresinde açılan ilk kurulum ekranında site adını, dilini, saat dilimini ve temayı seçer. Örnek bir yazı ve gizlilik sayfası derlenip yayınlanır.
+3. Kullanıcı `/admin/` adresinde açılan ilk kurulum ekranında site adını, saat dilimini ve temayı seçer. Örnek bir yazı derlenip yayınlanır.
 
 Kurallar: her adım yeniden çalıştırılabilir; dolu bir adresin veya bu araçla kurulmamış bir kaynağın üzerine yazılmaz; secret'lar komut satırına veya ekrana yazılmaz. Cloudflare'e yalnızca `CloudflareAccount` portu üzerinden erişilir, testlerde `FakeAccount` kullanılır. Rehber: `docs/kurulum.md`.
 
 Ön şart: domainin DNS'i Cloudflare'de olmalıdır (ücretsiz zone planı yeterli).
 
-Güncelleme: Panelin Ayarlar sayfası npm kaydındaki son sürümü denetler. Kullanıcı `npx cfblog@latest update` çalıştırır; paketin bütünlüğünü npm doğrular. `cf deploy` yalnızca verilen dosyaları yayında tutar; bu yüzden araç önce yayındaki siteyi indirip özetlerini manifestle karşılaştırır, biri bile farklıysa durur.
+Güncelleme: Panel npm kaydındaki son sürümü denetler ve "Güncelle" düğmesi gösterir. Düğme paketi tarayıcıda indirir, npm'in SHA-512 özetiyle doğrular, Worker'ı ve paneli yayındaki sayfaları koruyarak tek deploy'da yeniler; sayfa yenilenince site yeni sürümle yeniden derlenir. Binding'ler devralınır: yeni kaynak, cron veya secret gerektiren sürümde `scripts/release.ts`'teki `panelFrom` yükseltilir ve panel terminale yönlendirir. Yedek yol `npx cfblog@latest update`: `cf deploy` yalnızca verilen dosyaları yayında tutar; bu yüzden araç önce yayındaki siteyi indirip özetlerini manifestle karşılaştırır, biri bile farklıysa durur.
 
 Yedek: D1 Time Travel (ücretsiz planda 7 gün) + `npx cfblog backup` (D1 verisi JSON olarak, görseller ve paketler; yerel diske) ve `npx cfblog restore` (yalnızca boş kuruluma) + admin panelinden Markdown/JSON dışa aktarma.
 

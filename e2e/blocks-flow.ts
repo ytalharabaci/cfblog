@@ -258,7 +258,6 @@ async function checkSearch(browser: Browser): Promise<void> {
   const page = await context.newPage();
   const errors = collectErrors(page);
   await page.goto(SITE);
-  await page.getByRole('link', { name: 'Ara', exact: true }).click();
   const input = page.getByLabel('Aranacak kelime');
   for (const query of ['IŞIKLI', 'isikli', 'ışık', 'isiklo']) {
     await input.fill(query);
@@ -269,7 +268,34 @@ async function checkSearch(browser: Browser): Promise<void> {
   }
   await input.fill('<img src=x onerror=alert(1)>');
   await page.getByText('Sonuç bulunamadı.').waitFor();
-  assert.deepEqual(errors, [], 'arama sayfasında konsol hatası');
+  assert.equal(new URL(page.url()).pathname, '/', 'arama sayfadan ayrılmamalı');
+  await page.keyboard.press('Escape');
+  await page.locator('.site-search-panel').waitFor({ state: 'hidden' });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await input.fill('');
+      await input.fill('isik');
+      const result = page.locator('.site-search-panel a', { hasText: 'Bloklar' });
+      await result.waitFor();
+      const box = await page.locator('.site-search-panel').boundingBox();
+      assert.ok(box && box.x >= 0 && box.x + box.width <= width, `arama paneli ${width}px`);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      assert.deepEqual(
+        violations.map(({ id }) => id),
+        [],
+        `arama ${colorScheme} ${width}px`,
+      );
+      if (process.env['SHOTS']) {
+        await page.screenshot({ path: `${process.env['SHOTS']}/ara-${colorScheme}-${width}.png` });
+      }
+    }
+  }
+  await page.locator('.site-search-panel a', { hasText: 'Bloklar' }).click();
+  await page.waitForURL(/\/blog\//);
+  assert.deepEqual(errors, [], 'aramada konsol hatası');
   await context.close();
   step('Türkçe arama sonuç veriyor');
 }

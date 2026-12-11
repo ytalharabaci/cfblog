@@ -20,6 +20,7 @@
     { "path": "packages/renderer" },
     { "path": "packages/blocks" },
     { "path": "packages/islands" },
-    { "path": "packages/themes" }
+    { "path": "packages/themes" },
+    { "path": "packages/admin" }
   ]
 }

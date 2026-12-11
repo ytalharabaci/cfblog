@@ -1,4 +1,5 @@
 import {
+  bundleKey,
   ConflictError,
   type InstallInfo,
   installInfoSchema,
@@ -8,6 +9,7 @@ import {
   type Release,
   releaseSchema,
   type ReleaseReader,
+  type ReleaseWriter,
 } from '@cfblog/core';
 
 const RELEASE_KEY = 'system/release.json';
@@ -47,7 +49,7 @@ export class R2MediaFiles implements MediaFileStore {
   }
 }
 
-export class R2SystemStore implements ReleaseReader, ManifestReader {
+export class R2SystemStore implements ReleaseReader, ReleaseWriter, ManifestReader {
   readonly #bucket: R2Bucket;
 
   constructor(bucket: R2Bucket) {
@@ -57,6 +59,18 @@ export class R2SystemStore implements ReleaseReader, ManifestReader {
   async current(): Promise<Release | null> {
     const object = await this.#bucket.get(RELEASE_KEY);
     return object ? releaseSchema.parse(await object.json()) : null;
+  }
+
+  async writeRelease(release: Release): Promise<void> {
+    await this.#bucket.put(RELEASE_KEY, JSON.stringify(release), {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  }
+
+  async writeBundle(releaseId: string, body: ReadableStream): Promise<void> {
+    await this.#bucket.put(bundleKey(releaseId), body, {
+      httpMetadata: { contentType: 'application/javascript' },
+    });
   }
 
   async install(): Promise<InstallInfo | null> {

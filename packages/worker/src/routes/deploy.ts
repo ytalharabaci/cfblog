@@ -1,7 +1,10 @@
 import {
+  ConflictError,
   finalizeDeployInputSchema,
   NotFoundError,
+  releaseIdSchema,
   scheduleVersionInputSchema,
+  updateInputSchema,
   ValidationError,
 } from '@cfblog/core';
 import { Hono } from 'hono';
@@ -14,6 +17,9 @@ const MB = 1024 * 1024;
 const MAX_MANIFEST_BYTES = 10 * MB;
 const MAX_UPLOAD_BYTES = 90 * MB;
 
+const MAX_BUNDLE_BYTES = 10 * MB;
+
+const releaseParamSchema = z.object({ id: releaseIdSchema });
 const idSchema = z.object({ id: z.uuid() });
 const uploadHeadersSchema = z.object({
   token: z
@@ -40,6 +46,18 @@ export const deployRoutes = new Hono<AppEnv>()
   .put('/manifests/:id', validate('param', idSchema), async (c) => {
     const body = streamBody(c, MAX_MANIFEST_BYTES);
     await c.var.container.system.writeManifest(c.req.valid('param').id, body);
+    return c.body(null, 204);
+  })
+  .put('/bundles/:id', validate('param', releaseParamSchema), async (c) => {
+    const { id } = c.req.valid('param');
+    const { system } = c.var.container;
+    // Kurulu sürümün paketi değiştirilemez.
+    if ((await system.current())?.id === id) throw new ConflictError('cfblog zaten güncel.');
+    await system.writeBundle(id, streamBody(c, MAX_BUNDLE_BYTES));
+    return c.body(null, 204);
+  })
+  .post('/update', validate('json', updateInputSchema), async (c) => {
+    await c.var.container.deploys.update(c.req.valid('json'));
     return c.body(null, 204);
   })
   .post('/session', async (c) =>

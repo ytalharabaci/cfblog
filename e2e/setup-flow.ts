@@ -44,7 +44,6 @@ export async function setupFlow(browser: Browser, admin: string): Promise<void> 
   for (const [path, heading] of [
     ['/', 'Yeni Blog'],
     ['/blog/merhaba-dunya/', 'Merhaba dünya'],
-    ['/gizlilik/', 'Gizlilik'],
   ] as const) {
     await page.goto(SITE + path);
     await page.getByRole('heading', { name: heading }).first().waitFor();

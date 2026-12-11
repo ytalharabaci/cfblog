@@ -22,11 +22,6 @@ const timeZoneSchema = z
     'Geçersiz saat dilimi.',
   );
 
-const languageSchema = z
-  .string()
-  .min(2)
-  .refine((tag) => doesNotThrow(() => Intl.getCanonicalLocales(tag)), 'Geçersiz dil kodu.');
-
 /** `javascript:` gibi şemalar menüye giremesin diye yalnızca site içi yol veya http(s) kabul edilir. */
 const menuUrlSchema = z.string().regex(/^(?:\/(?![/\\])|#|https?:\/\/)/i, 'Geçersiz bağlantı.');
 
@@ -48,7 +43,8 @@ export const siteSettingsSchema = z.object({
     .transform((value) => new URL(value).origin)
     .or(z.literal(''))
     .default(''),
-  language: languageSchema.default('tr'),
+  /** Site yalnızca Türkçedir; önceden seçilmiş başka bir dil yok sayılır. */
+  language: z.literal('tr').catch('tr').default('tr'),
   timeZone: timeZoneSchema.default('Europe/Istanbul'),
   postsPerPage: z.number().int().min(1).max(50).default(10),
   commentsEnabled: z.boolean().default(true),
@@ -62,8 +58,6 @@ export const siteSettingsSchema = z.object({
     .string()
     .regex(/^[\w-]{0,100}$/)
     .default(''),
-  /** Yorum formunda bağlantı verilen gizlilik sayfası. */
-  privacyUrl: z.literal('').or(menuUrlSchema).default(''),
   theme: packageRefSchema.default({ name: DEFAULT_THEME, version: null }),
   /** Açık eklentiler. */
   plugins: z.array(packageRefSchema).max(50).default([]),

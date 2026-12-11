@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { container } from '../container.ts';
+import { downloadRelease } from '../update/new-release.ts';
+import { reloadIntoNewPanel, takeUpdated } from '../update/reload.ts';
 import { errorMessage } from '../ui/use-load.ts';
 import type { PublishStep } from './deploy-client.ts';
 import { PublishContext, type Publishing } from './publish-context.ts';
@@ -22,6 +24,7 @@ type Status =
 type OnProgress = (step: PublishStep, done: number, total: number) => void;
 
 const STEP_LABELS: Readonly<Record<PublishStep, string>> = {
+  download: 'Yeni sürüm indiriliyor',
   build: 'Sayfalar hazırlanıyor',
   upload: 'Dosyalar yükleniyor',
   finalize: 'Yayına alınıyor',
@@ -66,6 +69,23 @@ export function PublishProvider({ children }: { readonly children: ReactNode }) 
       }),
     [run],
   );
+  const update = useCallback<Publishing['update']>(
+    (release) =>
+      run(async (progress) => {
+        progress('download', 0, 0);
+        const files = await withPrefix(
+          'Güncellenemedi, blogunuz eski haliyle duruyor.',
+          async () => {
+            const downloaded = await downloadRelease(release);
+            await container.deploy.update(downloaded, progress);
+            return downloaded;
+          },
+        );
+        await reloadIntoNewPanel(files);
+        return `cfblog ${files.version} kuruldu, sayfa yenileniyor…`;
+      }),
+    [run],
+  );
   const prepareSchedule = useCallback(
     () =>
       run(async (progress) => {
@@ -81,10 +101,19 @@ export function PublishProvider({ children }: { readonly children: ReactNode }) 
   });
   useEffect(() => void check(), []);
 
+  // Güncellemeyle temalar ve bloklar da yenilendi; site yeni sürümle yeniden derlenir.
+  const resume = useEffectEvent(() => {
+    if (takeUpdated()) void publish('rebuild');
+  });
+  useEffect(() => {
+    const timer = setTimeout(() => resume());
+    return () => clearTimeout(timer);
+  }, []);
+
   const busy = status?.kind === 'running';
   const value = useMemo(
-    () => ({ busy, publish, prepareSchedule }),
-    [busy, publish, prepareSchedule],
+    () => ({ busy, publish, update, prepareSchedule }),
+    [busy, publish, update, prepareSchedule],
   );
   return (
     <PublishContext value={value}>

@@ -110,3 +110,8 @@ h3,
     font-size: var(--step-2);
   }
 }
+
+main:not(:has(.toc)) > :is(.page-header, .post-list, .pagination, .post),
+main:not(:has(.toc)) > .post > .page-header {
+  max-inline-size: none;
+}

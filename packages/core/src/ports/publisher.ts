@@ -8,6 +8,8 @@ export interface DeployBase {
   readonly baseDeployId: string | null;
   readonly releaseId: string;
   readonly protectedFiles: SiteManifest;
+  /** Kurulu Worker'ın binding'leri. */
+  readonly bindings: readonly string[];
 }
 
 export interface DeployStart {
@@ -31,6 +33,10 @@ export interface DeployLog {
 export interface ReleaseReader {
   current(): Promise<Release | null>;
   install(): Promise<InstallInfo | null>;
+}
+
+export interface ReleaseWriter {
+  writeRelease(release: Release): Promise<void>;
 }
 
 export interface ManifestReader {

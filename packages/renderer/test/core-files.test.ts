@@ -37,11 +37,13 @@ const gzip = (content: string) => gzipSync(content).length;
 describe('çekirdek dosyaları', () => {
   it('sayfa yalnızca kullandığı island ve stili ister; istenen her dosya yayındadır', () => {
     const plain = [...head('blog/duz/index.html').matchAll(/\/_core\/(\w+)/g)];
-    expect(plain.map(([, name]) => name)).toEqual(['visit']);
-    expect(head('index.html')).not.toContain('/_core/');
+    expect(plain.map(([, name]) => name)).toEqual(['visit', 'search', 'loader']);
+    expect(head('index.html')).not.toContain('modulepreload');
     expect(head('blog/kutulu/index.html')).toMatch(/_core\/blocks\.\w+\.css/);
-    expect(head('blog/kutulu/index.html')).not.toContain('loader');
-    const names = [...head('blog/kodlu/index.html').matchAll(/data-island="(\w+)"/g)];
+    expect(head('blog/kutulu/index.html')).not.toContain('modulepreload');
+    const names = [
+      ...head('blog/kodlu/index.html').matchAll(/modulepreload"[^>]*data-island="(\w+)"/g),
+    ];
     expect(names.map(([, name]) => name).sort()).toEqual(['code', 'tabs']);
 
     for (const [path] of site.files) {
@@ -57,6 +59,12 @@ describe('çekirdek dosyaları', () => {
     expect(head('search/index.html')).toContain('data-island="search"');
     expect(text('search/index.html')).toContain('<form class="search-box" role="search"');
     expect(text('sitemap.xml')).not.toContain('/search/');
+  });
+
+  it('arama kutusu üst menüdedir, scripti sayfayla birlikte indirilmez', () => {
+    expect(text('index.html')).toContain('<div class="site-search" data-island="search">');
+    expect(head('index.html')).toContain('<link rel="cfblog-island"');
+    expect(text('search/index.html')).not.toContain('class="site-search"');
   });
 
   it('performans bütçesi aşılmaz', () => {

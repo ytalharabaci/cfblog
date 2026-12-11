@@ -81,7 +81,7 @@ Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `t
 | `{% menu "header" %}`, `{% menu "footer" %}`         | Menü                                           |
 | `{% toc %}`, `{% reading_time %}`                    | İçindekiler ve okuma süresi                    |
 | `{% like_button %}`, `{% comments %}`                | Beğeni ve yorumlar                             |
-| `{% search_box %}`                                   | Arama                                          |
+| `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu; arama sayfası formu |
 | `{% widgets "post_end" %}`, `{% widgets "footer" %}` | Eklentilerin parçaları. Yazılmazsa görünmezler |
 
 Süzgeçler: `asset_url` (paketteki dosyanın adresi), `localdate` (tarih), `t` (`locales` metni) ve

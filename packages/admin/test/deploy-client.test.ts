@@ -32,7 +32,12 @@ function setup({ protectedFiles = {}, buckets = () => [], failOn }: Options = {}
     }
     switch (path) {
       case '/base':
-        return Response.json({ baseDeployId: null, releaseId: 'r1', protectedFiles });
+        return Response.json({
+          baseDeployId: null,
+          releaseId: 'r1',
+          protectedFiles,
+          bindings: ['DB'],
+        });
       case '/session': {
         const { manifest } = JSON.parse(init?.body as string) as { manifest: SiteManifest };
         const list = buckets(manifest);

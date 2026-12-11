@@ -1,4 +1,4 @@
-import { hashFile } from '@cfblog/core';
+import { CORE_VERSION, createPackageFiles, hashFile } from '@cfblog/core';
 import type {
   AccessApp,
   Bytes,
@@ -9,7 +9,6 @@ import type {
   Zone,
 } from '../src/account.ts';
 import type { Deps } from '../src/install.ts';
-import { createPackageFiles } from '../src/package-files.ts';
 import type { Prompter } from '../src/prompter.ts';
 import type { Web } from '../src/web.ts';
 
@@ -212,6 +211,7 @@ export async function setup(worker = 'worker', panel = 'panel') {
   prompter.answers = { 'Blogun adresi': 'example.com' };
   const packageFiles = (code: string, html: string) =>
     createPackageFiles({
+      version: CORE_VERSION,
       config: CONFIG,
       worker: bytes(code),
       panel: new Map([['/admin/index.html', bytes(html)]]),

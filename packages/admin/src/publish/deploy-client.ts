@@ -8,7 +8,9 @@ import {
   deployRecordSchema,
   fileUrlPath,
   hashFile,
+  isProtectedPath,
   MAX_SITE_FILES,
+  type PackageFiles,
   type SiteFile,
   siteManifestSchema,
   type SiteManifest,
@@ -17,11 +19,13 @@ import {
 import type { BuiltSite } from '@cfblog/renderer';
 import { z } from 'zod';
 import type { ApiClient } from '../api/client.ts';
+import { releaseFor } from '../update/new-release.ts';
 
 const baseSchema = z.object({
   baseDeployId: z.string().nullable(),
   releaseId: z.string(),
   protectedFiles: siteManifestSchema,
+  bindings: z.array(z.string()),
 });
 const sessionSchema = z.object({
   result: z.object({
@@ -41,7 +45,7 @@ export interface ScheduledBuild {
   readonly build: () => Promise<BuiltSite>;
 }
 
-export type PublishStep = 'build' | 'upload' | 'finalize';
+export type PublishStep = 'download' | 'build' | 'upload' | 'finalize';
 export type OnPublishProgress = (step: PublishStep, done: number, total: number) => void;
 
 export interface PublishResult {
@@ -104,6 +108,35 @@ export class DeployClient {
     }
   }
 
+  /** Worker'ı ve paneli yeniler; yayındaki sayfalar olduğu gibi kalır. */
+  async update(files: PackageFiles, onProgress: OnPublishProgress): Promise<void> {
+    const base = await this.#base();
+    const record = await this.#record(base);
+    if (!record) throw new Error('Önce siteyi bir kez yayınlayın.');
+    const release = releaseFor(files, base.bindings);
+
+    const pages = Object.entries(record.files).filter(([path]) => !isProtectedPath(path));
+    const manifest: SiteManifest = { ...Object.fromEntries(pages), ...files.manifest };
+    const panel = new Map(
+      [...files.panel].map(([path, bytes]) => [
+        path,
+        { bytes, hash: files.manifest[path]?.hash ?? '' },
+      ]),
+    );
+    const worker = new Blob([files.worker], { type: 'application/javascript' });
+    await this.#api.send(`/deploy/bundles/${release.id}`, { method: 'PUT', body: worker });
+    const completionToken = await this.#upload(panel, manifest, onProgress);
+
+    onProgress('finalize', 0, 1);
+    const { headers, redirects } = record;
+    const payload = await this.#save(base, record.files, {
+      record: { files: manifest, headers, redirects },
+      completionToken,
+    });
+    await this.#api.send('/deploy/update', { method: 'POST', json: { ...payload, release } });
+    onProgress('finalize', 1, 1);
+  }
+
   #base(): Promise<DeployBase> {
     return this.#api.get('/deploy/base', baseSchema);
   }
@@ -124,25 +157,38 @@ export class DeployClient {
 
     const completionToken = await this.#upload(files, manifest, onProgress);
 
-    const deployId = crypto.randomUUID();
     const { headers, redirects } = site;
-    const record: DeployRecord = { files: manifest, headers, redirects };
-    await this.#api.send(`/deploy/manifests/${deployId}`, { method: 'PUT', json: record });
-    const payload = {
-      deployId,
-      baseDeployId: base.baseDeployId,
-      releaseId: base.releaseId,
-      filesChanged: countChanges(previous, manifest),
-      completionToken,
-      headers,
-      redirects,
-    };
+    const record = { files: manifest, headers, redirects };
+    const payload = await this.#save(base, previous, { record, completionToken });
     return { payload, manifest, fileCount };
   }
 
-  async #previousManifest({ baseDeployId }: DeployBase): Promise<SiteManifest> {
-    if (baseDeployId === null) return {};
-    return (await this.#api.get(`/deploy/manifests/${baseDeployId}`, deployRecordSchema)).files;
+  /** Yayının kaydını saklar, yayına alma isteğinin içeriğini döner. */
+  async #save(
+    base: DeployBase,
+    previous: SiteManifest,
+    { record, completionToken }: { record: DeployRecord; completionToken: string },
+  ) {
+    const deployId = crypto.randomUUID();
+    await this.#api.send(`/deploy/manifests/${deployId}`, { method: 'PUT', json: record });
+    return {
+      deployId,
+      baseDeployId: base.baseDeployId,
+      releaseId: base.releaseId,
+      filesChanged: countChanges(previous, record.files),
+      completionToken,
+      headers: record.headers,
+      redirects: record.redirects,
+    };
+  }
+
+  async #record({ baseDeployId }: DeployBase): Promise<DeployRecord | null> {
+    if (baseDeployId === null) return null;
+    return this.#api.get(`/deploy/manifests/${baseDeployId}`, deployRecordSchema);
+  }
+
+  async #previousManifest(base: DeployBase): Promise<SiteManifest> {
+    return (await this.#record(base))?.files ?? {};
   }
 
   /** Cloudflare yalnızca elinde olmayan dosyaları ister. */

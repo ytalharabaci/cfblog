@@ -12,7 +12,11 @@ const target = join(root, 'packages', 'cli', 'release');
 const files = join(target, 'files');
 const output = join(root, '.cloudflare', 'output', 'v1', 'workers', 'default');
 
-rmSync(target, { recursive: true, force: true });
+mkdirSync(target, { recursive: true });
+// Klasörün kendisi silinmez: içinde terminal açıksa Windows izin vermez.
+for (const name of readdirSync(target)) {
+  rmSync(join(target, name), { recursive: true, force: true });
+}
 mkdirSync(files, { recursive: true });
 
 // Eski bir derleme pakete karışmasın.
@@ -25,6 +29,9 @@ if (modules.join() !== 'index.js') {
 }
 cpSync(join(output, 'bundle', 'index.js'), join(files, 'worker.js'));
 cpSync(join(output, 'worker.config.json'), join(files, 'worker.config.json'));
+// Panelden bu pakete geçebilen en eski sürüm. Yeni bir Cloudflare kaynağı, cron veya panelin
+// yapamadığı başka bir adım gerektiren sürümde, o sürümün numarasına yükseltilir.
+writeFileSync(join(files, 'update.json'), JSON.stringify({ panelFrom: '0.1.2' }));
 cpSync(join(output, 'assets'), join(files, 'panel'), { recursive: true });
 writeFileSync(join(files, 'headers.txt'), await headersFile(siteSettingsSchema.parse({})));
 

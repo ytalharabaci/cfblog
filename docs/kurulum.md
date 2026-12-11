@@ -34,11 +34,16 @@ yayınlanır.
 
 ## Güncelleme
 
+Yeni sürüm çıkınca panelde **Güncelle** düğmesi görünür. Basınca yeni sürüm kurulur, panel yenilenir
+ve site kendiliğinden yeniden yayınlanır.
+
+Panel bir sürümü kuramıyorsa, veya panel açılmıyorsa, bilgisayarınızda çalıştırın:
+
 ```bash
 npx cfblog@latest update
 ```
 
-Site aynen korunur. Bitince panelde "Siteyi yayınla" düğmesine basın.
+Site aynen korunur. Komuttan sonra panelde "Siteyi yayınla" düğmesine basın.
 
 ## Yedek
 

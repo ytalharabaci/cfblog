@@ -21,16 +21,15 @@ export const mount: Mount = (element, labels) => {
   const list = element.querySelector<HTMLElement>('.search-results');
   if (!form || !input || !status || !list) return;
 
+  const panel = element.querySelector<HTMLElement>('.site-search-panel');
   let index: Promise<MiniSearch<SearchDocument>> | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const search = async () => {
     const query = input.value.trim();
-    const url = new URL(location.href);
-    if (query) url.searchParams.set('q', query);
-    else url.searchParams.delete('q');
-    history.replaceState(null, '', url);
+    if (!panel) rememberQuery(query);
     if (!query) {
+      if (panel) panel.hidden = true;
       status.textContent = '';
       list.replaceChildren();
       return;
@@ -51,6 +50,7 @@ export const mount: Mount = (element, labels) => {
       index = null;
       status.textContent = labels['failed'] ?? '';
     }
+    if (panel && element.contains(document.activeElement)) panel.hidden = false;
   };
 
   form.addEventListener('submit', (event) => {
@@ -62,11 +62,49 @@ export const mount: Mount = (element, labels) => {
     timer = setTimeout(() => void search(), TYPING_PAUSE_MS);
   });
 
+  if (panel) {
+    if (input.value) void search();
+    openAndClose(element, input, panel, status);
+    return;
+  }
+
   // Script yüklenene kadar yazılmış olanı silmez.
   input.value ||= new URL(location.href).searchParams.get('q') ?? '';
   if (input.value) void search();
   else input.focus();
 };
+
+/** Arama sayfası yenilenince veya paylaşılınca aynı sonuçları göstersin. */
+function rememberQuery(query: string): void {
+  const url = new URL(location.href);
+  if (query) url.searchParams.set('q', query);
+  else url.searchParams.delete('q');
+  history.replaceState(null, '', url);
+}
+
+/** Üst menüdeki sonuç paneli: Escape veya dışarı çıkınca kapanır, kutuya dönünce açılır. */
+function openAndClose(
+  element: HTMLElement,
+  input: HTMLInputElement,
+  panel: HTMLElement,
+  status: HTMLElement,
+): void {
+  const closeOutside = ({ target }: Event) => {
+    if (!element.contains(target as Node)) panel.hidden = true;
+  };
+  // `focusout` kullanılmaz: Safari'de bağlantıya basınca panel tıklamadan önce kapanırdı.
+  document.addEventListener('pointerdown', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  element.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    event.preventDefault();
+    input.focus();
+    panel.hidden = true;
+  });
+  input.addEventListener('focus', () => {
+    if (status.textContent) panel.hidden = false;
+  });
+}
 
 async function loadIndex(): Promise<MiniSearch<SearchDocument>> {
   const response = await fetch('/search-index.json');

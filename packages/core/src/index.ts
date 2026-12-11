@@ -26,6 +26,7 @@ export * from './ports/term.ts';
 export * from './ports/webhook.ts';
 export * from './publish/content-type.ts';
 export * from './publish/manifest.ts';
+export * from './publish/release-package.ts';
 export * from './registry.ts';
 export * from './services/deploy-service.ts';
 export * from './services/interaction-service.ts';

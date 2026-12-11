@@ -82,15 +82,6 @@ export function InteractionSettings({ form, onChange }: InteractionSettingsProps
           />
         )}
       </Field>
-      <Field label="Gizlilik sayfası" hint="Yorum formunda bağlantı verilir. Örnek: /gizlilik/">
-        {(p) => (
-          <input
-            {...p}
-            value={form.privacyUrl}
-            onChange={({ target }) => onChange('privacyUrl', target.value.trim())}
-          />
-        )}
-      </Field>
     </section>
   );
 }

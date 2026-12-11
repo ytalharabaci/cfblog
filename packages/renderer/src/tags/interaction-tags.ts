@@ -75,11 +75,8 @@ function paragraph(segments: CommentParagraph): string {
   return `<p>${html.join('')}</p>`;
 }
 
-function form({ t, settings }: PageContext): string {
+function form({ t }: PageContext): string {
   const text = (key: string) => escapeHtml(t(key));
-  const privacy = settings.privacyUrl
-    ? ` <a href="${escapeHtml(settings.privacyUrl)}">${text('privacy_policy')}</a>`
-    : '';
   return (
     `<noscript><p>${text('comments_noscript')}</p></noscript>` +
     `<form class="comment-form" hidden><h3>${text('comment_write')}</h3>` +
@@ -89,7 +86,7 @@ function form({ t, settings }: PageContext): string {
     `<p><label for="comment-text">${text('comment_text')}</label>` +
     `<textarea id="comment-text" name="text" rows="5" maxlength="3000" required` +
     ` aria-describedby="comment-privacy"></textarea></p>` +
-    `<p class="comment-privacy" id="comment-privacy">${text('comment_privacy')}${privacy}</p>` +
+    `<p class="comment-privacy" id="comment-privacy">${text('comment_privacy')}</p>` +
     `<div class="comment-check"></div>` +
     `<button type="submit">${text('comment_send')}</button>` +
     `<p class="comment-status" role="status"></p></form>`

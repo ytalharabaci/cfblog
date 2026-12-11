@@ -45,16 +45,6 @@ function planSearch(t: Translate): PlannedPage {
       page_title: t('search'),
       description: '',
       noindex: true,
-      islands: [
-        {
-          name: 'search',
-          labels: {
-            found: t('search_found'),
-            none: t('search_none'),
-            failed: t('search_failed'),
-          },
-        },
-      ],
     }),
   };
 }

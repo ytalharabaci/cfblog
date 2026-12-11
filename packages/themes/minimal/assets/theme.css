@@ -26,7 +26,7 @@
   --space-l: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   --space-xl: clamp(2.5rem, 2rem + 3vw, 4.5rem);
   --gutter: clamp(1rem, 4vw, 2rem);
-  --radius: 0.375rem;
+  --radius: 0.5rem;
   --target: 2.75rem;
 }
 
@@ -95,6 +95,13 @@ main {
   margin-inline: auto;
   padding: var(--space-l) var(--gutter) var(--space-xl);
   outline: none;
+}
+
+/* İçindekiler yoksa metin sütunu ortalanır; varsa sütunlar sayfaya yayılır. */
+main:not(:has(.toc)) > *,
+main:not(:has(.toc)) > .post > * {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
 }
 
 a {
@@ -175,6 +182,7 @@ video {
 }
 
 .site-header-inner {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -232,7 +240,33 @@ video {
   display: none;
 }
 
-.reader-settings button {
+.reader-settings details {
+  position: relative;
+}
+
+.reader-settings summary {
+  display: grid;
+  place-content: center;
+  list-style: none;
+}
+
+.reader-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.reader-settings details > div {
+  position: absolute;
+  z-index: 9;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+}
+
+.reader-settings :is(button, summary) {
   min-inline-size: var(--target);
   min-block-size: var(--target);
   padding: 0;
@@ -400,6 +434,81 @@ video {
 
 .search-results p {
   margin: 0;
+}
+
+/* Üst menüdeki arama: sonuçlar başlığın altında açılır. */
+
+.site-search {
+  flex: 0 1 14rem;
+}
+
+.site-search input {
+  inline-size: 100%;
+  min-block-size: var(--target);
+  padding-inline: var(--space-m);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.site-search input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.site-search-panel {
+  position: absolute;
+  z-index: 9;
+  inset-block-start: 100%;
+  inset-inline-end: var(--gutter);
+  inline-size: min(30rem, 100% - 2 * var(--gutter));
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  padding: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  overflow-wrap: anywhere;
+}
+
+.site-search-panel .search-status {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.site-search-panel .search-results p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-muted);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.site-search-panel .search-results li {
+  padding-block: var(--space-s);
+}
+
+.site-search-panel .search-results li:last-child {
+  padding-block-end: 0;
+}
+
+@media (max-width: 40rem) {
+  .site-header-inner > nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .site-search {
+    order: 2;
+    flex-basis: 100%;
+    margin-block: var(--space-s);
+  }
 }
 
 /* Yazı */
@@ -676,7 +785,7 @@ td[align='center'] {
     text-decoration: underline;
   }
 
-  .reader-settings button:hover {
+  .reader-settings :is(button, summary):hover {
     background: var(--color-surface);
     color: var(--color-text);
   }

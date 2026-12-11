@@ -16,11 +16,16 @@
 <div class="site-header-inner">
 <a class="site-title" href="/">{{ site.title }}</a>
 {% if site.menus.header.size > 0 %}<nav aria-label="{{ 'main_menu' | t }}">{% menu "header" %}</nav>{% endif %}
-<a class="search-link" href="/search/">{{ 'search' | t }}</a>
+{% search_box "header" %}
 <div class="reader-settings" role="group" aria-label="{{ 'reader_settings' | t }}" hidden>
+<details>
+<summary aria-label="{{ 'font_size' | t }}" title="{{ 'font_size' | t }}">Aa</summary>
+<div>
 <button type="button" data-font="small" aria-label="A− {{ 'font_small' | t }}">A−</button>
 <button type="button" data-font="normal" aria-label="A {{ 'font_normal' | t }}">A</button>
 <button type="button" data-font="large" aria-label="A+ {{ 'font_large' | t }}">A+</button>
+</div>
+</details>
 <button type="button" data-theme-toggle data-label-system="{{ 'theme_system' | t }}" data-label-light="{{ 'theme_light' | t }}" data-label-dark="{{ 'theme_dark' | t }}"></button>
 </div>
 </div>

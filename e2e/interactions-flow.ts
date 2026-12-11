@@ -16,7 +16,6 @@ export async function interactionsFlow(browser: Browser, admin: string): Promise
   await page.goto(`${admin}#/settings`);
   await page.getByLabel('Turnstile site anahtarı').fill('anahtar');
   await page.getByLabel('Yasaklı kelimeler').fill('kumar');
-  await page.getByLabel('Gizlilik sayfası').fill('/gizlilik/');
   await page.getByRole('button', { name: 'Ayarları kaydet' }).click();
   await page.getByText('Kaydedildi.').waitFor();
 
