@@ -791,7 +791,19 @@ progress {
 }
 
 .update-notice {
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   margin-block: 0 var(--space-m);
+}
+
+.update-summary {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-s);
+}
+
+.update-summary ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
 }

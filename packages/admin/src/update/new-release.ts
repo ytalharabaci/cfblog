@@ -14,8 +14,12 @@ import { readTarball } from './read-tarball.ts';
 const REGISTRY = 'https://registry.npmjs.org/cfblog';
 const PANEL_FOLDER = 'files/panel';
 
+const versionSchema = z.string().regex(/^\d+\.\d+\.\d+$/);
+
 const latestSchema = z.object({
-  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  version: versionSchema,
+  // Eksik veya bozuk not güncellemeyi engellememeli.
+  releaseNotes: z.array(z.object({ version: versionSchema, notes: z.array(z.string()) })).catch([]),
   dist: z.object({
     tarball: z.string().startsWith(`${REGISTRY}/-/`),
     integrity: z.string().startsWith('sha512-'),
@@ -31,7 +35,12 @@ export async function findNewRelease(): Promise<NewRelease | null> {
   const response = await fetch(`${REGISTRY}/latest`);
   if (!response.ok) return null;
   const latest = latestSchema.parse(await response.json());
-  return isNewerVersion(latest.version, CORE_VERSION) ? latest : null;
+  if (!isNewerVersion(latest.version, CORE_VERSION)) return null;
+  // Sürüm atlanmış olabilir; aradaki sürümlerin notları da gösterilir.
+  const releaseNotes = latest.releaseNotes.filter(({ version }) =>
+    isNewerVersion(version, CORE_VERSION),
+  );
+  return { ...latest, releaseNotes };
 }
 
 /** Paketi npm'den indirir; npm'in bildirdiği özeti tutmuyorsa kullanmaz. */

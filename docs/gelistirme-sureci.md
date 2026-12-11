@@ -11,6 +11,9 @@ Bir değişikliği `prod` dalına almak için GitHub'da `test` → `prod` pull r
 denetimlerin hepsi geçince **Merge pull request** düğmesi açılır. npm paketi `prod` dalından
 yayımlanır.
 
+Her sürümde `packages/cli/release-notes.json` dosyasının başına, blog sahibinin anlayacağı dille neyin
+değiştiği yazılır. Panel bunları güncelleme kutusunda gösterir, eksikse `pnpm release` durur.
+
 ## Denetimler
 
 Her commit'te ve pull request'te GitHub Actions çalışır. Herkese açık depolarda hepsi ücretsizdir.

@@ -1,13 +1,15 @@
 {% if posts.size == 0 %}<p class="empty">{{ 'no_posts' | t }}</p>{% endif %}
-<ul class="post-list">
+<ul class="post-list {% if cards == "list" or posts.size == 1 %}is-list{% else %}is-grid{% endif %}{% if posts.size == 2 %} is-pair{% endif %}">
 {% for post in posts %}
+{% if cards == "list" or posts.size == 1 or post.is_featured %}{% assign sizes = "(min-width: 48rem) 45rem, 100vw" %}{% else %}{% assign sizes = "(min-width: 64rem) 26rem, (min-width: 40rem) 50vw, 100vw" %}{% endif %}
+{% assign tone = forloop.index0 | modulo: 3 %}
 <li class="post-card{% if post.is_featured %} is-featured{% endif %}">
-<div class="post-card-cover">
-{% if post.cover %}<img src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="{% if post.is_featured %}(min-width: 64rem) 45rem, {% endif %}(min-width: 48rem) 26rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>{% endif %}
+<div class="post-card-cover tone-{{ tone }}">
+{% render "cover", post: post, sizes: sizes, is_first: forloop.first %}
 </div>
 <div class="post-card-text">
 {% if post.is_featured %}<p class="eyebrow">{{ 'featured' | t }}</p>{% endif %}
-<p class="post-meta"><time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time></p>
+<p class="post-meta"><time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time> <span>{{ 'reading_time' | t: minutes: post.reading_minutes }}</span></p>
 <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
 <p class="post-card-excerpt">{{ post.excerpt }}</p>
 </div>

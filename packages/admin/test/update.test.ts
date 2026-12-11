@@ -7,11 +7,11 @@ import { readTarball } from '../src/update/read-tarball.ts';
 const TARBALL = 'https://registry.npmjs.org/cfblog/-/cfblog-9.9.9.tgz';
 const BOUND = ['DB', 'BUCKET', 'MEDIA'];
 
-function serve({ tarball, integrity }: FakePackage, version = '9.9.9') {
+function serve({ tarball, integrity }: FakePackage, version = '9.9.9', releaseNotes?: unknown) {
   vi.stubGlobal('fetch', async (url: string) =>
     url === TARBALL
       ? new Response(tarball)
-      : Response.json({ version, dist: { tarball: TARBALL, integrity } }),
+      : Response.json({ version, dist: { tarball: TARBALL, integrity }, releaseNotes }),
   );
 }
 const download = async (pack: FakePackage) => {
@@ -38,6 +38,15 @@ describe('panelden güncelleme', () => {
     expect(await findNewRelease()).toBeNull();
     serve(await fakeRelease('x'));
     expect(await findNewRelease()).toMatchObject({ version: '9.9.9' });
+  });
+
+  it('kurulu sürümden sonraki notları verir, bozuk notu yok sayar', async () => {
+    const pack = await fakeRelease('x');
+    const yeni = { version: '9.9.9', notes: ['Yeni tema'] };
+    serve(pack, '9.9.9', [yeni, { version: CORE_VERSION, notes: ['Eski'] }]);
+    expect(await findNewRelease()).toMatchObject({ releaseNotes: [yeni] });
+    serve(pack, '9.9.9', 'bozuk');
+    expect(await findNewRelease()).toMatchObject({ releaseNotes: [] });
   });
 
   it('paketi hazırlar; kurulu olmayan secret atlanır', async () => {

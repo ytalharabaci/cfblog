@@ -1,9 +1,9 @@
 {% layout "layout" %}
 {% block content %}
 <header class="page-header">
-<h1>{% if settings.home_title != "" %}{{ settings.home_title }}{% else %}{{ site.title }}{% endif %}</h1>
+<h1>{% if settings.home_title != "" %}{{ settings.home_title }}{% else %}{{ 'blog' | t }}{% endif %}</h1>
 {% if site.description != "" %}<p class="lead">{{ site.description }}</p>{% endif %}
 </header>
 {% render "category-filter", categories: categories, all: true %}
-{% render "post-list", posts: posts, pagination: pagination %}
+{% render "post-list", posts: posts, pagination: pagination, cards: settings.cards %}
 {% endblock %}

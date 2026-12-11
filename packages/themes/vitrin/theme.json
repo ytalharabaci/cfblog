@@ -2,7 +2,7 @@
   "name": "vitrin",
   "title": "Vitrin",
   "description": "Kartlar, kategori düğmeleri ve yazının yanında bölüm menüsü.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "cfblog",
   "engine": "^0.1.0",
   "type": "theme",
@@ -69,7 +69,22 @@
     "home_title": {
       "type": "text",
       "label": "Ana sayfa başlığı",
-      "hint": "Boşsa sitenin adı görünür."
+      "hint": "Boşsa “Blog” yazar."
+    },
+    "cards": {
+      "type": "select",
+      "label": "Yazı kartları",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Yan yana"
+        },
+        {
+          "value": "list",
+          "label": "Yatay, alt alta"
+        }
+      ],
+      "default": "grid"
     },
     "logo": {
       "type": "image",

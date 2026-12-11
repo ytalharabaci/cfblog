@@ -6,6 +6,11 @@
 <article class="post">
 {% reading_progress %}
 <header class="page-header">
+{% if post.terms.size > 0 %}
+<ul class="terms" aria-label="{{ 'terms' | t }}">
+{% for term in post.terms %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}
+</ul>
+{% endif %}
 <h1>{{ post.title }}</h1>
 <p class="post-meta">
 <time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time>
@@ -14,15 +19,10 @@
 {% if post.cover %}<img class="post-cover" src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="(min-width: 64rem) 47rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="{{ post.cover.alt }}" fetchpriority="high">{% endif %}
 </header>
 <div class="prose">{{ post.content | raw }}</div>
-{% if post.terms.size > 0 %}
-<footer>
-<ul class="terms" aria-label="{{ 'terms' | t }}">
-{% for term in post.terms %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}
-</ul>
-</footer>
-{% endif %}
+<div class="post-actions">
 {% share %}
 {% like_button %}
+</div>
 {% widgets "post_end" %}
 {% author_box %}
 </article>
