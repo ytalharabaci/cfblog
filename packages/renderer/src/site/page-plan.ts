@@ -1,4 +1,4 @@
-import { commentLabels, likeLabels } from '../tags/interaction-labels.ts';
+import { commentLabels, likeLabels, shareLabels } from '../tags/interaction-labels.ts';
 import type { Island } from '../markdown/types.ts';
 import { paginatedPath, postPath, type Term, termPath } from '@cfblog/core';
 import type { Translate } from '../theme/theme-package.ts';
@@ -53,6 +53,9 @@ function planPost(model: SiteModel, post: PublishedPost, t: Translate): PlannedP
   const path = postPath(post);
   const interactions = model.interactions(post);
   const islands: Island[] = [];
+  if (post.type === 'post') {
+    islands.push({ name: 'reading', labels: {} }, { name: 'share', labels: shareLabels(t) });
+  }
   if (interactions.likes) islands.push({ name: 'like', labels: likeLabels(t) });
   if (interactions.comments || interactions.threads.length > 0) {
     islands.push({ name: 'comments', labels: commentLabels(t) });
@@ -76,12 +79,14 @@ function planPost(model: SiteModel, post: PublishedPost, t: Translate): PlannedP
 
 function planHome(model: SiteModel): readonly PlannedPage[] {
   const { title, description } = model.snapshot.settings;
-  return planList(model, '/', model.posts, (path) => ({
+  const { homePosts } = model;
+  return planList(model, '/', homePosts, (path) => ({
     template: 'index',
     path,
     page_title: title,
     description,
     noindex: false,
+    categories: model.categoryViews(null),
   }));
 }
 
@@ -92,6 +97,7 @@ function planTerm(model: SiteModel, term: Term): readonly PlannedPage[] {
     page_title: term.name,
     description: term.description,
     noindex: false,
+    categories: model.categoryViews(term),
     term: { name: term.name, description: term.description, taxonomy: term.taxonomy },
   }));
 }
@@ -112,7 +118,9 @@ function planList(
       file: pathToFile(path),
       view: () => ({
         ...baseView(path),
-        posts: posts.slice(index * perPage, current * perPage).map((post) => model.card(post)),
+        posts: posts
+          .slice(index * perPage, current * perPage)
+          .map((post) => (basePath === '/' ? model.homeCard(post) : model.card(post))),
         pagination: {
           current,
           total,

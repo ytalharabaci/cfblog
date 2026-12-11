@@ -104,7 +104,7 @@ cfblog/
 │  ├─ islands/                   # Public sitedeki küçük interaktif scriptler + island loader
 │  ├─ worker/                    # Hono uygulaması: api, admin-api, deploy aracısı, cron, adapter'lar
 │  ├─ admin/                     # React + Vite SPA: editör, medya, yorumlar, temalar, ayarlar, istatistik
-│  ├─ themes/                    # Dahili temalar (minimal, dergi, dokumantasyon), §10'daki paket formatında
+│  ├─ themes/                    # Dahili temalar (minimal, dergi, dokumantasyon, vitrin), §10'daki paket formatında
 │  └─ cli/                       # npx cfblog install | update | backup | restore
 ├─ migrations/                   # 0001_init.sql, 0002_… (yalnızca ileri yönlü)
 └─ docs/                         # Kurulum, tema geliştirme, eklenti formatı
@@ -159,13 +159,13 @@ posts         (id, type post|page, slug, title, excerpt, content_md, cover_media
                status draft|scheduled|published|trashed, published_at, updated_at, version INTEGER,
                comments_enabled NULL|0|1, likes_enabled NULL|0|1, meta_json)   -- NULL = genel ayarı devral; UNIQUE(type, slug)
 post_revisions(id, post_id, title, content_md, created_at)
-terms         (id, taxonomy category|tag, slug, name, parent_id, description)  -- UNIQUE(taxonomy, slug)
+terms         (id, taxonomy category|tag, slug, name, parent_id, description, position)  -- UNIQUE(taxonomy, slug); position: kategorilerin sitedeki sırası
 post_terms    (post_id, term_id, PK(post_id, term_id))
 post_stats    (post_id PK, likes INTEGER, comments_approved INTEGER)          -- sayaçlar; COUNT taraması yapılmaz
 comments      (id, post_id, parent_id, author_name, author_email NULL, content_text,
                status pending|approved|spam|trashed, ip_hash, edit_key_hash, created_at, approved_at)
 likes         (post_id, visitor_hash, created_at, PK(post_id, visitor_hash))
-media         (id, r2_base_key, mime, width, height, variants_json, alt, created_at)
+media         (id, r2_base_key, mime, width, height, variants_json, alt, fallback NULL|jpg|png, created_at)
 redirects     (from_path PK, to_path, code 301|302)
 deploys       (id, kind publish|rebuild|scheduled|theme, status, files_changed, started_at, finished_at, error)
 pending_versions (id, post_id, post_version, publish_at, base_deploy_id, version_id, files_changed, problem, created_at)
@@ -239,6 +239,7 @@ Her blok, blok kaydına (`createBlocks`) eklenen bir `RenderBlock` nesnesidir: `
 
 - Ağır işler (Shiki, Mermaid, KaTeX) **yalnızca derleme anında, admin panelinde** çalışır. Admin'de de ihtiyaç anında dinamik import ile yüklenir.
 - Markdown çıktısı her derlemede sanitize edilir (DOMPurify, admin tarafında). Yazıdaki ham HTML de bu temizlikten geçer.
+- Kapak, yüklenirken 1200 × 630 px (1.91:1) ölçüsüne kırpılır, daha küçük görsel kabul edilmez. Sosyal ağlar için yanına JPEG kopyası (`<id>-1200.jpg`), site simgesinin yanına PNG kopyası yazılır (`media.fallback`). `og:image` bu kopyayı gösterir.
 - Görsel yükleme: tarayıcıda Canvas/OffscreenCanvas ile WebP'ye çevrilir, 480/960/1600 px genişliklerde üretilir, `media/<yıl>/<ay>/<id>-<w>.webp` yoluna yazılır ve `Cache-Control: public, max-age=31536000, immutable` ile sunulur.
 
 ### Islands
@@ -269,7 +270,7 @@ Her blok, blok kaydına (`createBlocks`) eklenen bir `RenderBlock` nesnesidir: `
 - Paket yüklenirken zod ile manifest doğrulaması, çekirdek sürüm uyumu kontrolü, izin verilen uzantı listesi (`.liquid .json .css .js .woff2 .webp .avif .svg .png`), dosya başına boyut sınırı ve zip-slip (yol geçişi) koruması uygulanır. JS içeren paketler için yükleme sırasında uyarı gösterilir. Bu denetimleri **panel** yapar; paket her kullanımda yeniden doğrulanır.
 - Paketler R2'de tek zip olarak (`themes/<ad>/<sürüm>/package.zip`) saklanır; zip'i panel açar. Yüklenmiş sürümün üzerine yazılmaz. Etkin paketlerin dosyaları sitede `/_theme/<ad>/<sürüm>-<özet>/` altında, immutable cache başlığıyla yayınlanır.
 - Temada olmayan şablon, metin ve dosyalar `minimal`'dan alınır. `assets/extend.css`, `minimal`'ın stilinin sonuna eklenir.
-- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% widgets "post_end" %}` (eklenti parçaları), `{% islands %}`. Temalar yorum, beğeni veya SEO mantığını kendileri kurmaz.
+- Çekirdeğin sağladığı Liquid etiketleri: `{% seo %}`, `{% theme_init %}`, `{% comments %}`, `{% like_button %}`, `{% search_box %}`, `{% menu "header" %}`, `{% toc %}`, `{% reading_time %}`, `{% share %}` (paylaş bağlantıları), `{% reading_progress %}`, `{% author_box %}`, `{% widgets "post_end" %}` (eklenti parçaları), `{% islands %}`. Temalar yorum, beğeni, paylaşım veya SEO mantığını kendileri kurmaz.
 - `settings` şemasından admin'de form otomatik üretilir. Desteklenen tipler: `color`, `select`, `toggle`, `range`, `image`, `text`. Değerler D1'de saklanır, şablona `settings.*` olarak, varsayılandan farklıysa temanın CSS dosyasına değişken olarak (`--theme-<ayar>`, eklentide `--<eklenti>-<ayar>`) yazılır. Serbest metin ve görsel CSS'e yazılmaz. Satır içi stil kullanılmaz (CSP).
 - Eklenti türleri: tema, içerik bloğu, widget, head/footer kod parçası. Sunucu tarafında mantık gerektiren entegrasyonlar eklentiyle değil webhook'larla yapılır.
 - Eklenti bloğunun çıktısı da sanitize edilir. Kapalı eklentinin bloğu düz metin olarak görünür. Eklentiler için CSP gevşetilmez; dış adresten script yüklenemez.

@@ -9,10 +9,20 @@ import {
 import { truncate } from '../html.ts';
 import { createImageFinder, type ImageFinder } from './media-resolver.ts';
 import type { RenderedMarkdown } from '../markdown/types.ts';
-import type { InteractionsView, PostCardView, PostView, TermView } from './page-view.ts';
+import type {
+  CategoryView,
+  InteractionsView,
+  LinkView,
+  PostCardView,
+  PostView,
+  TermView,
+} from './page-view.ts';
 import { type PublishedPost, publishedPosts, type SiteSnapshot } from './snapshot.ts';
 
 const EXCERPT_LENGTH = 180;
+const MAX_RELATED = 3;
+/** Ortak kategori, ortak etiketten daha güçlü bir bağdır. */
+const SHARED_WEIGHT = { category: 2, tag: 1 } as const;
 
 /** Anlık görüntünün derlemeye hazır hali. Markdown önceden işlenmiştir; buradan sonrası senkrondur. */
 export class SiteModel {
@@ -60,11 +70,39 @@ export class SiteModel {
   }
 
   termViews(post: PublishedPost): readonly TermView[] {
-    return post.termIds
-      .map((id) => this.#termsById.get(id))
-      .filter((term) => term !== undefined)
-      .sort((a, b) => a.taxonomy.localeCompare(b.taxonomy) || a.name.localeCompare(b.name))
+    // Sıra sahibinin verdiği sıradır; kategoriler etiketlerden önce gelir.
+    return this.terms
+      .filter(({ id }) => post.termIds.includes(id))
+      .toSorted((a, b) => a.taxonomy.localeCompare(b.taxonomy))
       .map((term) => ({ name: term.name, url: termPath(term), taxonomy: term.taxonomy }));
+  }
+
+  get categories(): readonly Term[] {
+    return this.terms.filter(({ taxonomy }) => taxonomy === 'category');
+  }
+
+  categoryViews(current: Term | null): readonly CategoryView[] {
+    return this.categories.map((term) => ({
+      name: term.name,
+      url: termPath(term),
+      is_current: term.id === current?.id,
+    }));
+  }
+
+  /** Öne çıkan yazı başta, ötekiler yeniden eskiye. */
+  get homePosts(): readonly PublishedPost[] {
+    const featured = this.posts.filter((post) => this.#isFeatured(post));
+    return featured.length === 0
+      ? this.posts
+      : [...featured, ...this.posts.filter((post) => !this.#isFeatured(post))];
+  }
+
+  homeCard(post: PublishedPost): PostCardView {
+    return { ...this.card(post), is_featured: this.#isFeatured(post) };
+  }
+
+  #isFeatured({ id }: PublishedPost): boolean {
+    return id === this.snapshot.settings.featuredPostId;
   }
 
   card(post: PublishedPost): PostCardView {
@@ -78,6 +116,7 @@ export class SiteModel {
       updated_at: post.updatedAt,
       reading_minutes: this.rendered(post).readingMinutes,
       terms: this.termViews(post),
+      is_featured: false,
     };
   }
 
@@ -96,6 +135,35 @@ export class SiteModel {
 
   postView(post: PublishedPost): PostView {
     const { html, toc } = this.rendered(post);
-    return { ...this.card(post), is_page: post.type === 'page', content: html, toc };
+    const index = this.posts.indexOf(post);
+    return {
+      ...this.card(post),
+      is_page: post.type === 'page',
+      content: html,
+      toc,
+      related: this.#related(post).map((other) => this.card(other)),
+      previous: index === -1 ? null : link(this.posts[index + 1]),
+      next: index === -1 ? null : link(this.posts[index - 1]),
+    };
   }
+
+  /** En çok ortak kategori ve etiketi olan yazılar; eşitlikte yeni olan önce. */
+  #related(post: PublishedPost): readonly PublishedPost[] {
+    if (post.type !== 'post') return [];
+    const score = ({ termIds }: PublishedPost) =>
+      termIds
+        .filter((id) => post.termIds.includes(id))
+        .reduce((sum, id) => sum + SHARED_WEIGHT[this.#termsById.get(id)?.taxonomy ?? 'tag'], 0);
+    return this.posts
+      .filter((other) => other.id !== post.id)
+      .map((other) => ({ other, score: score(other) }))
+      .filter((candidate) => candidate.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, MAX_RELATED)
+      .map(({ other }) => other);
+  }
+}
+
+function link(post: PublishedPost | undefined): LinkView | null {
+  return post ? { title: post.title, url: postPath(post) } : null;
 }

@@ -1,10 +1,11 @@
 import { escapeHtml, jsonForScript } from '../html.ts';
+import type { ImageView } from '../site/media-resolver.ts';
 import type { PageContext } from '../site/page-view.ts';
 import type { TemplateTag } from './template-tag.ts';
 
 export const seoTag: TemplateTag = {
   name: 'seo',
-  render({ view, settings }) {
+  render({ view, settings, images }) {
     const url = settings.baseUrl + view.path;
     const title =
       view.page_title === settings.title
@@ -30,15 +31,37 @@ export const seoTag: TemplateTag = {
             meta('property', 'article:modified_time', view.post?.updated_at ?? ''),
           ]
         : []),
-      meta('property', 'og:image', view.post?.cover?.src ?? ''),
-      meta('name', 'twitter:card', view.post?.cover ? 'summary_large_image' : 'summary'),
-      ...structuredData(view, settings, url).map(
+      ...shareImage(view.post?.cover ?? images.share),
+      ...icons(images.icon),
+      ...structuredData(view, settings, images, url).map(
         (data) => `<script type="application/ld+json">${jsonForScript(data)}</script>`,
       ),
     ];
     return lines.filter(Boolean).join('\n');
   },
 };
+
+/** Sosyal ağlar ölçüyü bilirse ilk paylaşımda da büyük kart gösterir. */
+function shareImage(image: ImageView | null): readonly string[] {
+  if (!image) return [meta('name', 'twitter:card', 'summary')];
+  return [
+    meta('property', 'og:image', image.share_src),
+    meta('property', 'og:image:width', String(image.width)),
+    meta('property', 'og:image:height', String(image.height)),
+    meta('property', 'og:image:alt', image.alt),
+    meta('name', 'twitter:card', 'summary_large_image'),
+    meta('name', 'twitter:image', image.share_src),
+  ];
+}
+
+function icons(image: ImageView | null): readonly string[] {
+  if (!image) return [];
+  const href = escapeHtml(image.share_src);
+  return [
+    `<link rel="icon" href="${href}" sizes="${image.width}x${image.height}">`,
+    `<link rel="apple-touch-icon" href="${href}">`,
+  ];
+}
 
 function meta(attribute: 'name' | 'property', key: string, content: string): string {
   return content ? `<meta ${attribute}="${key}" content="${escapeHtml(content)}">` : '';
@@ -47,6 +70,7 @@ function meta(attribute: 'name' | 'property', key: string, content: string): str
 function structuredData(
   view: PageContext['view'],
   settings: PageContext['settings'],
+  images: PageContext['images'],
   url: string,
 ): readonly object[] {
   const context = 'https://schema.org';
@@ -70,11 +94,11 @@ function structuredData(
       description: view.description,
       url,
       mainEntityOfPage: url,
-      ...(post.cover && { image: post.cover.src }),
+      ...(post.cover && { image: post.cover.share_src }),
       inLanguage: settings.language,
       datePublished: post.published_at,
       dateModified: post.updated_at,
-      author: { '@type': 'Person', name: post.author || settings.title },
+      author: author(settings, images),
       isPartOf: site,
     },
     {
@@ -87,4 +111,16 @@ function structuredData(
       })),
     },
   ];
+}
+
+function author(settings: PageContext['settings'], images: PageContext['images']): object {
+  const profiles = settings.socialLinks
+    .map(({ url }) => url)
+    .filter((url) => /^https?:/i.test(url));
+  return {
+    '@type': 'Person',
+    name: settings.authorName || settings.title,
+    ...(images.author && { image: images.author.share_src }),
+    ...(profiles.length > 0 && { sameAs: profiles }),
+  };
 }

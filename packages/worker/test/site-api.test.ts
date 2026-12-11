@@ -25,6 +25,17 @@ describe('terimler', () => {
     expect((await send('DELETE', `/terms/${id}`)).status).toBe(404);
   });
 
+  it('kategorileri verilen sırada listeler, yenisini sona ekler', async () => {
+    const create = async (name: string) =>
+      idOf(await send('POST', '/terms', { taxonomy: 'category', name }));
+    const [a, b] = [await create('A'), await create('B')];
+    expect((await send('PUT', '/terms/order', { ids: [b, a] })).status).toBe(204);
+    const c = await create('Aa');
+    const { items } = (await send('GET', '/terms')).body as { items: { id: string }[] };
+    expect(items.map(({ id }) => id)).toEqual([b, a, c]);
+    expect((await send('PUT', '/terms/order', { ids: [] })).status).toBe(422);
+  });
+
   it('aynı adresi ve döngüsel üst kategoriyi reddeder', async () => {
     const a = idOf(await send('POST', '/terms', { taxonomy: 'category', name: 'A' }));
     const b = idOf(await send('POST', '/terms', { taxonomy: 'category', name: 'B', parentId: a }));
@@ -113,6 +124,26 @@ describe('medya', () => {
     expect(await appEnv.MEDIA.head(`${key}-480.webp`)).not.toBeNull();
     expect((await send('DELETE', `/media/${id}`)).status).toBe(204);
     expect(await appEnv.MEDIA.head(`${key}-480.webp`)).toBeNull();
+  });
+
+  it('kapağın JPEG kopyasını da saklar ve siler', async () => {
+    const key = baseKey();
+    const variants = [{ width: 1200, height: 630 }];
+    const input = { baseKey: key, variants, alt: '', fallback: 'jpg' };
+    await send('PUT', `/media/files/${key}-1200.webp`, 'webp', WEBP);
+    expect((await send('POST', '/media', input)).status).toBe(422);
+    expect((await send('PUT', `/media/files/${key}-1200.jpg`, 'jpg', WEBP)).status).toBe(422);
+    const jpeg = { 'Content-Type': 'image/jpeg' };
+    expect((await send('PUT', `/media/files/${key}-1200.jpg`, 'jpg', jpeg)).status).toBe(204);
+    const created = await send('POST', '/media', input);
+    expect(created.body).toMatchObject({ fallback: 'jpg' });
+    expect(siteDataSchema.parse((await send('GET', '/site/data')).body).media[0]?.fallback).toBe(
+      'jpg',
+    );
+    const stored = await appEnv.MEDIA.head(`${key}-1200.jpg`);
+    expect(stored?.httpMetadata?.contentType).toBe('image/jpeg');
+    await send('DELETE', `/media/${idOf(created)}`);
+    expect(await appEnv.MEDIA.head(`${key}-1200.jpg`)).toBeNull();
   });
 
   it('başka yola ve türe yazdırmaz', async () => {

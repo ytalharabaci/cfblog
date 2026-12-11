@@ -72,17 +72,25 @@ Temada olmayan her dosya `minimal` temasından alınır. Yalnızca değiştirdi�
 - `assets/theme.css`: `minimal`'ın stilinin yerine geçer.
 
 Şablonlar: `index`, `post`, `page`, `archive`, `search`, `404` ve bunların kullandığı `layout`.
-Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `term`, `pagination` ve
-`navigation` (kategorilere göre yazı listesi).
+Kullanılabilen değerler: `site`, `settings`, `page_title`, `post`, `posts`, `term`, `pagination`,
+`categories` ve `navigation` (kategorilere göre yazı listesi).
 
-| Etiket                                               | Görevi                                         |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| `{% seo %}`, `{% theme_init %}`, `{% islands %}`     | `layout` içinde, `<head>`'de bulunmalıdır      |
-| `{% menu "header" %}`, `{% menu "footer" %}`         | Menü                                           |
-| `{% toc %}`, `{% reading_time %}`                    | İçindekiler ve okuma süresi                    |
-| `{% like_button %}`, `{% comments %}`                | Beğeni ve yorumlar                             |
-| `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu, arama sayfası formu |
-| `{% widgets "post_end" %}`, `{% widgets "footer" %}` | Eklentilerin parçaları. Yazılmazsa görünmezler |
+- `categories`: ana sayfada ve arşivde, kategori düğmeleri için `name`, `url`, `is_current`.
+- `post.related`, `post.previous`, `post.next`: ilgili, önceki ve sonraki yazı. Hazır görünümü
+  `{% render "post-end", post: post %}` basar.
+- Listedeki yazılarda `is_featured`: öne çıkan yazı. Yalnızca ana sayfada ve en başta olur.
+
+| Etiket                                               | Görevi                                                                        |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `{% seo %}`, `{% theme_init %}`, `{% islands %}`     | `layout` içinde, `<head>`'de bulunmalıdır                                     |
+| `{% menu "header" %}`, `{% menu "footer" %}`         | Menü                                                                          |
+| `{% toc %}`, `{% reading_time %}`                    | İçindekiler ve okuma süresi. `{% toc "h2" %}` yalnızca ana bölümleri listeler |
+| `{% share %}`                                        | Sosyal medyada paylaşma bağlantıları                                          |
+| `{% reading_progress %}`                             | Okuma çubuğu ve yukarı çık düğmesi, `<article>` içinde                        |
+| `{% author_box %}`                                   | Yazar kutusu. Ayarlar'da doldurulmamışsa boştur                               |
+| `{% like_button %}`, `{% comments %}`                | Beğeni ve yorumlar                                                            |
+| `{% search_box "header" %}`, `{% search_box %}`      | Üst menüdeki arama kutusu, arama sayfası formu                                |
+| `{% widgets "post_end" %}`, `{% widgets "footer" %}` | Eklentilerin parçaları. Yazılmazsa görünmezler                                |
 
 Süzgeçler: `asset_url` (paketteki dosyanın adresi), `localdate` (tarih), `t` (`locales` metni) ve
 `raw`. Değerler kendiliğinden HTML'e güvenli hale getirilir; `raw` yalnızca `post.content` için gerekir.

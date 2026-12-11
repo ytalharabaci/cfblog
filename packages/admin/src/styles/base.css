@@ -530,6 +530,60 @@ legend,
   object-fit: cover;
 }
 
+.image-field .cropped-wide {
+  aspect-ratio: 1200 / 630;
+}
+
+.image-field .cropped-square {
+  inline-size: 6rem;
+  aspect-ratio: 1;
+}
+
+.crop {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.crop > * {
+  margin: 0;
+}
+
+.crop-view {
+  justify-self: center;
+  max-inline-size: 100%;
+  max-block-size: 45dvh;
+  border-radius: var(--radius);
+  background: var(--border);
+  cursor: grab;
+  touch-action: none;
+}
+
+.crop-view:active {
+  cursor: grabbing;
+}
+
+/* Dolgu, tutamacın uçlara varmasını engeller. */
+input[type='range'] {
+  padding-inline: 0;
+}
+
+.crop-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-m);
+}
+
+.new-term {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-s);
+}
+
+.new-term .notice {
+  grid-column: 1 / -1;
+}
+
 .secret {
   overflow-wrap: anywhere;
 }

@@ -29,6 +29,7 @@ const cover = {
   height: 540,
   variants: [{ width: 960, height: 540 }],
   alt: 'Göl "kıyısı"',
+  fallback: null,
   createdAt: NOW.toISOString(),
 };
 

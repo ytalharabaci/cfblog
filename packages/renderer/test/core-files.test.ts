@@ -1,3 +1,4 @@
+import { BUILT_IN_THEMES } from '@cfblog/core';
 import { gzipSync } from 'node:zlib';
 import { createBlocks } from '@cfblog/blocks';
 import { loadBlockStyles } from '@cfblog/blocks/node';
@@ -37,14 +38,19 @@ const gzip = (content: string) => gzipSync(content).length;
 describe('çekirdek dosyaları', () => {
   it('sayfa yalnızca kullandığı island ve stili ister; istenen her dosya yayındadır', () => {
     const plain = [...head('blog/duz/index.html').matchAll(/\/_core\/(\w+)/g)];
-    expect(plain.map(([, name]) => name)).toEqual(['visit', 'search', 'loader']);
+    expect(plain.map(([, name]) => name)).toEqual([
+      'visit',
+      'reading',
+      'share',
+      'search',
+      'loader',
+    ]);
     expect(head('index.html')).not.toContain('modulepreload');
     expect(head('blog/kutulu/index.html')).toMatch(/_core\/blocks\.\w+\.css/);
-    expect(head('blog/kutulu/index.html')).not.toContain('modulepreload');
     const names = [
       ...head('blog/kodlu/index.html').matchAll(/modulepreload"[^>]*data-island="(\w+)"/g),
     ];
-    expect(names.map(([, name]) => name).sort()).toEqual(['code', 'tabs']);
+    expect(names.map(([, name]) => name).sort()).toEqual(['code', 'reading', 'share', 'tabs']);
 
     for (const [path] of site.files) {
       if (!path.endsWith('.html')) continue;
@@ -83,5 +89,19 @@ describe('çekirdek dosyaları', () => {
     expect(css.length).toBe(2);
     expect(cssSize).toBeLessThan(25 * 1024);
     expect(gzip(bundle.islands['search'] ?? '')).toBeLessThan(12 * 1024);
+  });
+
+  it.each(BUILT_IN_THEMES)('%s teması bütçeye sığar', async (name) => {
+    const { assets } = await loadBuiltInTheme(name);
+    const total = (extension: string) =>
+      [...assets]
+        .filter(([file]) => file.endsWith(extension))
+        .reduce((sum, [, content]) => sum + gzip(String(content)), 0);
+    const shared = gzip(bundle.loader) + gzip(bundle.visit) + gzip(THEME_INIT_SCRIPT);
+    expect(total('.js') + shared).toBeLessThan(6 * 1024);
+    expect(total('.css') + gzip(await loadBlockStyles())).toBeLessThan(25 * 1024);
+    for (const [file, content] of assets) {
+      if (file.endsWith('.woff2')) expect(content.length).toBeLessThan(60 * 1024);
+    }
   });
 });

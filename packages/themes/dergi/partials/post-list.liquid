@@ -1,7 +1,7 @@
 {% if posts.size == 0 %}<p>{{ 'no_posts' | t }}</p>{% endif %}
 <ul class="post-list{% if featured %} has-featured{% endif %}">
 {% for post in posts %}
-<li class="post-card">
+<li class="post-card{% if post.is_featured %} is-featured{% endif %}">
 {% if post.cover %}<img src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="{% if featured and forloop.first %}(min-width: 64rem) 50vw, {% endif %}(min-width: 48rem) 24rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="{{ post.cover.alt }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>{% endif %}
 <div class="post-card-text">
 {% for term in post.terms %}{% if term.taxonomy == "category" %}<p class="eyebrow">{{ term.name }}</p>{% break %}{% endif %}{% endfor %}

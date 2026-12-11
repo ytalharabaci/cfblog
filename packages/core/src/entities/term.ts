@@ -25,5 +25,7 @@ export const updateTermInputSchema = z.object({
   ...termFields,
   name: termFields.name.optional(),
 });
+/** Kategorilerin veya etiketlerin yeni sırası. */
+export const termOrderSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(500) });
 export type CreateTermInput = z.infer<typeof createTermInputSchema>;
 export type UpdateTermInput = z.infer<typeof updateTermInputSchema>;

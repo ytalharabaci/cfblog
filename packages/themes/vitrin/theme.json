@@ -1,0 +1,85 @@
+{
+  "name": "vitrin",
+  "title": "Vitrin",
+  "description": "Kartlar, kategori düğmeleri ve yazının yanında bölüm menüsü.",
+  "version": "0.1.0",
+  "author": "cfblog",
+  "engine": "^0.1.0",
+  "type": "theme",
+  "settings": {
+    "accent": {
+      "type": "color",
+      "label": "Vurgu rengi (açık mod)",
+      "hint": "Bağlantı ve düğmeler. Beyaz zeminde okunaklı, koyu bir renk seçin.",
+      "default": "#0066cc"
+    },
+    "accent_dark": {
+      "type": "color",
+      "label": "Vurgu rengi (koyu mod)",
+      "hint": "Koyu zeminde okunaklı, açık bir renk seçin.",
+      "default": "#4099ff"
+    },
+    "font": {
+      "type": "select",
+      "label": "Yazı tipi",
+      "options": [
+        {
+          "value": "Inter",
+          "label": "Inter"
+        },
+        {
+          "value": "system-ui",
+          "label": "Düz (sistem)"
+        },
+        {
+          "value": "serif",
+          "label": "Tırnaklı"
+        }
+      ],
+      "default": "Inter"
+    },
+    "measure": {
+      "type": "range",
+      "label": "Metin genişliği",
+      "hint": "Bir satırdaki karakter sayısı.",
+      "min": 60,
+      "max": 80,
+      "unit": "ch",
+      "default": 68
+    },
+    "scale": {
+      "type": "select",
+      "label": "Başlık büyüklüğü",
+      "options": [
+        {
+          "value": "1.2",
+          "label": "Küçük"
+        },
+        {
+          "value": "1.25",
+          "label": "Orta"
+        },
+        {
+          "value": "1.333",
+          "label": "Büyük"
+        }
+      ],
+      "default": "1.25"
+    },
+    "home_title": {
+      "type": "text",
+      "label": "Ana sayfa başlığı",
+      "hint": "Boşsa sitenin adı görünür."
+    },
+    "logo": {
+      "type": "image",
+      "label": "Logo",
+      "hint": "Üst çubukta site adının solunda görünür."
+    },
+    "dots": {
+      "type": "toggle",
+      "label": "Arka planda nokta deseni",
+      "default": true
+    }
+  }
+}

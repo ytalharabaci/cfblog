@@ -1,11 +1,25 @@
 // @vitest-environment jsdom
 import { Editor, type JSONContent } from '@tiptap/core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createExtensions } from '../src/editor/extensions.ts';
 import { survivesRichEditor } from '../src/editor/fidelity.ts';
 
-const open = (content: string | JSONContent, contentType: 'markdown' | 'json') =>
-  new Editor({ extensions: createExtensions((src) => `/dosya/${src}`), content, contentType });
+const editors: Editor[] = [];
+
+const open = (content: string | JSONContent, contentType: 'markdown' | 'json') => {
+  const editor = new Editor({
+    extensions: createExtensions((src) => `/dosya/${src}`),
+    content,
+    contentType,
+  });
+  editors.push(editor);
+  return editor;
+};
+
+// Açık kalan editörün zamanlayıcısı, testler bitip sayfa kapandıktan sonra hata veriyordu.
+afterEach(() => {
+  for (const editor of editors.splice(0)) editor.destroy();
+});
 
 const SAFE: Record<string, string> = {
   biçimler: '## Alt *eğik* **kalın** ~~çizik~~ `kod`\n\nSatır 1  \nSatır 2',

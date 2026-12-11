@@ -1,6 +1,8 @@
 import type { Post, PostType, SiteData } from '@cfblog/core';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { container } from '../container.ts';
+import { COVER_CROP } from '../media/crop.ts';
+import { CroppedImageField } from '../media/cropped-image-field.tsx';
 import { MediaIndex } from '../media/media-index.ts';
 import { ContentEditor } from '../post/content-editor.tsx';
 import { DraftSession, type SaveState, type StatusChange } from '../post/draft-session.ts';
@@ -9,7 +11,6 @@ import { localBackup } from '../post/local-backup.ts';
 import { PreviewDialog } from '../post/preview-dialog.tsx';
 import { ScheduleDialog } from '../post/schedule-dialog.tsx';
 import { TermPicker } from '../post/term-picker.tsx';
-import { ImageField } from '../packages/package-settings.tsx';
 import { usePublishing } from '../publish/publish-context.ts';
 import { navigate } from '../router.ts';
 import { ConfirmDialog } from '../ui/dialog.tsx';
@@ -273,8 +274,11 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
               />
             )}
           </Field>
-          <ImageField
+          <CroppedImageField
             label="Kapak görseli"
+            hint="1200 × 630 px. WhatsApp ve sosyal medyada da bu görsel görünür."
+            target={COVER_CROP}
+            withAlt
             value={media.get(form.coverMediaId)}
             onChange={(cover) => {
               if (cover) media.add(cover);

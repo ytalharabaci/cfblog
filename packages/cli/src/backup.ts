@@ -1,6 +1,14 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { isMediaFileKey, mediaFileKey, packageFileKey, packageManifestSchema } from '@cfblog/core';
+import {
+  isMediaFileKey,
+  mediaFallbackSchema,
+  mediaFileKeys,
+  mediaFileMime,
+  mediaVariantSchema,
+  packageFileKey,
+  packageManifestSchema,
+} from '@cfblog/core';
 import { z } from 'zod';
 import {
   CliError,
@@ -127,7 +135,7 @@ export async function restore({ account, prompter, web }: Deps, source: string |
     else await account.putObject(bucket, key, new Uint8Array(bytes), type);
   };
   await inParallel(media, PARALLEL, (key) =>
-    upload(MEDIA_BUCKET, key, join(folder, MEDIA_FOLDER, key), 'image/webp'),
+    upload(MEDIA_BUCKET, key, join(folder, MEDIA_FOLDER, key), mediaFileMime(key) ?? ''),
   );
   await inParallel(packages, PARALLEL, (key) =>
     upload(PRIVATE_BUCKET, key, join(folder, PACKAGE_FOLDER, key), 'application/zip'),
@@ -177,12 +185,14 @@ async function readBackup(folder: string): Promise<Backup> {
 
 /** Yedek dosyası elle değiştirilmiş olabilir; yollar doğrulanmadan kullanılmaz. */
 function mediaKeys(rows: readonly Row[]): readonly string[] {
-  const variants = z.array(z.object({ width: z.number() }));
+  const variants = z.array(mediaVariantSchema);
   return rows.flatMap((row) =>
-    variants
-      .parse(JSON.parse(String(row['variants_json'])))
-      .map(({ width }) => mediaFileKey(String(row['r2_base_key']), width))
-      .filter(isMediaFileKey),
+    mediaFileKeys({
+      baseKey: String(row['r2_base_key']),
+      width: Number(row['width']),
+      variants: variants.parse(JSON.parse(String(row['variants_json']))),
+      fallback: mediaFallbackSchema.nullable().catch(null).parse(row['fallback']),
+    }).filter(isMediaFileKey),
   );
 }
 

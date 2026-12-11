@@ -1,4 +1,4 @@
-import { type Media, mediaFileKey } from '@cfblog/core';
+import { type Media, mediaFallbackKey, mediaFileKey } from '@cfblog/core';
 import type { MediaResolver, ResolvedMedia } from '../markdown/types.ts';
 import { ContentError } from './content-error.ts';
 import type { SiteSnapshot } from './snapshot.ts';
@@ -22,6 +22,8 @@ export type ImageFinder = (id: string | null) => ImageView | null;
 
 export interface ImageView extends ResolvedMedia {
   readonly alt: string;
+  /** Sosyal ağlara ve tarayıcı sekmesine verilen adres; varsa WebP olmayan kopya. */
+  readonly share_src: string;
 }
 
 export function createImageFinder({ media, settings }: MediaSource): ImageFinder {
@@ -29,7 +31,13 @@ export function createImageFinder({ media, settings }: MediaSource): ImageFinder
   return (id) => {
     const item = id === null ? undefined : byId.get(id);
     if (!item || !settings.mediaBaseUrl) return null;
-    return { ...resolve(item, settings.mediaBaseUrl), alt: item.alt };
+    const image = resolve(item, settings.mediaBaseUrl);
+    const fallback = mediaFallbackKey(item);
+    return {
+      ...image,
+      alt: item.alt,
+      share_src: fallback ? `${settings.mediaBaseUrl}/${fallback}` : image.src,
+    };
   };
 }
 

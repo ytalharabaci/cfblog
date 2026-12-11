@@ -60,20 +60,49 @@ function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
     }
   };
 
+  const move = (index: number, step: -1 | 1) => {
+    const ids = terms.map(({ id }) => id);
+    ids.splice(index + step, 0, ...ids.splice(index, 1));
+    void run(() => container.api.reorderTerms(ids));
+  };
+
   return (
     <section className="card">
       <h2>{title}</h2>
+      {taxonomy === 'category' && terms.length > 1 && (
+        <p className="hint">Kategoriler sitede bu sırayla görünür.</p>
+      )}
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
       )}
       <ul className="list">
-        {terms.map((term) => (
+        {terms.map((term, index) => (
           <li key={term.id}>
             <span>{term.name}</span>
             <code>{term.slug}</code>
             <span className="actions">
+              {taxonomy === 'category' && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={`Yukarı taşı: ${term.name}`}
+                    disabled={index === 0}
+                    onClick={() => move(index, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Aşağı taşı: ${term.name}`}
+                    disabled={index === terms.length - 1}
+                    onClick={() => move(index, 1)}
+                  >
+                    ↓
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 aria-label={`Düzenle: ${term.name}`}

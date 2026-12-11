@@ -7,13 +7,13 @@ import {
   type CreateTermInput,
   type Media,
   mediaFileKey,
-  MEDIA_MIME,
   mediaSchema,
   moderatedCommentSchema,
   type PackageManifest,
   type Post,
   postSchema,
   type PostStatus,
+  type PostSummary,
   postSummarySchema,
   type PostType,
   type PublicComment,
@@ -78,13 +78,24 @@ export interface PostFilter {
 }
 
 export function createAdminApi(client: ApiClient) {
+  const listPosts = ({ type, status, cursor }: PostFilter) => {
+    const query = new URLSearchParams({ type });
+    if (status) query.set('status', status);
+    if (cursor) query.set('cursor', cursor);
+    return client.get(`/posts?${query}`, postListSchema);
+  };
   return {
-    listPosts({ type, status, cursor }: PostFilter) {
-      const query = new URLSearchParams({ type });
-      if (status) query.set('status', status);
-      if (cursor) query.set('cursor', cursor);
-      return client.get(`/posts?${query}`, postListSchema);
-    },
+    listPosts,
+    /** Yayındaki bütün yazıların özeti. */
+    allPublished: (): Promise<readonly PostSummary[]> =>
+      readAll(async (cursor) => {
+        const page = await listPosts({
+          type: 'post',
+          status: 'published',
+          ...(cursor && { cursor }),
+        });
+        return { items: page.items, next: page.nextCursor };
+      }),
     getPost: (id: string): Promise<Post> => client.get(`/posts/${id}`, postSchema),
     createPost: (input: Partial<CreatePostInput>): Promise<Post> =>
       client.post('/posts', input, postSchema),
@@ -156,15 +167,18 @@ export function createAdminApi(client: ApiClient) {
     createTerm: (input: CreateTermInput): Promise<Term> => client.post('/terms', input, termSchema),
     updateTerm: (id: string, input: UpdateTermInput): Promise<Term> =>
       client.put(`/terms/${id}`, input, termSchema),
+    async reorderTerms(ids: readonly string[]): Promise<void> {
+      await client.send('/terms/order', { method: 'PUT', json: { ids } });
+    },
     async deleteTerm(id: string): Promise<void> {
       await client.send(`/terms/${id}`, { method: 'DELETE' });
     },
 
-    async uploadMediaFile(baseKey: string, width: number, file: Blob): Promise<void> {
-      await client.send(`/media/files/${mediaFileKey(baseKey, width)}`, {
+    async uploadMediaFile(key: string, file: Blob): Promise<void> {
+      await client.send(`/media/files/${key}`, {
         method: 'PUT',
         body: file,
-        headers: { 'Content-Type': MEDIA_MIME },
+        headers: { 'Content-Type': file.type },
       });
     },
     createMedia: (input: CreateMediaInput): Promise<Media> =>

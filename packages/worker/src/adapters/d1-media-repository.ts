@@ -11,7 +11,7 @@ export class D1MediaRepository implements MediaReader, MediaWriter {
   async getById(id: string): Promise<Media | null> {
     const row = await this.#db
       .prepare(
-        `SELECT id, r2_base_key AS baseKey, mime, width, height, variants_json AS variants, alt,
+        `SELECT id, r2_base_key AS baseKey, mime, width, height, variants_json AS variants, alt, fallback,
            created_at AS createdAt
          FROM media WHERE id = ?`,
       )
@@ -25,8 +25,9 @@ export class D1MediaRepository implements MediaReader, MediaWriter {
     await runBatch(this.#db, [
       this.#db
         .prepare(
-          `INSERT INTO media (id, r2_base_key, mime, width, height, variants_json, alt, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO media (id, r2_base_key, mime, width, height, variants_json, alt, fallback,
+             created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           media.id,
@@ -36,6 +37,7 @@ export class D1MediaRepository implements MediaReader, MediaWriter {
           media.height,
           JSON.stringify(media.variants),
           media.alt,
+          media.fallback,
           media.createdAt,
         ),
     ]);

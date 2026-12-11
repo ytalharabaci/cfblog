@@ -59,7 +59,14 @@ export default tseslint.config(
   {
     files: ['packages/themes/*/assets/**/*.js'],
     languageOptions: {
-      globals: { document: 'readonly', localStorage: 'readonly', matchMedia: 'readonly' },
+      globals: {
+        addEventListener: 'readonly',
+        document: 'readonly',
+        innerHeight: 'readonly',
+        localStorage: 'readonly',
+        matchMedia: 'readonly',
+        requestAnimationFrame: 'readonly',
+      },
     },
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },

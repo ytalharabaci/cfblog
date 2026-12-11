@@ -40,12 +40,15 @@ export const menuTag: TemplateTag = {
 };
 
 const MIN_TOC_ENTRIES = 3;
+const MIN_TOC_SECTIONS = 2;
 
+/** `{% toc "h2" %}` yalnızca ana bölümleri listeler. */
 export const tocTag: TemplateTag = {
   name: 'toc',
-  render({ view, t }) {
-    const toc = view.post?.toc ?? [];
-    if (toc.length < MIN_TOC_ENTRIES) return '';
+  render({ view, t }, depth) {
+    const sections = depth === 'h2';
+    const toc = (view.post?.toc ?? []).filter(({ level }) => !sections || level === 2);
+    if (toc.length < (sections ? MIN_TOC_SECTIONS : MIN_TOC_ENTRIES)) return '';
     const items = toc.map(
       ({ id, text, level }) =>
         `<li class="toc-level-${level}"><a href="#${id}">${escapeHtml(text)}</a></li>`,
