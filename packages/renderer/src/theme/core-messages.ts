@@ -26,6 +26,11 @@ const tr = {
   share_native: 'Diğer uygulamalar',
   to_top: 'Yukarı çık',
   about_author: 'Yazar hakkında',
+  social_links: 'Sosyal hesaplar',
+  series: 'Yazı serisi',
+  series_all: 'Serinin bütün yazıları',
+  series_previous: 'Önceki bölüm',
+  series_next: 'Sonraki bölüm',
   like: 'Beğen',
   like_failed: 'Beğeni kaydedilemedi. Yeniden deneyin.',
 };
@@ -58,6 +63,11 @@ const en: typeof tr = {
   share_native: 'Other apps',
   to_top: 'Back to top',
   about_author: 'About the author',
+  social_links: 'Social accounts',
+  series: 'Series',
+  series_all: 'All posts in this series',
+  series_previous: 'Previous part',
+  series_next: 'Next part',
   like: 'Like',
   like_failed: 'Could not save your like. Please try again.',
 };

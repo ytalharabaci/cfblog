@@ -10,11 +10,11 @@ import {
 } from 'react';
 import { container } from '../container.ts';
 import { downloadRelease } from '../update/new-release.ts';
-import { reloadIntoNewPanel, takeUpdated } from '../update/reload.ts';
+import { reloadIntoNewPanel, resumeUpdate } from '../update/reload.ts';
 import { errorMessage } from '../ui/use-load.ts';
 import type { PublishStep } from './deploy-client.ts';
 import { PublishContext, type Publishing } from './publish-context.ts';
-import { buildWholeSite, loadSnapshot } from './site-builder.ts';
+import { buildWholeSite, loadBuilderModules, loadSnapshot } from './site-builder.ts';
 
 type Status =
   | { readonly kind: 'running'; readonly step: PublishStep; readonly done: number; total: number }
@@ -103,7 +103,7 @@ export function PublishProvider({ children }: { readonly children: ReactNode }) 
 
   // Güncellemeyle temalar ve bloklar da yenilendi; site yeni sürümle yeniden derlenir.
   const resume = useEffectEvent(() => {
-    if (takeUpdated()) void publish('rebuild');
+    void resumeUpdate(loadBuilderModules, () => void publish('rebuild'));
   });
   useEffect(() => {
     const timer = setTimeout(() => resume());

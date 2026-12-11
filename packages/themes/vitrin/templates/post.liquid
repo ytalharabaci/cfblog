@@ -18,6 +18,7 @@
 </p>
 {% if post.cover %}<img class="post-cover" src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="(min-width: 64rem) 47rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="{{ post.cover.alt }}" fetchpriority="high">{% endif %}
 </header>
+{% series %}
 <div class="prose">{{ post.content | raw }}</div>
 <div class="post-actions">
 {% share %}

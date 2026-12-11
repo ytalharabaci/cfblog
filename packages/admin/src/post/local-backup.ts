@@ -1,3 +1,4 @@
+import { postSeriesSchema } from '@cfblog/core';
 import { z } from 'zod';
 import type { DraftBackup } from './draft-session.ts';
 
@@ -10,6 +11,7 @@ const formSchema = z.object({
   termIds: z.array(z.string()),
   commentsEnabled: z.boolean().nullable().default(null),
   likesEnabled: z.boolean().nullable().default(null),
+  series: postSeriesSchema.nullable().catch(null),
 });
 const key = (postId: string) => `cfblog:backup:${postId}`;
 

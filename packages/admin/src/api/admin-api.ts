@@ -84,6 +84,19 @@ export function createAdminApi(client: ApiClient) {
     if (cursor) query.set('cursor', cursor);
     return client.get(`/posts?${query}`, postListSchema);
   };
+  /** Çöp kutusundakiler dahil. */
+  const allPosts = async (): Promise<readonly PostSummary[]> => {
+    const statuses: readonly PostStatus[] = ['draft', 'scheduled', 'published', 'trashed'];
+    const lists = await Promise.all(
+      statuses.map((status) =>
+        readAll(async (cursor) => {
+          const page = await listPosts({ type: 'post', status, ...(cursor && { cursor }) });
+          return { items: page.items, next: page.nextCursor };
+        }),
+      ),
+    );
+    return lists.flat();
+  };
   return {
     listPosts,
     /** Yayındaki bütün yazıların özeti. */
@@ -96,6 +109,19 @@ export function createAdminApi(client: ApiClient) {
         });
         return { items: page.items, next: page.nextCursor };
       }),
+    /** Çöp kutusundakiler dahil bütün yazıların adresleri. */
+    async postSlugs(): Promise<ReadonlySet<string>> {
+      return new Set((await allPosts()).map(({ slug }) => slug));
+    },
+    /** Serilerin adı ve o yazı dışındaki son bölümü. */
+    async seriesParts(exceptPostId: string): Promise<ReadonlyMap<string, number>> {
+      const parts = new Map<string, number>();
+      for (const { id, status, series } of await allPosts()) {
+        if (!series || id === exceptPostId || status === 'trashed') continue;
+        parts.set(series.name, Math.max(series.part, parts.get(series.name) ?? 0));
+      }
+      return parts;
+    },
     getPost: (id: string): Promise<Post> => client.get(`/posts/${id}`, postSchema),
     createPost: (input: Partial<CreatePostInput>): Promise<Post> =>
       client.post('/posts', input, postSchema),

@@ -1,4 +1,10 @@
-import type { Post, UpdatePostInput } from '@cfblog/core';
+import {
+  type Post,
+  type PostSeries,
+  readSeries,
+  type UpdatePostInput,
+  withSeries,
+} from '@cfblog/core';
 import { ApiError } from '../api/client.ts';
 
 export type DraftForm = Pick<
@@ -11,7 +17,7 @@ export type DraftForm = Pick<
   | 'termIds'
   | 'commentsEnabled'
   | 'likesEnabled'
->;
+> & { readonly series: PostSeries | null };
 
 /** Yazının metniyle birlikte değişen yayın durumu. */
 export type StatusChange = Partial<Pick<Post, 'status' | 'publishedAt'>>;
@@ -123,9 +129,11 @@ export class DraftSession {
 
   async #send(post: Post, form: DraftForm, change: StatusChange): Promise<boolean> {
     this.#set({ state: 'saving', error: '' });
+    const { series, ...fields } = form;
     try {
       const saved = await this.#deps.update(post.id, {
-        ...form,
+        ...fields,
+        meta: withSeries(post.meta, series),
         version: post.version,
         ...change,
       });
@@ -196,6 +204,7 @@ function formOf(post: Post): DraftForm {
     termIds,
     commentsEnabled,
     likesEnabled,
+    series: readSeries(post.meta),
   };
 }
 
@@ -208,6 +217,8 @@ function sameForm(a: DraftForm, b: DraftForm): boolean {
     a.coverMediaId === b.coverMediaId &&
     a.commentsEnabled === b.commentsEnabled &&
     a.likesEnabled === b.likesEnabled &&
+    a.series?.name === b.series?.name &&
+    a.series?.part === b.series?.part &&
     a.termIds.toSorted().join() === b.termIds.toSorted().join()
   );
 }

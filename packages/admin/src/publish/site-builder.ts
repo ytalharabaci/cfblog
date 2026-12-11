@@ -3,18 +3,9 @@ import type { BuildOptions, BuiltSite, SiteSnapshot } from '@cfblog/renderer';
 import { loadActivePackages } from '../packages/package-loader.ts';
 import type { AdminApi } from '../api/admin-api.ts';
 
-/** Derleyici, bloklar, temizleyici ve tema yalnızca gerektiğinde indirilir. */
-async function loadBuilder(data: SiteData) {
-  const [
-    renderer,
-    { createBlocks },
-    { createShikiHighlighter },
-    { blockStyles },
-    { islandBundle },
-    { domPurifySanitizer },
-    { drawDiagram },
-    packages,
-  ] = await Promise.all([
+/** Derleyici, bloklar ve temizleyici yalnızca gerektiğinde indirilir. */
+export function loadBuilderModules() {
+  return Promise.all([
     import('@cfblog/renderer'),
     import('@cfblog/blocks'),
     import('@cfblog/blocks/highlighter'),
@@ -22,8 +13,22 @@ async function loadBuilder(data: SiteData) {
     import('@cfblog/islands/bundled'),
     import('./sanitizer.ts'),
     import('./diagrams.ts'),
-    loadActivePackages(data.settings),
   ]);
+}
+
+async function loadBuilder(data: SiteData) {
+  const [
+    [
+      renderer,
+      { createBlocks },
+      { createShikiHighlighter },
+      { blockStyles },
+      { islandBundle },
+      { domPurifySanitizer },
+      { drawDiagram },
+    ],
+    packages,
+  ] = await Promise.all([loadBuilderModules(), loadActivePackages(data.settings)]);
   highlight ??= createShikiHighlighter();
   const { settings } = data;
   const findImage = renderer.createImageFinder(data);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_SLUG_LENGTH } from '../text/slug.ts';
+import { postSeriesSchema } from './series.ts';
 
 export const postTypeSchema = z.enum(['post', 'page']);
 export const postStatusSchema = z.enum(['draft', 'scheduled', 'published', 'trashed']);
@@ -37,7 +38,9 @@ export type Post = z.infer<typeof postSchema>;
 /** Sürüm numarasını depo belirler. */
 export type PostDraft = Omit<Post, 'version'>;
 
-export const postSummarySchema = postSchema.omit({ contentMd: true, meta: true, termIds: true });
+export const postSummarySchema = postSchema
+  .omit({ contentMd: true, meta: true, termIds: true })
+  .extend({ series: postSeriesSchema.nullable() });
 export type PostSummary = z.infer<typeof postSummarySchema>;
 
 export const postRevisionSchema = z.object({

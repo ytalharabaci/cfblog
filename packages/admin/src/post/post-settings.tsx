@@ -5,6 +5,7 @@ import type { MediaIndex } from '../media/media-index.ts';
 import { Field } from '../ui/field.tsx';
 import type { DraftForm } from './draft-session.ts';
 import { InteractionFields } from './interaction-fields.tsx';
+import { SeriesFields } from './series-fields.tsx';
 import { TermPicker } from './term-picker.tsx';
 
 interface PostSettingsProps {
@@ -65,11 +66,18 @@ export function PostSettings(props: PostSettingsProps) {
         }}
       />
       {post.type === 'post' && (
-        <TermPicker
-          terms={terms}
-          selected={form.termIds}
-          onChange={(termIds) => onEdit({ termIds })}
-        />
+        <>
+          <TermPicker
+            terms={terms}
+            selected={form.termIds}
+            onChange={(termIds) => onEdit({ termIds })}
+          />
+          <SeriesFields
+            postId={post.id}
+            value={form.series}
+            onChange={(series) => onEdit({ series })}
+          />
+        </>
       )}
       <InteractionFields
         value={form}

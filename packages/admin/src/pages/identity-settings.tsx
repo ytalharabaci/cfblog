@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { type CropTarget, ICON_CROP, PHOTO_CROP, COVER_CROP } from '../media/crop.ts';
 import { CroppedImageField } from '../media/cropped-image-field.tsx';
 import { Field } from '../ui/field.tsx';
-import { MenuEditor } from './menu-editor.tsx';
+import { SocialFields } from './social-fields.tsx';
 
 interface IdentitySettingsProps {
   readonly form: SiteSettings;
@@ -59,10 +59,9 @@ export function IdentitySettings({ form, media, onChange }: IdentitySettingsProp
         </Field>
         <CroppedImageField label="Fotoğraf" {...image('authorImageId', PHOTO_CROP)} />
       </section>
-      <MenuEditor
-        title="Sosyal hesaplar"
-        items={form.socialLinks}
-        onChange={(items) => onChange('socialLinks', [...items])}
+      <SocialFields
+        links={form.socialLinks}
+        onChange={(links) => onChange('socialLinks', [...links])}
       />
     </>
   );

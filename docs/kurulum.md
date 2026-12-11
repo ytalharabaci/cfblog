@@ -45,6 +45,29 @@ npx cfblog@latest update
 
 Site aynen korunur. Komuttan sonra panelde "Siteyi yayınla" düğmesine basın.
 
+## Eski yazıları aktarma
+
+Panelde Yazılar ekranındaki **İçe aktar** düğmesiyle bilgisayarınızdaki bir klasör seçilir. İçindeki
+her `.md` dosyası bir yazı olur, yanındaki görseller de yüklenir. Hugo, Jekyll ve Astro'nun dosya
+başı bilgileri tanınır:
+
+```markdown
+---
+title: Yazının başlığı
+date: 2024-05-06
+description: Kısa özet
+categories: [Güvenlik]
+tags: [Linux]
+series: Yazı serisinin adı
+series_order: 1
+image: kapak.png
+draft: false
+---
+```
+
+Hepsi isteğe bağlıdır. Yazının adresi dosyanın adıdır, `index.md` ise klasörün adı. Kapak en az
+1200 × 630 px olmalıdır. Blogda aynı adreste yazı varsa yeniden eklenmez.
+
 ## Yedek
 
 ```bash

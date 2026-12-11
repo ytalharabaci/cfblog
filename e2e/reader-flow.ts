@@ -102,10 +102,14 @@ async function settings(page: Page, admin: string): Promise<void> {
   await page.goto(`${admin}#/settings`);
   await page.getByLabel('Öne çıkan yazı').selectOption({ label: 'Kapaklı' });
   await page.getByLabel('Tanıtım yazısı').fill('Işık <b>meraklısı</b>');
-  const social = page.getByRole('group', { name: 'Sosyal hesaplar' });
-  await social.getByRole('button', { name: 'Bağlantı ekle' }).click();
-  await social.getByPlaceholder('Ad').fill('GitHub');
-  await social.getByPlaceholder('/hakkinda/').fill('https://github.com/ornek');
+  await page.getByLabel('GitHub').fill('https://github.com/ornek');
+  await page.getByLabel('Bluesky').fill('https://x.com/yanlis');
+  await page.getByText('Bir Bluesky adresi yazın').waitFor();
+  await page.getByLabel('Bluesky').fill('https://bsky.app/profile/ornek.bsky.social');
+  const others = page.getByRole('group', { name: 'Diğer bağlantılar' });
+  await others.getByRole('button', { name: 'Bağlantı ekle' }).click();
+  await others.getByPlaceholder('Ad').fill('Hakkında');
+  await others.getByPlaceholder('/hakkinda/').fill('/hakkinda/');
   for (const label of ['Paylaşım görseli', 'Site simgesi', 'Fotoğraf']) {
     const field = page.getByRole('group', { name: label });
     await field.getByRole('button', { name: 'Görsel seç' }).click();
@@ -146,6 +150,15 @@ async function checkSite(page: Page): Promise<void> {
   await filter.getByRole('link', { name: 'Gölge' }).click();
   await page.waitForURL('**/category/golge/');
   step('ana sayfada kartlar ve kategori düğmeleri var');
+
+  const social = page.getByRole('navigation', { name: 'Sosyal hesaplar' });
+  assert.deepEqual(
+    await social
+      .getByRole('link')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('aria-label') ?? a.textContent)),
+    ['Bluesky', 'GitHub', 'Hakkında'],
+  );
+  step('sosyal hesaplar simgeleriyle sitenin altında');
 
   await page.goto(URL_PATH);
   const cover = await page.locator('meta[property="og:image"]').getAttribute('content');

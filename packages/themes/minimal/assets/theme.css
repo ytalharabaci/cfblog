@@ -731,12 +731,28 @@ td[align='center'] {
   font-weight: 700;
 }
 
+.social-links,
 .author-links {
   display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   flex-wrap: wrap;
   gap: 0 var(--space-m);
 }
 
+.social-links {
+  gap: 0 var(--space-s);
+}
+
+.social-links a,
+.author-links a {
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+.social-links a,
 .author-links a {
   display: inline-flex;
   align-items: center;
@@ -824,6 +840,66 @@ td[align='center'] {
 
 .post-nav-next {
   text-align: end;
+}
+
+/* Yazı serisi */
+
+.series {
+  max-inline-size: var(--measure);
+  margin-block: 0 var(--space-l);
+  padding-inline: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.series summary {
+  min-block-size: var(--target);
+  padding-block: 0.6em;
+  cursor: pointer;
+}
+
+.series-label,
+.series-part {
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.series-name {
+  margin-inline: 0.25em;
+  font-weight: 700;
+}
+
+.series-part {
+  white-space: nowrap;
+}
+
+.series ol {
+  margin: 0;
+  padding-inline-start: 1.75em;
+}
+
+.series li::marker {
+  color: var(--color-muted);
+}
+
+.series li > * {
+  display: block;
+  padding-block: 0.55em;
+}
+
+.series li[aria-current] {
+  font-weight: 700;
+}
+
+.series p {
+  margin-block: 0 0.5em;
+}
+
+.series p a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
 }
 
 /* Beğeni ve yorumlar */
@@ -971,6 +1047,8 @@ td[align='center'] {
 @media (hover: hover) {
   .post-card h2 a:hover,
   .post-nav a:hover,
+  .social-links a:hover,
+  .author-links a:hover,
   .related-card h3 a:hover,
   .menu a:hover,
   .search-link:hover,
@@ -999,6 +1077,7 @@ td[align='center'] {
   .share,
   .reading,
   .related,
+  .series,
   .post-nav,
   .comment-form {
     display: none;

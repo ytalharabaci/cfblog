@@ -4,10 +4,16 @@ import { THEME_INIT_SCRIPT } from '../tags/content-tags.ts';
 
 const YEAR_CACHE = 'Cache-Control: public, max-age=31536000, immutable';
 
+/** Cloudflare en fazla 100 kural kabul eder; kalanı diğer kurallara bırakılır. */
+const MAX_CACHE_RULES = 90;
+
 const TURNSTILE = ' https://challenges.cloudflare.com';
 
-/** Cloudflare `_headers` dosyası. */
-export async function headersFile({ turnstileSiteKey }: SiteSettings): Promise<string> {
+/** Cloudflare `_headers` dosyası. `files` sitedeki dosyaların yollarıdır. */
+export async function headersFile(
+  { turnstileSiteKey }: SiteSettings,
+  files: Iterable<string> = [],
+): Promise<string> {
   // Bot koruması kurulmamışsa üçüncü taraf scripte hiç izin verilmez.
   const turnstile = turnstileSiteKey === '' ? '' : TURNSTILE;
   const csp = [
@@ -45,20 +51,32 @@ export async function headersFile({ turnstileSiteKey }: SiteSettings): Promise<s
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-/_core/*
-  ${YEAR_CACHE}
-
-/_theme/*
-  ${YEAR_CACHE}
-
 /admin/*
   ! Content-Security-Policy
   Content-Security-Policy: ${adminCsp}
   X-Robots-Tag: noindex
+${cacheRules(files)}`;
+}
 
-/admin/assets/*
-  ${YEAR_CACHE}
-`;
+/**
+ * Süresiz önbelleklenen dosyalar tek tek sayılır. `/_core/*` gibi genel bir kural, yeni sürüm
+ * yayılırken dönen "bulunamadı" yanıtını da ziyaretçinin tarayıcısında bir yıl saklatırdı.
+ */
+function cacheRules(files: Iterable<string>): string {
+  const rules = new Set<string>();
+  for (const file of files) {
+    // Paket klasörünün adı içeriğin özetini taşır.
+    const folder = /^_theme\/[^/]+\/[^/]+\//.exec(file)?.[0];
+    if (folder !== undefined) rules.add(`/${folder}*`);
+    else if (file.startsWith('_core/')) rules.add(`/${file}`);
+  }
+  // Her sayfanın kullandığı dosyalar, çok sayıda olabilen diyagramlardan önce gelir.
+  const isDiagram = (rule: string) => Number(rule.endsWith('.svg'));
+  return [...rules]
+    .sort((a, b) => isDiagram(a) - isDiagram(b))
+    .slice(0, MAX_CACHE_RULES)
+    .map((rule) => `\n${rule}\n  ${YEAR_CACHE}\n`)
+    .join('');
 }
 
 /** Cloudflare `_redirects` dosyası. Boşluk veya satır sonu içeren yollar dosyayı bozar. */

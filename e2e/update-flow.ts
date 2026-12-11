@@ -11,7 +11,9 @@ const PANEL = '<script type="module" src="/admin/assets/yeni.js"></script>yeni p
 export async function updateFlow(browser: Browser, admin: string): Promise<void> {
   const context = await browser.newContext({ locale: 'tr' });
   const page = await context.newPage();
-  const { tarball, integrity } = await fakeRelease(PANEL);
+  const { tarball, integrity } = await fakeRelease(PANEL, {
+    'files/panel/admin/assets/yeni.js': '',
+  });
   let damaged = true;
   await context.route(`${REGISTRY}/**`, (route) =>
     route.request().url().endsWith('.tgz')
@@ -34,6 +36,11 @@ export async function updateFlow(browser: Browser, admin: string): Promise<void>
       ? route.fulfill({ contentType: 'text/html', body: PANEL })
       : route.continue(),
   );
+  // Yeni panelin dosyası ilk istekte henüz yayılmamış olsun.
+  let checks = 0;
+  await page.route('**/admin/assets/yeni.js', (route) =>
+    route.fulfill({ status: ++checks === 1 ? 404 : 200 }),
+  );
   const home = await (await fetch(`${SITE}/`)).text();
 
   await page.goto(admin);
@@ -43,6 +50,7 @@ export async function updateFlow(browser: Browser, admin: string): Promise<void>
   await page.getByText('İndirilen paket npm kaydıyla uyuşmuyor').waitFor();
   damaged = false;
   await Promise.all([page.waitForEvent('load'), button.click()]);
+  assert.equal(checks, 2, 'yayılmayan dosya beklenmeli');
 
   assert.equal(await (await fetch(`${SITE}/admin/`)).text(), PANEL);
   assert.equal(await (await fetch(`${SITE}/`)).text(), home, 'site değişmemeli');

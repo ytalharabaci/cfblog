@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.1.9",
+    "notes": [
+      "Bilgisayarınızdaki Markdown yazıları görselleriyle birlikte topluca ekleyebilirsiniz. Yazılar ekranında “İçe aktar” düğmesine basın.",
+      "Yazı serisi geldi. Yazı ayarlarında seri adı ve bölüm verin, sitede yazının başında bölümlerin listesi çıkar.",
+      "Ayarlar ekranında X, Bluesky, GitHub ve LinkedIn hesaplarınızı yazabilirsiniz. Sitenin altında ve yazar kutusunda simgeleriyle görünürler.",
+      "Güncellemenin hemen ardından çıkabilen “Yayınlanamadı” hatası giderildi."
+    ]
+  },
+  {
     "version": "0.1.8",
     "notes": [
       "Yazı, yazma kutusunun bütün genişliğini kullanır.",

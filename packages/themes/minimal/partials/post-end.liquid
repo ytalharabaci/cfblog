@@ -15,8 +15,14 @@
 </section>
 {% endif %}
 {% if post.previous or post.next %}
+{% assign previous_label = 'previous_post' %}
+{% assign next_label = 'next_post' %}
+{% if post.series %}
+{% assign previous_label = 'series_previous' %}
+{% assign next_label = 'series_next' %}
+{% endif %}
 <nav class="post-nav" aria-label="{{ 'post_nav' | t }}">
-{% if post.previous %}<a rel="prev" href="{{ post.previous.url }}"><span>← {{ 'previous_post' | t }}</span> {{ post.previous.title }}</a>{% endif %}
-{% if post.next %}<a class="post-nav-next" rel="next" href="{{ post.next.url }}"><span>{{ 'next_post' | t }} →</span> {{ post.next.title }}</a>{% endif %}
+{% if post.previous %}<a rel="prev" href="{{ post.previous.url }}"><span>← {{ previous_label | t }}</span> {{ post.previous.title }}</a>{% endif %}
+{% if post.next %}<a class="post-nav-next" rel="next" href="{{ post.next.url }}"><span>{{ next_label | t }} →</span> {{ post.next.title }}</a>{% endif %}
 </nav>
 {% endif %}

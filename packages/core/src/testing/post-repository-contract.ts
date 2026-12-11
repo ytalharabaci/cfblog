@@ -75,6 +75,16 @@ export function definePostRepositoryContract(
       equal(await repo.getById('yok'), null);
     });
 
+    it('listede yazının serisini verir', async () => {
+      const { repo } = await createTarget();
+      const series = { name: 'Ağ', part: 2 };
+      await repo.save(makeDraft({ meta: { series } }), 0);
+      await repo.save(makeDraft({ id: 'post-2', slug: 'b', meta: { series: 'bozuk' } }), 0);
+      const { items } = await repo.list({ limit: 10 });
+      equal(new Map(items.map((item) => [item.id, item.series])).get('post-1'), series);
+      equal(new Map(items.map((item) => [item.id, item.series])).get('post-2'), null);
+    });
+
     it('sürümü artırır ve terimleri değiştirir', async () => {
       const { repo } = await createTarget();
       await repo.save(makeDraft({ termIds: ['term-1'] }), 0);

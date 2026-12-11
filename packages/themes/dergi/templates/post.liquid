@@ -11,6 +11,7 @@
 </p>
 {% if post.cover %}<img class="post-cover" src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="(min-width: 76rem) 72rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="{{ post.cover.alt }}" fetchpriority="high">{% endif %}
 </header>
+{% series %}
 <div class="post-layout">
 {% toc %}
 <div class="prose">{{ post.content | raw }}</div>

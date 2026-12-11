@@ -119,7 +119,9 @@ describe('paylaş düğmeleri', () => {
 
 describe('yazar kutusu', () => {
   it('boşken görünmez, metni kaçışlar, profilleri arama motorlarına bildirir', async () => {
-    expect((await build({}))('blog/a/index.html')).not.toContain('author-box');
+    const empty = (await build({}))('blog/a/index.html');
+    expect(empty).not.toContain('author-box');
+    expect(empty).not.toContain('class="social"');
     const html = (
       await build({
         authorName: 'Ayşe',
@@ -131,7 +133,11 @@ describe('yazar kutusu', () => {
       })
     )('blog/a/index.html');
     expect(html).toContain('&lt;b&gt;Yazar&lt;/b&gt;');
-    expect(html).toContain('<a href="https://github.com/ornek" rel="me">GitHub</a>');
+    expect(html).toMatch(
+      /<a class="social-github" href="https:\/\/github.com\/ornek" rel="me" aria-label="GitHub"[^>]*><svg/,
+    );
+    expect(html).toContain('<a href="/hakkinda/" rel="me">Hakkında</a>');
+    expect(html).toContain('<nav class="social" aria-label="Sosyal hesaplar">');
     expect(html).toContain('"sameAs":["https://github.com/ornek"]');
   });
 });
@@ -184,5 +190,49 @@ describe('vitrin teması', () => {
     expect(toc).toContain('Bölüm Menüsü');
     expect(toc?.match(/<li/g)).toHaveLength(2);
     expect(text('blog/a/index.html')).toMatch(/rel="preload" href="[^"]+inter\.woff2"/);
+  });
+});
+
+describe('yazı serisi', () => {
+  const part = (id: string, number: number, overrides = {}) =>
+    makePost(id, { meta: { series: { name: 'Ağ Dersleri', part: number } }, ...overrides });
+  const posts = [
+    part('iki', 2, { title: 'İki & <b>' }),
+    part('bir', 1),
+    part('uc', 3, { publishedAt: '2020-01-01T00:00:00.000Z' }),
+    part('taslak', 4, { status: 'draft' }),
+    makePost('tek', { meta: { series: { name: 'Yalnız', part: 1 } } }),
+    makePost('bozuk', { meta: { series: 'x' } }),
+  ];
+
+  it.each(BUILT_IN_THEMES)('%s temasında bölümleri sırayla gösterir', async (theme) => {
+    const text = await build({}, { posts }, theme);
+    const html = text('blog/iki/index.html');
+    const box = /<details class="series">.*?<\/details>/s.exec(html)?.[0] ?? '';
+    expect(box).toContain('Ağ Dersleri');
+    expect(box).toContain('2 / 3');
+    expect(box).toMatch(
+      /blog\/bir\/.*<li aria-current="page"><span>İki &amp; &lt;b&gt;<\/span><\/li>.*blog\/uc\//s,
+    );
+    expect(box).not.toContain('taslak');
+    expect(html).toMatch(/rel="prev" href="\/blog\/bir\/"><span>← Önceki bölüm/);
+    expect(html).toMatch(/rel="next" href="\/blog\/uc\/"><span>Sonraki bölüm/);
+    expect(text('blog/uc/index.html')).not.toContain('rel="next"');
+  });
+
+  it('serinin sayfası bölümleri baştan sona dizer', async () => {
+    const text = await build({ postsPerPage: 10 }, { posts });
+    const html = text('series/ag-dersleri/index.html');
+    const order = [...html.matchAll(/<h2><a href="\/blog\/([^/]+)/g)].map(([, slug]) => slug);
+    expect(order).toEqual(['bir', 'iki', 'uc']);
+    expect(html).toContain('Yazı serisi');
+    expect(text('sitemap.xml')).toContain('https://ornek.com/series/ag-dersleri/');
+  });
+
+  it('yayında tek bölümü olan seri görünmez', async () => {
+    const text = await build({}, { posts });
+    expect(text('blog/tek/index.html')).not.toContain('class="series"');
+    expect(text('blog/bozuk/index.html')).not.toContain('class="series"');
+    expect(text('series/yalniz/index.html')).toBe('');
   });
 });

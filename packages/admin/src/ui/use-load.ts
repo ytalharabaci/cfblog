@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isModuleError } from '../update/module-error.ts';
 
 type LoadState<T> =
   | { readonly status: 'loading' }
@@ -31,5 +32,8 @@ export function useLoad<T>(load: () => Promise<T>) {
 }
 
 export function errorMessage(error: unknown): string {
+  if (isModuleError(error)) {
+    return 'Panelin bir dosyası indirilemedi. Sayfayı yenileyip yeniden deneyin.';
+  }
   return error instanceof Error ? error.message : 'Beklenmeyen bir hata oluştu.';
 }

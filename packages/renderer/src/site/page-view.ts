@@ -37,12 +37,25 @@ export interface CategoryView {
   readonly is_current: boolean;
 }
 
+export interface SeriesView {
+  readonly name: string;
+  readonly url: string;
+  /** 1'den başlar. */
+  readonly part: number;
+  readonly total: number;
+  readonly parts: readonly (LinkView & { readonly is_current: boolean })[];
+  readonly previous: LinkView | null;
+  readonly next: LinkView | null;
+}
+
 export interface PostView extends PostCardView {
   readonly is_page: boolean;
   readonly content: string;
   readonly toc: readonly TocEntry[];
   readonly related: readonly PostCardView[];
-  /** Bir önce ve bir sonra yayınlanan yazı. */
+  /** Seride değilse `null`. */
+  readonly series: SeriesView | null;
+  /** Seride önceki ve sonraki bölüm, değilse bir önce ve bir sonra yayınlanan yazı. */
   readonly previous: LinkView | null;
   readonly next: LinkView | null;
 }

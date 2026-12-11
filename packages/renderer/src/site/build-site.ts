@@ -62,7 +62,8 @@ export async function buildSite(snapshot: SiteSnapshot, options: BuildOptions): 
   files.set('robots.txt', robots(model));
   files.set('llms.txt', llms(model));
   files.set('search-index.json', searchIndex(model));
-  return { files, headers: await headersFile(snapshot.settings), redirects: redirectsFile(model) };
+  const headers = await headersFile(snapshot.settings, files.keys());
+  return { files, headers, redirects: redirectsFile(model) };
 }
 
 export interface RenderedPage {

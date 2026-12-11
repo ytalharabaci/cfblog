@@ -21,6 +21,10 @@ const PostEditorPage = lazy(async () => ({
   default: (await import('./pages/post-editor-page.tsx')).PostEditorPage,
 }));
 
+const ImportPage = lazy(async () => ({
+  default: (await import('./pages/import-page.tsx')).ImportPage,
+}));
+
 const SECTIONS = [
   { path: 'posts', label: 'Yazılar' },
   { path: 'pages', label: 'Sayfalar' },
@@ -117,6 +121,7 @@ function Page({ section, id }: { section: string; id: string | undefined }) {
     case 'posts':
     case 'pages': {
       const type = section === 'posts' ? 'post' : 'page';
+      if (type === 'post' && id === 'import') return <ImportPage />;
       return id === undefined ? (
         <PostsPage key={type} type={type} />
       ) : (

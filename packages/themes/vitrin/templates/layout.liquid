@@ -37,6 +37,7 @@
 </main>
 <footer class="site-footer">
 {% widgets "footer" %}
+{% social_links %}
 <p>{{ site.title }} · <a href="/feed.xml">{{ 'feed' | t }}</a></p>
 {% if site.menus.footer.size > 0 %}<nav aria-label="{{ 'footer_menu' | t }}">{% menu "footer" %}</nav>{% endif %}
 </footer>

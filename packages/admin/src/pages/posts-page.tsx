@@ -29,9 +29,16 @@ export function PostsPage({ type }: { readonly type: PostType }) {
               : 'Hakkımda, İletişim gibi kalıcı sayfalar. Yazı listesinde görünmez. Ayarlar’dan menüye eklenir.'}
           </p>
         </div>
-        <a className="button primary" href={`#/${section}/new`}>
-          {type === 'post' ? 'Yeni yazı' : 'Yeni sayfa'}
-        </a>
+        <span className="actions">
+          {type === 'post' && (
+            <a className="button" href="#/posts/import">
+              İçe aktar
+            </a>
+          )}
+          <a className="button primary" href={`#/${section}/new`}>
+            {type === 'post' ? 'Yeni yazı' : 'Yeni sayfa'}
+          </a>
+        </span>
       </div>
       <div className="filters" role="group" aria-label="Durum süzgeci">
         {FILTERS.map(({ status: value, label }) => (
