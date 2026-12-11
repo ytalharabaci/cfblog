@@ -1,0 +1,23 @@
+{% if posts.size == 0 %}<p class="empty">{{ 'no_posts' | t }}</p>{% endif %}
+<ul class="post-list">
+{% for post in posts %}
+<li class="post-card{% if post.is_featured %} is-featured{% endif %}">
+<div class="post-card-cover">
+{% if post.cover %}<img src="{{ post.cover.src }}" srcset="{{ post.cover.srcset }}" sizes="{% if post.is_featured %}(min-width: 64rem) 45rem, {% endif %}(min-width: 48rem) 26rem, 100vw" width="{{ post.cover.width }}" height="{{ post.cover.height }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>{% endif %}
+</div>
+<div class="post-card-text">
+{% if post.is_featured %}<p class="eyebrow">{{ 'featured' | t }}</p>{% endif %}
+<p class="post-meta"><time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time></p>
+<h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+<p class="post-card-excerpt">{{ post.excerpt }}</p>
+</div>
+</li>
+{% endfor %}
+</ul>
+{% if pagination.total > 1 %}
+<nav class="pagination" aria-label="{{ 'pagination' | t }}">
+{% if pagination.previous_url %}<a rel="prev" href="{{ pagination.previous_url }}">← {{ 'newer' | t }}</a>{% endif %}
+<span>{{ 'page_of' | t: current: pagination.current, total: pagination.total }}</span>
+{% if pagination.next_url %}<a rel="next" href="{{ pagination.next_url }}">{{ 'older' | t }} →</a>{% endif %}
+</nav>
+{% endif %}

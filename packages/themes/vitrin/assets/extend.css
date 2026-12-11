@@ -1,0 +1,477 @@
+/* Vitrin: kartlar, kategori düğmeleri ve yazının yanında bölüm menüsü. */
+
+/* Inter, © The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 */
+@font-face {
+  font-family: Inter;
+  src: url('inter.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --font-body: var(--theme-font, Inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --line-height: 1.75;
+  --page-width: 81.25rem;
+  --radius: 1rem;
+  --radius-s: 0.5rem;
+  --header-height: 4rem;
+  --shadow: 0 2px 12px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.04);
+  --shadow-hover: 0 12px 32px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
+
+  --color-text: #1d1d1f;
+  --color-muted: #515154;
+  --color-border: #e5e5e7;
+  --color-surface: #f5f5f7;
+  --color-card: #ffffff;
+  --color-accent: var(--theme-accent, #0066cc);
+  /* Beyaz yazının altındaki dolgu iki modda da koyu olmalı. */
+  --color-fill: var(--theme-accent, #0066cc);
+  --color-soft: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  --color-dot: rgb(0 0 0 / 0.05);
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #000000;
+  --color-text: #f5f5f7;
+  --color-muted: #a1a1a6;
+  --color-border: #2c2c2e;
+  --color-surface: #161618;
+  --color-card: #1c1c1e;
+  --color-accent: var(--theme-accent-dark, #4099ff);
+  --color-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-dot: rgb(255 255 255 / 0.055);
+  --shadow: none;
+  --shadow-hover: 0 16px 48px rgb(0 0 0 / 0.7);
+}
+
+/* Yukarıdaki blokla aynı olmalı. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #000000;
+    --color-text: #f5f5f7;
+    --color-muted: #a1a1a6;
+    --color-border: #2c2c2e;
+    --color-surface: #161618;
+    --color-card: #1c1c1e;
+    --color-accent: var(--theme-accent-dark, #4099ff);
+    --color-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    --color-dot: rgb(255 255 255 / 0.055);
+    --shadow: none;
+    --shadow-hover: 0 16px 48px rgb(0 0 0 / 0.7);
+  }
+}
+
+html {
+  scroll-padding-block-start: calc(var(--header-height) + var(--space-m));
+  background: var(--color-bg);
+}
+
+.dots {
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:is(h1, h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.25rem + 2.4vw, var(--step-3));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* Üst çubuk */
+
+.site-header {
+  position: sticky;
+  z-index: 10;
+  inset-block-start: 0;
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+.site-title {
+  gap: 0.75rem;
+  font-size: 1.15em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.site-title img {
+  inline-size: auto;
+  block-size: 1.75rem;
+}
+
+.site-header .menu a {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.menu a[aria-current='page'] {
+  color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.site-search input {
+  border-color: var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.site-search-panel,
+.reader-settings details > div {
+  background: var(--color-card);
+}
+
+/* Ana sayfa ve kategoriler */
+
+main:not(:has(.article-shell)) > .page-header {
+  text-align: center;
+}
+
+.lead {
+  text-wrap: pretty;
+}
+
+.category-filter ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-filter a,
+.terms a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding-inline: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.category-filter a[aria-current] {
+  border-color: var(--color-fill);
+  background: var(--color-fill);
+  color: #ffffff;
+}
+
+main:not(:has(.toc)) > :is(.category-filter, .post-list, .pagination, .article-shell) {
+  max-inline-size: none;
+}
+
+.empty {
+  text-align: center;
+}
+
+.post-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  max-inline-size: none;
+  padding-block: var(--space-l);
+}
+
+.post-card,
+.related-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.post-card-cover {
+  aspect-ratio: 1200 / 630;
+  background: linear-gradient(135deg, var(--color-soft), var(--color-surface));
+  overflow: hidden;
+}
+
+.post-card-cover img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.post-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem 1.25rem 1.3rem;
+}
+
+.post-card p {
+  margin: 0;
+}
+
+.post-meta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.post-card .eyebrow {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.post-card h2 {
+  font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: wrap;
+}
+
+.post-card h2 a,
+.post-card-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.post-card-excerpt {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* Kartın tamamı tıklanabilir. */
+.post-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.post-card:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.post-card h2 a:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 64rem) {
+  .post-card.is-featured {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .is-featured .post-card-cover {
+    flex: 0 0 58%;
+  }
+
+  .is-featured .post-card-text {
+    flex: 1;
+    padding: var(--space-l);
+  }
+
+  .is-featured h2 {
+    font-size: clamp(1.5rem, 1rem + 1.4vw, 2rem);
+    font-weight: 800;
+  }
+}
+
+.pagination {
+  max-inline-size: none;
+}
+
+/* Yazı */
+
+.article-shell {
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure));
+  justify-content: center;
+}
+
+.article-shell .page-header {
+  max-inline-size: none;
+}
+
+.article-column {
+  min-inline-size: 0;
+}
+
+.article-shell .post-meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.post-cover {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1200 / 630;
+  margin-block-start: var(--space-l);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  object-fit: cover;
+}
+
+.prose h2 {
+  margin-block: 2em 0.75em;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 4px solid var(--color-accent);
+  font-size: clamp(1.4rem, 1.1rem + 1.3vw, 1.9rem);
+  font-weight: 800;
+}
+
+.prose h3 {
+  margin-block: 1.75em 0.6em;
+  font-size: clamp(1.18rem, 1.05rem + 0.6vw, 1.4rem);
+}
+
+.prose blockquote {
+  padding: 1.1rem 1.5rem;
+  border-inline-start-color: var(--color-accent);
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.prose blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+:not(pre) > code {
+  border-radius: 0.375rem;
+}
+
+.prose img {
+  border-radius: 0.75rem;
+}
+
+.terms {
+  gap: var(--space-s);
+  padding-block-start: var(--space-m);
+}
+
+.share :is(a, button) {
+  border-radius: 999px;
+  background: var(--color-card);
+}
+
+.author-box {
+  background: var(--color-card);
+}
+
+.like-button,
+.comments button {
+  border-radius: 999px;
+}
+
+/* Bölüm menüsü */
+
+.toc {
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+}
+
+.toc summary {
+  min-block-size: var(--target);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.toc a {
+  padding: 0.6rem 0.85rem;
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--radius-s);
+  line-height: 1.45;
+}
+
+.toc a[aria-current] {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-soft);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+@media (min-width: 64rem) {
+  .article-shell:has(.toc) {
+    grid-template-columns: 15.625rem minmax(0, var(--measure));
+    align-items: start;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .toc {
+    grid-column: auto;
+    grid-row: auto;
+    inset-block-start: calc(var(--header-height) + 1.5rem);
+    max-block-size: calc(100dvh - var(--header-height) - 3rem);
+    padding: 0;
+    background: none;
+    scrollbar-width: thin;
+  }
+
+  .toc summary {
+    list-style: none;
+  }
+
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc a {
+    padding-block: 0.45rem;
+  }
+}
+
+@media (hover: hover) {
+  .post-card:hover,
+  .related-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .category-filter a:hover,
+  .terms a:hover,
+  .share :is(a, button):hover {
+    border-color: var(--color-accent);
+  }
+
+  .toc a:hover {
+    background: var(--color-soft);
+    text-decoration: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .post-card,
+  .related-card {
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .post-card:hover,
+  .related-card:hover {
+    transform: translateY(-3px);
+  }
+}

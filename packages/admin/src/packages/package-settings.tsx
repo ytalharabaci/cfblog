@@ -144,7 +144,7 @@ interface ImageFieldProps {
 }
 
 /** Kitaplıktan seçilen tek görsel. */
-export function ImageField({ label, value, onChange }: ImageFieldProps) {
+function ImageField({ label, value, onChange }: ImageFieldProps) {
   const [picking, setPicking] = useState(false);
   return (
     <div className="field image-field" role="group" aria-label={label}>

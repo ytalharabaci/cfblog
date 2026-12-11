@@ -4,9 +4,7 @@ import type { SiteModel } from './site-model.ts';
 
 /** Yazılar kategorilerine göre, eskiden yeniye. Kategorisizler başta, adsız bir grupta durur. */
 export function buildNavigation(model: SiteModel): readonly NavigationGroup[] {
-  const categories = model.terms
-    .filter(({ taxonomy }) => taxonomy === 'category')
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const { categories } = model;
   const grouped = Map.groupBy(
     model.posts.toReversed(),
     (post) => categories.find(({ id }) => post.termIds.includes(id))?.id ?? '',

@@ -22,6 +22,10 @@ export function commentLabels(t: Translate): Labels {
   return Object.fromEntries(COMMENT_KEYS.map((key) => [key.replace('comment_', ''), t(key)]));
 }
 
+export function shareLabels(t: Translate): Labels {
+  return { copy: t('share_copy'), copied: t('share_copied'), native: t('share_native') };
+}
+
 export function likeLabels(t: Translate): Labels {
   return { failed: t('like_failed') };
 }

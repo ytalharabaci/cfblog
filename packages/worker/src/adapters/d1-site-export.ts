@@ -54,7 +54,8 @@ export class D1SiteExport {
     const { results } = await this.#db
       .prepare(
         `SELECT json_object('id', id, 'baseKey', r2_base_key, 'mime', mime, 'width', width,
-           'height', height, 'variants', json(variants_json), 'alt', alt, 'createdAt', created_at
+           'height', height, 'variants', json(variants_json), 'alt', alt, 'fallback', fallback,
+           'createdAt', created_at
          ) AS json
          FROM media ORDER BY created_at DESC`,
       )

@@ -43,6 +43,10 @@ export class TermService {
     });
   }
 
+  async reorder(ids: readonly string[]): Promise<void> {
+    await this.#deps.writer.reorder(ids);
+  }
+
   async delete(id: string): Promise<void> {
     await this.#get(id);
     await this.#deps.writer.delete(id);

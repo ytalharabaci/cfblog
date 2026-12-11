@@ -1,7 +1,8 @@
 {% if posts.size == 0 %}<p>{{ 'no_posts' | t }}</p>{% endif %}
 <ul class="post-list">
 {% for post in posts %}
-<li class="post-card">
+<li class="post-card{% if post.is_featured %} is-featured{% endif %}">
+{% if post.is_featured %}<p class="eyebrow">{{ 'featured' | t }}</p>{% endif %}
 <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
 <p class="post-meta"><time datetime="{{ post.published_at }}">{{ post.published_at | localdate }}</time> <span>{{ 'reading_time' | t: minutes: post.reading_minutes }}</span></p>
 <p>{{ post.excerpt }}</p>

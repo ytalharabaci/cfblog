@@ -4,6 +4,7 @@ const { browser, admin, close } = await startPanel();
 try {
   const { setupFlow } = await import('./setup-flow.ts');
   const { publishFlow } = await import('./publish-flow.ts');
+  const { readerFlow } = await import('./reader-flow.ts');
   const { packagesFlow } = await import('./packages-flow.ts');
   const { updateFlow } = await import('./update-flow.ts');
   const { blocksFlow } = await import('./blocks-flow.ts');
@@ -11,6 +12,7 @@ try {
   const { appearance } = await import('./appearance.ts');
   await setupFlow(browser, admin);
   await publishFlow(browser, admin);
+  await readerFlow(browser, admin);
   await packagesFlow(browser, admin);
   await updateFlow(browser, admin);
   // Bloklardan önce: o akış bozuk bir diyagram bırakır, ardından yayın yapılamaz.

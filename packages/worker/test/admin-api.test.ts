@@ -109,6 +109,7 @@ describe('yazma istekleri', () => {
 
   it.each([
     ['POST', '/admin/api/terms'],
+    ['PUT', '/admin/api/terms/order'],
     ['PUT', '/admin/api/site/settings'],
     ['POST', '/admin/api/media'],
     ['PUT', '/admin/api/media/files/x'],

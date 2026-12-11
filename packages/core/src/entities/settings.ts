@@ -27,11 +27,24 @@ const menuUrlSchema = z.string().regex(/^(?:\/(?![/\\])|#|https?:\/\/)/i, 'Geçe
 
 export const menuItemSchema = z.object({ label: z.string().min(1), url: menuUrlSchema });
 
+/** Boşsa görsel seçilmemiştir. */
+const mediaIdSchema = z.string().max(100).default('');
+
 export const siteSettingsSchema = z.object({
   title: z.string().min(1).default('cfblog'),
   description: z.string().default(''),
   /** Blog sahibinin yazılarda, beslemelerde ve SEO verisinde görünen adı. */
   authorName: z.string().default(''),
+  /** Yazıların sonundaki yazar kutusu. Tanıtım ve bağlantılar boşsa kutu görünmez. */
+  authorBio: z.string().max(500).default(''),
+  authorImageId: mediaIdSchema,
+  socialLinks: z.array(menuItemSchema).max(12).default([]),
+  /** Kapağı olmayan sayfalar paylaşılınca görünen görsel. */
+  shareImageId: mediaIdSchema,
+  /** Tarayıcı sekmesindeki simge. */
+  iconMediaId: mediaIdSchema,
+  /** Ana sayfada en başta duran yazı. */
+  featuredPostId: z.string().max(100).default(''),
   /** Yalnızca köken, örn. `https://ornek.com`. */
   baseUrl: z
     .url({ protocol: /^https?$/ })

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+{% theme_init %}
+{% if settings.font == "Inter" %}<link rel="preload" href="{{ 'inter.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>{% endif %}
+<link rel="stylesheet" href="{{ 'theme.css' | asset_url }}">
+{% islands %}
+<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
+<script type="module" src="{{ 'theme.js' | asset_url }}"></script>
+{% if post.toc.size > 0 %}<script type="module" src="{{ 'sections.js' | asset_url }}"></script>{% endif %}
+</head>
+<body{% if settings.dots %} class="dots"{% endif %}>
+<a class="skip-link" href="#content">{{ 'skip_link' | t }}</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a class="site-title" href="/">{% if settings.logo %}<img src="{{ settings.logo.src }}" width="{{ settings.logo.width }}" height="{{ settings.logo.height }}" alt="">{% endif %}{{ site.title }}</a>
+{% if site.menus.header.size > 0 %}<nav aria-label="{{ 'main_menu' | t }}">{% menu "header" %}</nav>{% endif %}
+{% search_box "header" %}
+<div class="reader-settings" role="group" aria-label="{{ 'reader_settings' | t }}" hidden>
+<details>
+<summary aria-label="{{ 'font_size' | t }}" title="{{ 'font_size' | t }}">Aa</summary>
+<div>
+<button type="button" data-font="small" aria-label="A− {{ 'font_small' | t }}">A−</button>
+<button type="button" data-font="normal" aria-label="A {{ 'font_normal' | t }}">A</button>
+<button type="button" data-font="large" aria-label="A+ {{ 'font_large' | t }}">A+</button>
+</div>
+</details>
+<button type="button" data-theme-toggle data-label-system="{{ 'theme_system' | t }}" data-label-light="{{ 'theme_light' | t }}" data-label-dark="{{ 'theme_dark' | t }}"></button>
+</div>
+</div>
+</header>
+<main id="content" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+{% widgets "footer" %}
+<p>{{ site.title }} · <a href="/feed.xml">{{ 'feed' | t }}</a></p>
+{% if site.menus.footer.size > 0 %}<nav aria-label="{{ 'footer_menu' | t }}">{% menu "footer" %}</nav>{% endif %}
+</footer>
+</body>
+</html>

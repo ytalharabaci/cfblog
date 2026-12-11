@@ -1,4 +1,4 @@
-import { type CreateMediaInput, type Media, MEDIA_MIME, mediaFileKey } from '../entities/media.ts';
+import { type CreateMediaInput, type Media, MEDIA_MIME, mediaFileKeys } from '../entities/media.ts';
 import { NotFoundError, ValidationError } from '../errors/domain-error.ts';
 import type { MediaFileStore, MediaReader, MediaWriter } from '../ports/media.ts';
 import type { Clock, IdGenerator } from '../ports/system.ts';
@@ -19,14 +19,9 @@ export class MediaService {
   }
 
   /** Dosyalar önceden yüklenmiş olmalıdır; böylece kırık görsel kaydı oluşmaz. */
-  async create({ baseKey, variants, alt }: CreateMediaInput): Promise<Media> {
-    const found = await Promise.all(
-      variants.map(({ width }) => this.#deps.files.exists(mediaFileKey(baseKey, width))),
-    );
+  async create({ baseKey, variants, alt, fallback = null }: CreateMediaInput): Promise<Media> {
     const largest = variants.at(-1);
-    if (!largest || found.includes(false)) {
-      throw new ValidationError('Görselin dosyaları yüklenmemiş.');
-    }
+    if (!largest) throw new ValidationError('Görselin dosyaları yüklenmemiş.');
     const media: Media = {
       id: this.#deps.ids.next(),
       baseKey,
@@ -35,8 +30,13 @@ export class MediaService {
       height: largest.height,
       variants,
       alt,
+      fallback,
       createdAt: this.#deps.clock.now().toISOString(),
     };
+    const found = await Promise.all(
+      mediaFileKeys(media).map((key) => this.#deps.files.exists(key)),
+    );
+    if (found.includes(false)) throw new ValidationError('Görselin dosyaları yüklenmemiş.');
     await this.#deps.writer.insert(media);
     return media;
   }
@@ -48,9 +48,9 @@ export class MediaService {
   }
 
   async delete(id: string): Promise<void> {
-    const { baseKey, variants } = await this.#get(id);
+    const media = await this.#get(id);
     await this.#deps.writer.delete(id);
-    await this.#deps.files.delete(variants.map(({ width }) => mediaFileKey(baseKey, width)));
+    await this.#deps.files.delete(mediaFileKeys(media));
   }
 
   async #get(id: string): Promise<Media> {

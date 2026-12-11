@@ -629,6 +629,203 @@ td[align='center'] {
   padding-inline-start: var(--space-m);
 }
 
+/* Okuma çubuğu, paylaşım, yazar, ilgili yazılar */
+
+.reading-bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  block-size: 3px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.to-top:not([hidden]) {
+  position: fixed;
+  z-index: 8;
+  inset-block-end: var(--space-m);
+  inset-inline-end: var(--space-m);
+  display: grid;
+  place-content: center;
+  inline-size: var(--target);
+  block-size: var(--target);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.share {
+  margin-block-start: var(--space-l);
+}
+
+.share p {
+  margin: 0;
+}
+
+.share-title {
+  font-weight: 600;
+}
+
+.share ul,
+.author-links,
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share ul {
+  display: flex;
+  flex-wrap: wrap;
+  /* 320 px genişlikte altı düğme tek satıra sığar. */
+  gap: clamp(0.25rem, 1.2vw, 0.5rem);
+  margin-block: var(--space-s);
+}
+
+.share :is(a, button) {
+  display: inline-grid;
+  place-content: center;
+  min-inline-size: var(--target);
+  min-block-size: var(--target);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.share button {
+  padding-inline: var(--space-m);
+}
+
+.author-box {
+  display: flex;
+  gap: var(--space-m);
+  max-inline-size: var(--measure);
+  margin-block-start: var(--space-l);
+  padding: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.author-box img {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-box p {
+  margin: 0;
+}
+
+.author-name {
+  font-weight: 700;
+}
+
+.author-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
+}
+
+.author-links a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--target);
+  min-block-size: var(--target);
+}
+
+.related {
+  max-inline-size: var(--measure);
+  margin-block-start: var(--space-xl);
+}
+
+.related h2 {
+  margin-block: 0 var(--space-m);
+  font-size: var(--step-1);
+}
+
+.related ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-m);
+}
+
+.related-card {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.related-card > img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+
+.related-card > div {
+  padding: var(--space-m);
+}
+
+.related-card h3 {
+  margin: 0;
+  font-size: 1em;
+}
+
+.related-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Kartın tamamı tıklanabilir. */
+.related-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.related-card .post-meta {
+  margin: 0.25em 0 0;
+}
+
+.post-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-m);
+  max-inline-size: var(--measure);
+  margin-block-start: var(--space-l);
+  padding-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.post-nav a {
+  text-decoration: none;
+  flex: 1 1 14rem;
+  min-block-size: var(--target);
+}
+
+.post-nav span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.post-nav-next {
+  text-align: end;
+}
+
 /* Beğeni ve yorumlar */
 
 .like {
@@ -773,6 +970,8 @@ td[align='center'] {
 
 @media (hover: hover) {
   .post-card h2 a:hover,
+  .post-nav a:hover,
+  .related-card h3 a:hover,
   .menu a:hover,
   .search-link:hover,
   .toc a:hover {
@@ -797,6 +996,10 @@ td[align='center'] {
   .site-footer,
   .toc,
   .like,
+  .share,
+  .reading,
+  .related,
+  .post-nav,
   .comment-form {
     display: none;
   }

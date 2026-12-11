@@ -21,7 +21,7 @@ export async function packagesFlow(browser: Browser, admin: string): Promise<voi
   await plugin(page);
   await writePost(page, admin);
   await uploadedTheme(page, admin);
-  for (const title of ['Dergi', 'Dokümantasyon', 'Minimal']) {
+  for (const title of ['Dergi', 'Dokümantasyon', 'Vitrin', 'Minimal']) {
     await page.goto(`${admin}#/appearance`);
     await activate(page, title);
     await publish(page);
@@ -100,11 +100,7 @@ async function writePost(page: Page, admin: string): Promise<void> {
   await source.fill(`${await source.inputValue()}\n\n${sections.join('\n\n')}`);
 
   await page.getByRole('button', { name: 'Görsel seç' }).click();
-  await page
-    .getByRole('button', { name: /^Seç: / })
-    .first()
-    .click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Seç', exact: true }).click();
+  await page.getByRole('button', { name: 'Seç: Mavi "kapak"' }).click();
   await page.locator('.image-field img').waitFor();
   await page.getByLabel('Işık').check();
   await page.getByRole('button', { name: 'Yayınla', exact: true }).click();

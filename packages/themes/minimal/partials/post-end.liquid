@@ -1,0 +1,22 @@
+{% if post.related.size > 0 %}
+<section class="related" aria-labelledby="related-title">
+<h2 id="related-title">{{ 'related' | t }}</h2>
+<ul>
+{% for item in post.related %}
+<li class="related-card">
+{% if item.cover %}<img src="{{ item.cover.src }}" srcset="{{ item.cover.srcset }}" sizes="(min-width: 48rem) 24rem, 100vw" width="{{ item.cover.width }}" height="{{ item.cover.height }}" alt="" loading="lazy" decoding="async">{% endif %}
+<div>
+<h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+<p class="post-meta"><time datetime="{{ item.published_at }}">{{ item.published_at | localdate }}</time></p>
+</div>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% if post.previous or post.next %}
+<nav class="post-nav" aria-label="{{ 'post_nav' | t }}">
+{% if post.previous %}<a rel="prev" href="{{ post.previous.url }}"><span>← {{ 'previous_post' | t }}</span> {{ post.previous.title }}</a>{% endif %}
+{% if post.next %}<a class="post-nav-next" rel="next" href="{{ post.next.url }}"><span>{{ 'next_post' | t }} →</span> {{ post.next.title }}</a>{% endif %}
+</nav>
+{% endif %}

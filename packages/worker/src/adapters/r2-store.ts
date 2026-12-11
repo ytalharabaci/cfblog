@@ -4,7 +4,7 @@ import {
   type InstallInfo,
   installInfoSchema,
   type ManifestReader,
-  MEDIA_MIME,
+  mediaFileMime,
   type MediaFileStore,
   type Release,
   releaseSchema,
@@ -41,7 +41,7 @@ export class R2MediaFiles implements MediaFileStore {
     const saved = await this.#bucket.put(key, body, {
       onlyIf: new Headers({ 'If-None-Match': '*' }),
       httpMetadata: {
-        contentType: MEDIA_MIME,
+        contentType: mediaFileMime(key) ?? 'application/octet-stream',
         cacheControl: 'public, max-age=31536000, immutable',
       },
     });

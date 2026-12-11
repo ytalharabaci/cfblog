@@ -1,8 +1,7 @@
 import {
   createMediaInputSchema,
-  isMediaFileKey,
   MAX_MEDIA_BYTES,
-  MEDIA_MIME,
+  mediaFileMime,
   mediaSchema,
   NotFoundError,
   ValidationError,
@@ -15,10 +14,11 @@ import { validate } from '../http/validate.ts';
 const updateSchema = mediaSchema.pick({ alt: true });
 
 /** `/files/media/2026/12/<kimlik>-480.webp` */
-function fileKey(c: Context): string {
+function fileOf(c: Context): { readonly key: string; readonly mime: string } {
   const key = c.req.path.split('/files/')[1] ?? '';
-  if (!isMediaFileKey(key)) throw new ValidationError('Geçersiz görsel yolu.');
-  return key;
+  const mime = mediaFileMime(key);
+  if (mime === null) throw new ValidationError('Geçersiz görsel yolu.');
+  return { key, mime };
 }
 
 export const mediaRoutes = new Hono<AppEnv>()
@@ -26,18 +26,20 @@ export const mediaRoutes = new Hono<AppEnv>()
     c.json(await c.var.container.media.create(c.req.valid('json')), 201),
   )
   .get('/files/*', async (c) => {
-    const object = await c.var.container.mediaFiles.read(fileKey(c));
+    const { key, mime } = fileOf(c);
+    const object = await c.var.container.mediaFiles.read(key);
     if (!object) throw new NotFoundError('Görsel bulunamadı.');
     return c.body(object.body, 200, {
-      'Content-Type': MEDIA_MIME,
+      'Content-Type': mime,
       'X-Content-Type-Options': 'nosniff',
     });
   })
   .put('/files/*', async (c) => {
-    if (c.req.header('Content-Type') !== MEDIA_MIME) {
-      throw new ValidationError('Yalnızca WebP görsel yüklenebilir.');
+    const { key, mime } = fileOf(c);
+    if (c.req.header('Content-Type') !== mime) {
+      throw new ValidationError('Görselin türü dosya adına uymuyor.');
     }
-    await c.var.container.mediaFiles.write(fileKey(c), streamBody(c, MAX_MEDIA_BYTES));
+    await c.var.container.mediaFiles.write(key, streamBody(c, MAX_MEDIA_BYTES));
     return c.body(null, 204);
   })
   .patch('/:id', validate('json', updateSchema), async (c) =>

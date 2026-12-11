@@ -1,0 +1,8 @@
+{% if categories.size > 0 %}
+<nav class="category-filter" aria-label="{{ 'categories' | t }}">
+<ul>
+<li><a href="/"{% if all %} aria-current="true"{% endif %}>{{ 'all_posts' | t }}</a></li>
+{% for category in categories %}<li><a href="{{ category.url }}"{% if category.is_current %} aria-current="true"{% endif %}>{{ category.name }}</a></li>{% endfor %}
+</ul>
+</nav>
+{% endif %}

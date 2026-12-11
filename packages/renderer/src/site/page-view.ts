@@ -22,12 +22,29 @@ export interface PostCardView {
   readonly updated_at: string;
   readonly reading_minutes: number;
   readonly terms: readonly TermView[];
+  /** Ana sayfanın başına sabitlenmiş yazı. */
+  readonly is_featured: boolean;
+}
+
+export interface LinkView {
+  readonly title: string;
+  readonly url: string;
+}
+
+export interface CategoryView {
+  readonly name: string;
+  readonly url: string;
+  readonly is_current: boolean;
 }
 
 export interface PostView extends PostCardView {
   readonly is_page: boolean;
   readonly content: string;
   readonly toc: readonly TocEntry[];
+  readonly related: readonly PostCardView[];
+  /** Bir önce ve bir sonra yayınlanan yazı. */
+  readonly previous: LinkView | null;
+  readonly next: LinkView | null;
 }
 
 export interface PaginationView {
@@ -59,6 +76,8 @@ export interface PageView {
   /** Okunması sayılan sayfalarda bulunur. */
   readonly visit?: { readonly post_id: string; readonly since: string };
   readonly posts?: readonly PostCardView[];
+  /** Yazısı olan kategoriler, sahibinin verdiği sırayla. */
+  readonly categories?: readonly CategoryView[];
   readonly term?: {
     readonly name: string;
     readonly description: string;
@@ -71,13 +90,21 @@ export interface NavigationGroup {
   /** Kategorisiz yazılarda boş. */
   readonly name: string;
   readonly url: string;
-  readonly links: readonly { readonly title: string; readonly url: string }[];
+  readonly links: readonly LinkView[];
+}
+
+/** Site geneli görseller; seçilmemişse `null`. */
+export interface SiteImages {
+  readonly share: ImageView | null;
+  readonly icon: ImageView | null;
+  readonly author: ImageView | null;
 }
 
 /** Şablon etiketlerinin erişebildiği bilgiler. */
 export interface PageContext {
   readonly view: PageView;
   readonly settings: SiteSettings;
+  readonly images: SiteImages;
   readonly t: Translate;
   /** Çekirdek dosyalarının adresleri; önizlemede script olmadığı için bulunmayabilir. */
   readonly core: CoreUrls | null;

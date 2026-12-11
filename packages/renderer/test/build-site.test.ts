@@ -182,6 +182,7 @@ describe('görseller', () => {
       mime: 'image/webp' as const,
       width: 960,
       height: 540,
+      fallback: null,
       variants: [
         { width: 480, height: 270 },
         { width: 960, height: 540 },

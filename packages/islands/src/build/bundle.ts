@@ -7,7 +7,17 @@ export interface IslandBundle {
   readonly islands: Readonly<Record<string, string>>;
 }
 
-const ISLANDS = ['code', 'tabs', 'embed', 'zoom', 'search', 'comments', 'like'] as const;
+const ISLANDS = [
+  'code',
+  'tabs',
+  'embed',
+  'zoom',
+  'search',
+  'comments',
+  'like',
+  'share',
+  'reading',
+] as const;
 
 /** Her island'ı bağımsız, küçültülmüş tek bir dosyaya çevirir. */
 export async function bundleIslands(): Promise<IslandBundle> {

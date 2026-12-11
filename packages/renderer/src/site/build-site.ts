@@ -111,6 +111,7 @@ async function prepare(snapshot: SiteSnapshot, options: BuildOptions) {
   for (const [file, content] of placed?.files ?? []) coreFiles.set(file, content);
   const model = new SiteModel(snapshot, options.now, rendered);
   const css = settingsCss(manifest, settings) + (plugins?.css ?? '');
+  const findImage = createImageFinder(snapshot);
   const theme = await mountPackage(options.theme, css);
   return {
     t,
@@ -120,8 +121,13 @@ async function prepare(snapshot: SiteSnapshot, options: BuildOptions) {
     engine: createThemeEngine({
       theme,
       settings,
-      themeSettings: templateSettings(manifest, settings, createImageFinder(snapshot)),
+      themeSettings: templateSettings(manifest, settings, findImage),
       navigation: buildNavigation(model),
+      images: {
+        share: findImage(settings.shareImageId),
+        icon: findImage(settings.iconMediaId),
+        author: findImage(settings.authorImageId),
+      },
       tags: options.tags ?? createDefaultTags(),
       plugins,
       core: placed?.urls ?? null,

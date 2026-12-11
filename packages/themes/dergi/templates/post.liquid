@@ -1,6 +1,7 @@
 {% layout "layout" %}
 {% block content %}
 <article class="post">
+{% reading_progress %}
 <header class="page-header">
 <h1>{{ post.title }}</h1>
 <p class="post-meta">
@@ -21,8 +22,11 @@
 </ul>
 </footer>
 {% endif %}
+{% share %}
 {% like_button %}
 {% widgets "post_end" %}
+{% author_box %}
 </article>
+{% render "post-end", post: post %}
 {% comments %}
 {% endblock %}

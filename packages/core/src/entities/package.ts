@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 /** Paketlerin `engine` alanı bununla karşılaştırılır. */
-export const CORE_VERSION = '0.1.4';
+export const CORE_VERSION = '0.1.5';
 
 /** Panelle birlikte gelir; aynı adla paket yüklenemez. */
-export const BUILT_IN_THEMES = ['minimal', 'dergi', 'dokumantasyon'] as const;
+export const BUILT_IN_THEMES = ['minimal', 'dergi', 'dokumantasyon', 'vitrin'] as const;
 export const DEFAULT_THEME = 'minimal';
 
 export const MAX_PACKAGE_BYTES = 10 * 1024 * 1024;

@@ -30,7 +30,8 @@ export async function loadActivePackages({ theme, plugins }: SiteSettings): Prom
 }
 
 export async function builtInThemes(): Promise<readonly SitePackage[]> {
-  return (await import('@cfblog/themes/bundled')).bundledThemes();
+  const { bundledThemes } = await import('@cfblog/themes/bundled');
+  return bundledThemes();
 }
 
 async function loadTheme(ref: PackageRef): Promise<SitePackage> {
