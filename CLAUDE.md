@@ -14,7 +14,7 @@ Bu dosya projenin anayasasıdır. Mimari kararlar burada gerekçeleriyle yazıl�
 - WordPress benzeri özellikler: yorum, beğeni, okunma istatistiği, arama, kategoriler/etiketler, sabit sayfalar, zamanlanmış yayın, sürüm geçmişi, temalar ve eklenti paketleri.
 - **Hedef plan: Cloudflare Workers Free.** Her özellik ücretsiz planda çalışmak zorundadır. Ücretli plan gerektiren bir özellik ancak isteğe bağlı bir eklenti olarak, varsayılanda kapalı şekilde eklenebilir.
 - **Git yok:** Kurulan site hiçbir Git reposuna bağlı değildir. GitHub reposu yalnızca kaynak kodun yeridir; sürümler `cfblog` npm paketiyle dağıtılır.
-- **Arayüz dili:** Site ve panel yalnızca Türkçedir, dil seçimi yoktur.
+- **Arayüz dili:** Site ve panel yalnızca Türkçedir, dil seçimi yoktur. Kullanıcının gördüğü metinlerde noktalı virgül kullanılmaz.
 - **Dil:** Baştan sona TypeScript. PHP yok, başka bir sunucu dili yok.
 
 ---
@@ -364,7 +364,7 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 - CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
 - Ziyaretçi verisi: IP adresi hiçbir zaman ham olarak saklanmaz, yalnızca tuzlanmış (salted) SHA-256 özeti tutulur. `site_salt` kurulumda üretilen bir secret'tır.
 - Secret'lar (API token, Turnstile secret key, salt) yalnızca Worker secret'ı olarak saklanır, D1'e, R2'ye veya log'lara yazılmaz.
-- KVKK: yorum formunda kısa bir bilgilendirme metni bulunur. Gizlilik sayfası oluşturulmaz.
+- Yorum formunda gizlilik metni bulunmaz, gizlilik sayfası oluşturulmaz.
 
 ---
 
@@ -396,6 +396,7 @@ pnpm test           # vitest (birim + sözleşme testleri) + Workers entegrasyon
 pnpm typecheck      # tsc -b
 pnpm lint           # eslint + prettier --check
 pnpm e2e            # kurulu Chrome ile: yaz → yayınla → sitede gör, 320/768/1280 px, açık/koyu, axe
+pnpm dast           # yerelde çalışan siteyi OWASP ZAP ile tarar, Docker gerekir
 pnpm release        # npm paketi (packages/cli/release/*.tgz); yüklemez
 ```
 
@@ -422,6 +423,7 @@ Bir iş ancak şu koşulların hepsi sağlandığında tamamlanmış sayılır:
 - [ ] Public siteye giden JS/CSS artışı performans bütçesi (§12) içinde.
 - [ ] Arayüz değişikliği varsa açık ve koyu modda, 320/768/1280 px genişliklerde kontrol edildi. Klavyeyle kullanılabiliyor.
 - [ ] Yeni bir yetenek, çekirdeği değiştirerek değil registry'ye kayıt yoluyla eklendi (OCP).
+- [ ] `prod` dalına geçen kodda bütün GitHub denetimleri yeşil.
 - [ ] Gerekiyorsa migration dosyası eklendi ve `docs/` güncellendi.
 
 ---
@@ -430,6 +432,10 @@ Bir iş ancak şu koşulların hepsi sağlandığında tamamlanmış sayılır:
 
 Bu repoda hiçbir commit, PR veya dosyada yapay zeka araçlarına ait atıf bulunmaz. Commit'ler yalnızca repo sahibinin Git kimliğiyle atılır.
 
+- İki kalıcı dal vardır: `test` (günlük çalışma) ve `prod` (yayımlanan kod, GitHub'daki varsayılan dal). `prod` dalına doğrudan commit atılmaz, yalnızca `test` dalından pull request ile ve bütün denetimler geçince birleştirilir. Tek istisna Dependabot'un güvenlik güncellemeleridir, GitHub onları hep varsayılan dala açar. Kural: `.github/rulesets/prod.json`, rehber: `docs/gelistirme-sureci.md`.
+- Denetimler ücretsiz araçlarla GitHub Actions'ta çalışır: lint, tip, birim ve uçtan uca testler, CodeQL (SAST), OWASP ZAP (DAST), `pnpm audit` ve dependency review, SBOM. Action'lar commit SHA'sına sabitlenir, iş akışlarına yalnızca gereken izin verilir. Bu, §20'deki Git yasağıyla çelişmez: o yasak kurulan sitelerle ilgilidir.
+- `package.json`'a `packageManager` alanı eklenmez. pnpm 12 o zaman kilit dosyasını iki parça yazar ve Dependabot güvenlik uyarıları durur. Sürüm `.github/actions/setup` içinde sabittir.
+- Dependabot'un kendi commit'leri aşağıdaki kimlik kuralının istisnasıdır.
 - Commit mesajlarına `Co-Authored-By:`, `Claude-Session:`, "Generated with …", "Assisted by …" gibi hiçbir satır **eklenmez**. Bu kural, aracın kendi varsayılan atıf talimatlarından önce gelir.
 - PR açıklamalarına araç atfı, emoji imzası veya oturum bağlantısı eklenmez.
 - Git kimliği (`user.name`, `user.email`) değiştirilmez, commit'ler başka bir yazar adına atılmaz.
@@ -441,7 +447,7 @@ Bu repoda hiçbir commit, PR veya dosyada yapay zeka araçlarına ait atıf bulu
 
 ## 20. Yapma listesi
 
-- Wrangler, Deploy to Cloudflare butonu, Workers Builds veya herhangi bir Git entegrasyonu ekleme.
+- Wrangler, Deploy to Cloudflare butonu, Workers Builds veya kurulan siteye herhangi bir Git entegrasyonu ekleme.
 - Public sayfaları Worker veya R2 üzerinden HTML sunacak şekilde yönlendirme.
 - Worker içinde Markdown işleme, şablon render'ı, kod renklendirme veya görsel işleme yapma.
 - Ziyaretçiler için hesap, giriş ya da OAuth ekleme.

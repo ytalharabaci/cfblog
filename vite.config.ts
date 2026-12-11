@@ -18,6 +18,8 @@ export default defineConfig(({ command, isPreview }) => {
       react(),
       cloudflare({
         remoteBindings: false,
+        // Seçtiği port Node.js'in yasakladığı bir porta denk gelip sunucuyu düşürebiliyor.
+        inspectorPort: false,
         persistState: { path: stateDir },
         ...(isDev && {
           config: (config) => ({
@@ -31,6 +33,8 @@ export default defineConfig(({ command, isPreview }) => {
       }),
     ],
     publicDir: false,
+    // "localhost" Linux'ta yalnızca IPv6'ya bağlanabiliyor, yerel istekler sunucuyu bulamıyor.
+    server: { host: '127.0.0.1' },
     build: { assetsDir: 'admin/assets' },
     environments: {
       client: { build: { rolldownOptions: { input: 'admin/index.html' } } },

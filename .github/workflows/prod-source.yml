@@ -1,0 +1,27 @@
+name: Prod kaynağı
+
+on:
+  pull_request:
+    branches: [prod]
+
+permissions: {}
+
+jobs:
+  source:
+    name: Kaynak dal test mi
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
+          EXPECTED: ${{ github.repository }}:test
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        # Dependabot güvenlik güncellemelerini hep varsayılan dala, yani prod'a açar.
+        run: |
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then
+            exit 0
+          fi
+          if [ "$SOURCE" != "$EXPECTED" ]; then
+            echo "::error::prod dalına yalnızca test dalından geçilir."
+            exit 1
+          fi
