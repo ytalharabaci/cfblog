@@ -1,16 +1,14 @@
 import type { Post, PostType, SiteData } from '@cfblog/core';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { container } from '../container.ts';
-import { COVER_CROP } from '../media/crop.ts';
-import { CroppedImageField } from '../media/cropped-image-field.tsx';
 import { MediaIndex } from '../media/media-index.ts';
 import { ContentEditor } from '../post/content-editor.tsx';
 import { DraftSession, type SaveState, type StatusChange } from '../post/draft-session.ts';
-import { InteractionFields } from '../post/interaction-fields.tsx';
 import { localBackup } from '../post/local-backup.ts';
+import { PostSettings } from '../post/post-settings.tsx';
 import { PreviewDialog } from '../post/preview-dialog.tsx';
 import { ScheduleDialog } from '../post/schedule-dialog.tsx';
-import { TermPicker } from '../post/term-picker.tsx';
+import { useSettingsPanel } from '../post/use-settings-panel.ts';
 import { usePublishing } from '../publish/publish-context.ts';
 import { navigate } from '../router.ts';
 import { ConfirmDialog } from '../ui/dialog.tsx';
@@ -113,10 +111,22 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
   const [preview, setPreview] = useState<Post | null>(null);
   const [trashing, setTrashing] = useState(false);
   const [scheduling, setScheduling] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useSettingsPanel();
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   // Editör metnin sahibidir; dışarıdan değişince yeniden kurulmalı.
   const [editorKey, setEditorKey] = useState(0);
 
   useEffect(() => () => session.close(), [session]);
+  useEffect(() => {
+    // Biçimlendirme düğmeleri bu çubuğun altında sabit durur; çubuk birkaç satır olabilir.
+    const observer = new ResizeObserver(() => {
+      page.current?.style.setProperty('--bar-height', `${bar.current?.offsetHeight ?? 0}px`);
+    });
+    if (bar.current) observer.observe(bar.current);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     if (state === 'saved') return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -138,15 +148,24 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
   const disabled = busy || state === 'saving' || state === 'conflict';
 
   return (
-    <div className="post-editor">
+    <div className="post-editor" ref={page}>
       <h1 className="visually-hidden">Düzenle: {post.title}</h1>
-      <div className="editor-bar">
+      <div className="editor-bar" ref={bar}>
         <span className={`badge badge-${post.status}`}>{STATUS_LABELS[post.status]}</span>
         {isScheduled && post.publishedAt !== null && (
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
         )}
         <span role="status">{SAVE_LABELS[state]}</span>
         <div className="actions">
+          <button
+            ref={settingsButton}
+            type="button"
+            aria-expanded={settingsOpen}
+            aria-controls="post-settings"
+            onClick={() => setSettingsOpen(!settingsOpen)}
+          >
+            Yazı ayarları
+          </button>
           <button type="button" onClick={() => setPreview({ ...post, ...form })}>
             Önizle
           </button>
@@ -253,66 +272,22 @@ function Editor({ post: initial, data, onReload }: EditorProps) {
             onChange={(contentMd) => session.edit({ contentMd })}
           />
         </div>
-        <aside className="card" aria-label="Yazı ayarları">
-          <Field label="Adres" hint="Yayındayken değişirse eski adres yenisine yönlendirilir.">
-            {(props) => (
-              <input
-                {...props}
-                value={form.slug}
-                onChange={({ target }) => session.edit({ slug: target.value })}
-              />
-            )}
-          </Field>
-          <Field label="Özet" hint="Boş bırakılırsa yazının başından alınır.">
-            {(props) => (
-              <textarea
-                {...props}
-                rows={4}
-                maxLength={1000}
-                value={form.excerpt}
-                onChange={({ target }) => session.edit({ excerpt: target.value })}
-              />
-            )}
-          </Field>
-          <CroppedImageField
-            label="Kapak görseli"
-            hint="1200 × 630 px. WhatsApp ve sosyal medyada da bu görsel görünür."
-            target={COVER_CROP}
-            withAlt
-            value={media.get(form.coverMediaId)}
-            onChange={(cover) => {
-              if (cover) media.add(cover);
-              session.edit({ coverMediaId: cover?.id ?? null });
-            }}
-          />
-          {post.type === 'post' && (
-            <TermPicker
-              terms={data.terms}
-              selected={form.termIds}
-              onChange={(termIds) => session.edit({ termIds })}
-            />
-          )}
-          <InteractionFields
-            value={form}
-            inheritLabel={post.type === 'post' ? 'Site ayarı' : 'Kapalı (sayfa)'}
-            onChange={(changes) => session.edit(changes)}
-          />
-          {(isPublished || isScheduled) && (
-            <button type="button" disabled={disabled} onClick={() => void changeStatus('draft')}>
-              {isPublished ? 'Yayından kaldır' : 'Zamanlamayı iptal et'}
-            </button>
-          )}
-          {post.status !== 'trashed' && (
-            <button
-              type="button"
-              className="danger"
-              disabled={disabled}
-              onClick={() => setTrashing(true)}
-            >
-              Çöpe taşı
-            </button>
-          )}
-        </aside>
+        <PostSettings
+          id="post-settings"
+          isOpen={settingsOpen}
+          post={post}
+          form={form}
+          terms={data.terms}
+          media={media}
+          disabled={disabled}
+          onEdit={(changes) => session.edit(changes)}
+          onUnpublish={() => void changeStatus('draft')}
+          onTrash={() => setTrashing(true)}
+          onClose={() => {
+            setSettingsOpen(false);
+            settingsButton.current?.focus();
+          }}
+        />
       </div>
 
       {preview && <PreviewDialog post={preview} onClose={() => setPreview(null)} />}

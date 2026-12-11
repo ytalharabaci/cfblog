@@ -41,9 +41,9 @@ export function RichEditor(props: RichEditorProps) {
   }));
 
   return (
-    <div className="editor">
+    <>
       <Toolbar editor={editor} onPickImage={onPickImage} />
-      <EditorContent editor={editor} />
-    </div>
+      <EditorContent className="editor-text" editor={editor} />
+    </>
   );
 }

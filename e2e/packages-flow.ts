@@ -99,6 +99,7 @@ async function writePost(page: Page, admin: string): Promise<void> {
   );
   await source.fill(`${await source.inputValue()}\n\n${sections.join('\n\n')}`);
 
+  await page.getByRole('button', { name: 'Yazı ayarları' }).click();
   await page.getByRole('button', { name: 'Görsel seç' }).click();
   await page.getByRole('button', { name: 'Seç: Mavi "kapak"' }).click();
   await page.locator('.image-field img').waitFor();

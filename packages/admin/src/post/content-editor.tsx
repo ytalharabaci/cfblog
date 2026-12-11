@@ -44,39 +44,42 @@ export function ContentEditor({ markdown, media, onChange }: ContentEditorProps)
 
   return (
     <div className="content-editor">
-      <div className="actions">
-        <button type="button" aria-pressed={mode === 'source'} onClick={switchMode}>
-          Markdown
-        </button>
-        {mode === 'source' && (
-          <button type="button" onClick={() => setPicking(true)}>
-            Görsel
-          </button>
-        )}
-      </div>
       {notice && (
         <p className="notice" role="status">
           {notice}
         </p>
       )}
-      {mode === 'rich' ? (
-        <RichEditor
-          initialMarkdown={markdown}
-          resolveImage={media.resolve}
-          onChange={onChange}
-          onPickImage={() => setPicking(true)}
-          handle={rich}
-        />
-      ) : (
-        <textarea
-          ref={source}
-          className="source"
-          aria-label="İçerik (Markdown)"
-          rows={24}
-          value={markdown}
-          onChange={({ target }) => onChange(target.value)}
-        />
-      )}
+      <div className="editor">
+        <div className="editor-mode">
+          <button type="button" aria-pressed={mode === 'source'} onClick={switchMode}>
+            Markdown
+          </button>
+        </div>
+        {mode === 'rich' ? (
+          <RichEditor
+            initialMarkdown={markdown}
+            resolveImage={media.resolve}
+            onChange={onChange}
+            onPickImage={() => setPicking(true)}
+            handle={rich}
+          />
+        ) : (
+          <>
+            <div className="toolbar">
+              <button type="button" onClick={() => setPicking(true)}>
+                Görsel
+              </button>
+            </div>
+            <textarea
+              ref={source}
+              className="source editor-text"
+              aria-label="İçerik (Markdown)"
+              value={markdown}
+              onChange={({ target }) => onChange(target.value)}
+            />
+          </>
+        )}
+      </div>
       {picking && (
         <ImagePicker
           onClose={() => setPicking(false)}

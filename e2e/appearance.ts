@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Browser } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 
 const PAGES = [
   'posts',
@@ -29,23 +29,31 @@ export async function appearance(browser: Browser, admin: string): Promise<void>
         await page.goto(`${admin}#/${route}`);
         await page.locator('main :is(h1, .editor-bar)').first().waitFor();
         await page.waitForLoadState('networkidle');
-        const where = `${route} ${colorScheme} ${width}px`;
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        );
-        assert.ok(overflow <= 0, `${where}: ${overflow}px yatay taşma`);
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        assert.deepEqual(
-          violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
-          [],
-          where,
-        );
-        await page.screenshot({
-          path: `.cloudflare/e2e/${route.startsWith('posts/') && route !== 'posts/new' ? 'editor' : route.replace('/', '-')}-${colorScheme}-${width}.png`,
-        });
+        const isEditor = route.startsWith('posts/') && route !== 'posts/new';
+        const name = isEditor ? 'editor' : route.replace('/', '-');
+        await check(page, name, colorScheme, width);
+        if (!isEditor) continue;
+        await page.getByRole('button', { name: 'Yazı ayarları' }).click();
+        await check(page, 'editor-ayarlar', colorScheme, width);
+        await page.getByRole('button', { name: 'Gizle' }).click();
       }
     }
     await context.close();
     console.log(`✓ görünüm ve erişilebilirlik (${colorScheme})`);
   }
+}
+
+async function check(page: Page, name: string, scheme: string, width: number): Promise<void> {
+  const where = `${name} ${scheme} ${width}px`;
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  assert.ok(overflow <= 0, `${where}: ${overflow}px yatay taşma`);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  assert.deepEqual(
+    violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
+    [],
+    where,
+  );
+  await page.screenshot({ path: `.cloudflare/e2e/${name}-${scheme}-${width}.png` });
 }
