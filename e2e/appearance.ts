@@ -56,7 +56,7 @@ async function followTheme(browser: Browser, admin: string): Promise<void> {
   await theme.getByRole('button', { name: 'Etkinleştir' }).click();
   await theme.getByText('Etkin', { exact: true }).waitFor();
   await page.waitForFunction(
-    () => getComputedStyle(document.body).backgroundColor === 'rgb(248, 246, 241)',
+    () => getComputedStyle(document.body).backgroundColor === 'rgb(250, 250, 250)',
   );
   await page.getByRole('button', { name: 'Koyu', exact: true }).click();
   assert.equal(await background(), 'rgb(23, 23, 26)');
@@ -64,7 +64,7 @@ async function followTheme(browser: Browser, admin: string): Promise<void> {
   await theme.waitFor();
   assert.equal(await background(), 'rgb(23, 23, 26)', 'renk seçimi hatırlanmadı');
   await page.getByRole('button', { name: 'Sistem', exact: true }).click();
-  assert.equal(await background(), 'rgb(248, 246, 241)');
+  assert.equal(await background(), 'rgb(250, 250, 250)');
   await context.close();
   console.log('✓ panel sitenin renklerini ve renk seçimini izliyor');
 }
