@@ -19,7 +19,7 @@ describe('panelin renkleri', () => {
     const colors = panelColorsOf(`${minimal}\n:root { --theme-accent: #7a0000; }`);
     expect(colors?.light['--accent']).toBe('#7a0000');
     expect(colors?.dark['--accent']).toBe('#8ab4f8');
-    expect(panelColorsOf(themeCss('vitrin'))?.light['--surface']).toBe('#fdfcf9');
+    expect(panelColorsOf(themeCss('vitrin'))?.light['--surface']).toBe('#ffffff');
   });
 
   it('medya sorgusundaki renkleri açık mod sanmaz', () => {

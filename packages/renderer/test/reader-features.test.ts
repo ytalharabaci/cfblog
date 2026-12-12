@@ -190,6 +190,20 @@ describe('vitrin teması', () => {
     expect(toc).toContain('Bölüm Menüsü');
     expect(toc?.match(/<li/g)).toHaveLength(2);
     expect(text('blog/a/index.html')).toMatch(/rel="preload" href="[^"]+inter\.woff2"/);
+    expect(text('blog/a/index.html')).not.toContain('class="terms"');
+  });
+
+  it('yazı üstü kategori ve etiketleri yalnızca ayar açıldığında gösterir', async () => {
+    const text = await build(
+      { packageSettings: { vitrin: { post_terms: true } } },
+      {
+        terms: [makeTerm('a', { name: 'Armut' })],
+        posts: [makePost('a', { termIds: ['a'] })],
+      },
+      'vitrin',
+    );
+    expect(text('blog/a/index.html')).toContain('<ul class="terms"');
+    expect(text('blog/a/index.html')).toContain('Armut');
   });
 });
 

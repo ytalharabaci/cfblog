@@ -95,6 +95,11 @@
       "type": "toggle",
       "label": "Arka planda nokta deseni",
       "default": true
+    },
+    "post_terms": {
+      "type": "toggle",
+      "label": "Yazı üstünde kategori ve etiketler",
+      "default": false
     }
   }
 }

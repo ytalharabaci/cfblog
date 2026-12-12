@@ -19,12 +19,12 @@
   --shadow: 0 2px 12px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.04);
   --shadow-hover: 0 12px 32px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
 
-  --color-bg: #f8f6f1;
+  --color-bg: #fafafa;
   --color-text: #1d1d1f;
   --color-muted: #515154;
-  --color-border: #e0dcd3;
-  --color-surface: #f1eee7;
-  --color-card: #fdfcf9;
+  --color-border: #e4e4e7;
+  --color-surface: #f2f2f4;
+  --color-card: #ffffff;
   --color-accent: var(--theme-accent, #0066cc);
   /* Beyaz yazının altındaki dolgu iki modda da koyu olmalı. */
   --color-fill: var(--theme-accent, #0066cc);

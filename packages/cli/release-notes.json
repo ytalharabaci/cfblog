@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.11",
+    "notes": [
+      "Vitrin temasında yazı başlığının üstündeki kategori ve etiket kutuları varsayılan olarak gizlendi. İsteyenler Görünüm ekranından tekrar açabilir.",
+      "Vitrin açık temasının arka planı ve kart renkleri daha aydınlık ve nötr bir tona güncellendi."
+    ]
+  },
+  {
     "version": "0.1.10",
     "notes": [
       "Kategoriler ekranında istediğiniz kategoriyi ana akıştan ayırabilirsiniz. Bu kategorideki yazılar ana sayfada görünmez, kendi kategori adresinde ayrı bir bölüm gibi listelenir.",
