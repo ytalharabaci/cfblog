@@ -6,7 +6,7 @@
 <article class="post">
 {% reading_progress %}
 <header class="page-header">
-{% if post.terms.size > 0 %}
+{% if settings.post_terms and post.terms.size > 0 %}
 <ul class="terms" aria-label="{{ 'terms' | t }}">
 {% for term in post.terms %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}
 </ul>
