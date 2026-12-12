@@ -156,6 +156,38 @@ video {
   block-size: auto;
 }
 
+/* Ardışık satırlara yazılan görseller: ikisi büyükçe, daha fazlası logo boyunda */
+.image-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.image-row img {
+  inline-size: auto;
+  max-block-size: 16rem;
+  min-inline-size: 0;
+  object-fit: contain;
+}
+
+/* İki görsel dar ekranda da yan yana kalsın */
+.image-row:not(:has(img:nth-child(3))) img {
+  max-inline-size: calc(50% - var(--space-s) / 2);
+}
+
+.image-row:has(img:nth-child(3)) img {
+  max-block-size: clamp(3.5rem, 18vw, 5rem);
+}
+
+/* Dar ekranda bir satıra en fazla üç logo */
+@media (max-width: 40rem) {
+  .image-row:has(img:nth-child(3)) img {
+    max-inline-size: calc((100% - 2 * var(--space-s)) / 3);
+  }
+}
+
 .skip-link {
   position: absolute;
   inset-inline-start: var(--space-s);

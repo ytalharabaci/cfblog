@@ -29,7 +29,31 @@ export async function openImage(file: Blob, name = 'Dosya'): Promise<ImageBitmap
   try {
     return await createImageBitmap(file);
   } catch (error) {
+    // Tarayıcılar SVG dosyasını doğrudan createImageBitmap ile açamaz; img üzerinden çizilir.
+    if (file.type === 'image/svg+xml' || /\.svg$/i.test(name)) {
+      try {
+        return await openSvg(file);
+      } catch {
+        // Aşağıdaki ortak hataya düşer.
+      }
+    }
     throw new Error(`"${name}" bir görsel olarak açılamadı.`, { cause: error });
+  }
+}
+
+async function openSvg(file: Blob): Promise<ImageBitmap> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.decoding = 'async';
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('SVG yüklenemedi.'));
+      image.src = url;
+    });
+    return await createImageBitmap(image);
+  } finally {
+    URL.revokeObjectURL(url);
   }
 }
 

@@ -235,6 +235,7 @@ Her blok, blok kaydına (`createBlocks`) eklenen bir `RenderBlock` nesnesidir: `
 | YouTube / embed | `::youtube{id=…}`, `::embed{url=…}` | Hafif önizleme (facade): küçük resim + oynat butonu | Tıklayınca iframe yüklenir |
 | Matematik (eklenti) | `$…$`, `$$…$$` | KaTeX ile HTML'e çevrilir | Yok (yalnızca CSS) |
 | Görsel | `![alt](…)` + başlık | `srcset`/`sizes`, `width`/`height`, `loading="lazy"` (ilk görsel hariç) | İsteğe bağlı lightbox |
+| Yan yana görseller | Boş satır bırakmadan alt alta yazılan iki veya daha fazla görsel | `<p class="image-row">`: ikisi yarım genişlikte, daha fazlası logo boyunda | Yok |
 | Tablo | GFM | Yatay kaydırılabilir sarmalayıcı içinde | Yok |
 | Dipnot | GFM dipnot | Statik | Yok |
 

@@ -176,6 +176,45 @@ describe('buildSite', () => {
     expect(redirects).toBe('/a/ /b/ 301\n');
   });
 
+  it('ana akıştan ayrılan kategori ana sayfada görünmez, kendi arşivinde listelenir', async () => {
+    const base = makeSnapshot();
+    const { files, text } = await build({
+      ...base,
+      settings: { ...base.settings, hiddenHomeCategoryIds: ['wu'] },
+      terms: [
+        makeTerm('genel', { name: 'Genel' }),
+        makeTerm('wu', { slug: 'write-up', name: 'Write-up', description: 'Çözümler' }),
+        makeTerm('ortak', { taxonomy: 'tag', name: 'SIEM' }),
+      ],
+      posts: [
+        makePost('makale', {
+          publishedAt: '2026-02-01T00:00:00.000Z',
+          termIds: ['genel', 'ortak'],
+        }),
+        makePost('cozum1', {
+          publishedAt: '2026-03-01T00:00:00.000Z',
+          termIds: ['wu', 'ortak'],
+          meta: { series: { name: 'Tehdit Avcılığı', part: 1 } },
+        }),
+        makePost('cozum2', {
+          publishedAt: '2026-03-02T00:00:00.000Z',
+          termIds: ['wu'],
+          meta: { series: { name: 'Tehdit Avcılığı', part: 2 } },
+        }),
+      ],
+    });
+    expect(text('index.html')).toContain('Yazı makale');
+    expect(text('index.html')).not.toContain('Yazı cozum1');
+    expect(text('index.html')).not.toContain('/category/write-up/');
+    expect(text('category/write-up/index.html')).toContain('Yazı cozum1');
+    expect(text('category/write-up/index.html')).toContain('Yazı cozum2');
+    expect(text('category/write-up/index.html')).not.toContain('/category/genel/');
+    expect(files.has('series/tehdit-avciligi/index.html')).toBe(true);
+    expect(text('blog/makale/index.html')).not.toContain('Yazı cozum1');
+    expect(text('search-index.json')).toContain('cozum1');
+    expect(text('sitemap.xml')).toContain('/category/write-up/');
+  });
+
   it('gruplar arasında bekler ve ilerlemeyi bildirir', async () => {
     let pauses = 0;
     let last: readonly number[] = [];

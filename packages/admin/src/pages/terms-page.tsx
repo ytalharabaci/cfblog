@@ -7,6 +7,15 @@ import { LoadView } from '../ui/load-view.tsx';
 import { errorMessage } from '../ui/use-load.ts';
 
 const load = () => container.api.siteData();
+const EMPTY_SET: ReadonlySet<string> = new Set();
+
+async function setCategoryHidden(id: string, hidden: boolean): Promise<void> {
+  const current = await container.api.settings();
+  const next = hidden
+    ? [...new Set([...current.hiddenHomeCategoryIds, id])]
+    : current.hiddenHomeCategoryIds.filter((item) => item !== id);
+  await container.api.saveSettings({ ...current, hiddenHomeCategoryIds: next });
+}
 
 const GROUPS: readonly { readonly taxonomy: Taxonomy; readonly title: string }[] = [
   { taxonomy: 'category', title: 'Kategoriler' },
@@ -20,13 +29,16 @@ export function TermsPage() {
         <h1>Kategoriler ve etiketler</h1>
       </div>
       <LoadView load={load}>
-        {({ terms }, reload) =>
+        {({ terms, settings }, reload) =>
           GROUPS.map(({ taxonomy, title }) => (
             <TermGroup
               key={taxonomy}
               taxonomy={taxonomy}
               title={title}
               terms={terms.filter((term) => term.taxonomy === taxonomy)}
+              hiddenCategoryIds={
+                taxonomy === 'category' ? new Set(settings.hiddenHomeCategoryIds) : EMPTY_SET
+              }
               onChange={reload}
             />
           ))
@@ -40,10 +52,11 @@ interface TermGroupProps {
   readonly taxonomy: Taxonomy;
   readonly title: string;
   readonly terms: readonly Term[];
+  readonly hiddenCategoryIds: ReadonlySet<string>;
   readonly onChange: () => void;
 }
 
-function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
+function TermGroup({ taxonomy, title, terms, hiddenCategoryIds, onChange }: TermGroupProps) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<Term | null>(null);
@@ -81,6 +94,7 @@ function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
         {terms.map((term, index) => (
           <li key={term.id}>
             <span>{term.name}</span>
+            {hiddenCategoryIds.has(term.id) && <span className="badge">Ana akıştan ayrı</span>}
             <code>{term.slug}</code>
             <span className="actions">
               {taxonomy === 'category' && (
@@ -145,7 +159,15 @@ function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
         <TermDialog
           term={editing}
           parents={taxonomy === 'category' ? terms.filter(({ id }) => id !== editing.id) : []}
-          onSave={(changes) => void run(() => container.api.updateTerm(editing.id, changes))}
+          hiddenFromHome={hiddenCategoryIds.has(editing.id)}
+          onSave={(changes, hiddenFromHome) =>
+            void run(async () => {
+              await container.api.updateTerm(editing.id, changes);
+              if (taxonomy === 'category' && hiddenFromHome !== hiddenCategoryIds.has(editing.id)) {
+                await setCategoryHidden(editing.id, hiddenFromHome);
+              }
+            })
+          }
           onClose={() => setEditing(null)}
         />
       )}
@@ -154,7 +176,14 @@ function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
           title="Sil"
           message={`"${deleting.name}" silinir. İçindeki yazılar silinmez.`}
           confirmLabel="Sil"
-          onConfirm={() => void run(() => container.api.deleteTerm(deleting.id))}
+          onConfirm={() =>
+            void run(async () => {
+              await container.api.deleteTerm(deleting.id);
+              if (hiddenCategoryIds.has(deleting.id)) {
+                await setCategoryHidden(deleting.id, false);
+              }
+            })
+          }
           onClose={() => setDeleting(null)}
         />
       )}
@@ -165,12 +194,17 @@ function TermGroup({ taxonomy, title, terms, onChange }: TermGroupProps) {
 interface TermDialogProps {
   readonly term: Term;
   readonly parents: readonly Term[];
-  readonly onSave: (changes: Pick<Term, 'name' | 'slug' | 'description' | 'parentId'>) => void;
+  readonly hiddenFromHome: boolean;
+  readonly onSave: (
+    changes: Pick<Term, 'name' | 'slug' | 'description' | 'parentId'>,
+    hiddenFromHome: boolean,
+  ) => void;
   readonly onClose: () => void;
 }
 
-function TermDialog({ term, parents, onSave, onClose }: TermDialogProps) {
+function TermDialog({ term, parents, hiddenFromHome, onSave, onClose }: TermDialogProps) {
   const [form, setForm] = useState(term);
+  const [hidden, setHidden] = useState(hiddenFromHome);
   return (
     <Dialog title={`Düzenle: ${term.name}`} onClose={onClose}>
       <form
@@ -178,7 +212,7 @@ function TermDialog({ term, parents, onSave, onClose }: TermDialogProps) {
           event.preventDefault();
           const { name, slug, description, parentId } = form;
           onClose();
-          onSave({ name, slug, description, parentId });
+          onSave({ name, slug, description, parentId }, hidden);
         }}
       >
         <Field label="Ad">
@@ -231,6 +265,22 @@ function TermDialog({ term, parents, onSave, onClose }: TermDialogProps) {
             />
           )}
         </Field>
+        {term.taxonomy === 'category' && (
+          <div className="field">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={hidden}
+                onChange={({ target }) => setHidden(target.checked)}
+              />
+              Ana akıştan ayır
+            </label>
+            <p className="hint">
+              Bu kategorideki yazılar ana sayfada görünmez, kendi adresinde (/category/
+              {form.slug || term.slug}/) listelenir.
+            </p>
+          </div>
+        )}
         <button type="submit" className="primary">
           Kaydet
         </button>

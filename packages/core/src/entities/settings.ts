@@ -45,6 +45,8 @@ export const siteSettingsSchema = z.object({
   iconMediaId: mediaIdSchema,
   /** Ana sayfada en başta duran yazı. */
   featuredPostId: z.string().max(100).default(''),
+  /** Ana akıştan ayrılan kategori kimlikleri. Kendi kategori sayfalarında listelenir. */
+  hiddenHomeCategoryIds: z.array(z.string().min(1).max(100)).max(50).default([]),
   /** Yalnızca köken, örn. `https://ornek.com`. */
   baseUrl: z
     .url({ protocol: /^https?$/ })

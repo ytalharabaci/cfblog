@@ -33,6 +33,32 @@ describe('Markdown', () => {
     expect(html).toContain('<img src="/2.webp" alt="b" title="t" loading="lazy" decoding="async">');
   });
 
+  it('ardışık satırlardaki görselleri yan yana dizer', async () => {
+    const { html } = await render('![a](/1.webp)\n![b](/2.webp)\n\n![c](/3.webp) ve metin');
+    expect(html).toContain(
+      '<p class="image-row"><img src="/1.webp" alt="a" fetchpriority="high"><img src="/2.webp" alt="b" loading="lazy" decoding="async"></p>',
+    );
+    expect(html).toContain(
+      '<p><img src="/3.webp" alt="c" loading="lazy" decoding="async"> ve metin</p>',
+    );
+    expect((await render('![a](/1.webp)')).html).not.toContain('image-row');
+  });
+
+  it('yan yana görsellere küçük kopyayı seçtirir', async () => {
+    const withMedia = createMarkdownRenderer({
+      sanitizer: rawHtml,
+      resolveMedia: () => ({
+        src: '/m-960.webp',
+        srcset: '/m-480.webp 480w',
+        width: 960,
+        height: 540,
+      }),
+    });
+    const { html } = await withMedia('![a](media:a)\n![b](media:b)\n\n![c](media:c)');
+    expect(html.match(/sizes="\(min-width: 48rem\) 22rem, 50vw"/g)).toHaveLength(2);
+    expect(html).toContain('sizes="(min-width: 48rem) 44rem, 100vw"');
+  });
+
   it('her belgede kimlik ve görsel sayacını sıfırlar', async () => {
     const source = '## A\n\n![a](/1.webp)';
     expect(await render(source)).toEqual(await render(source));
