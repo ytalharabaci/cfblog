@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.1.10",
+    "notes": [
+      "Kategoriler ekranında istediğiniz kategoriyi ana akıştan ayırabilirsiniz. Bu kategorideki yazılar ana sayfada görünmez, kendi kategori adresinde ayrı bir bölüm gibi listelenir.",
+      "Boş satır bırakmadan alt alta yazılan iki veya daha fazla görsel yazıda yan yana dizilir.",
+      "SVG görselleri yükleme ve içe aktarma sırasında otomatik olarak işlenir."
+    ]
+  },
+  {
     "version": "0.1.9",
     "notes": [
       "Bilgisayarınızdaki Markdown yazıları görselleriyle birlikte topluca ekleyebilirsiniz. Yazılar ekranında “İçe aktar” düğmesine basın.",

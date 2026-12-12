@@ -25,6 +25,8 @@ export interface MarkdownRendererDeps {
 const TOC_MAX_LEVEL = 3;
 /** Metin sütunu (68ch) kadar; dar ekranda tam genişlik. */
 const IMAGE_SIZES = '(min-width: 48rem) 44rem, 100vw';
+/** Yan yana dizilen görseller sütunun bir kısmını kaplar; küçük kopya yeter. */
+const ROW_IMAGE_SIZES = '(min-width: 48rem) 22rem, 50vw';
 
 export function createMarkdownRenderer(
   deps: MarkdownRendererDeps,
@@ -36,6 +38,7 @@ export function createMarkdownRenderer(
     const toc: TocEntry[] = [];
     const usedIds = new Set<string>();
     let imageCount = 0;
+    let inRow = false;
 
     const marked = new Marked({ gfm: true });
     marked.use({
@@ -53,8 +56,20 @@ export function createMarkdownRenderer(
           const loading =
             imageCount === 1 ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
           const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-          const source = imageSource(href, deps.resolveMedia);
+          const source = imageSource(
+            href,
+            deps.resolveMedia,
+            inRow ? ROW_IMAGE_SIZES : IMAGE_SIZES,
+          );
           return `<img ${source} alt="${escapeHtml(text)}"${titleAttr} ${loading}>`;
+        },
+        // Ardışık satırlara yazılan görseller yan yana dizilir (logo, karşılaştırma).
+        paragraph({ tokens }: Tokens.Paragraph) {
+          if (!isImageRow(tokens)) return false;
+          inRow = true;
+          const html = this.parser.parseInline(tokens.filter((token) => token.type === 'image'));
+          inRow = false;
+          return `<p class="image-row">${html}</p>\n`;
         },
         // Geniş tablo sayfayı değil, kendi alanını kaydırsın.
         table(token: Tokens.Table) {
@@ -109,12 +124,22 @@ export function createMarkdownRenderer(
   };
 }
 
-function imageSource(href: string, resolveMedia: MediaResolver | undefined): string {
+function isImageRow(tokens: readonly Token[]): boolean {
+  let images = 0;
+  for (const token of tokens) {
+    if (token.type === 'image') images += 1;
+    else if (!(token.type === 'br' || (token.type === 'text' && token.raw.trim() === '')))
+      return false;
+  }
+  return images >= 2;
+}
+
+function imageSource(href: string, resolveMedia: MediaResolver | undefined, sizes: string): string {
   const id = mediaIdFromHref(href);
   if (id === null || !resolveMedia) return `src="${escapeHtml(href)}"`;
   const { src, srcset, width, height } = resolveMedia(id);
   return (
-    `src="${escapeHtml(src)}" srcset="${escapeHtml(srcset)}" sizes="${IMAGE_SIZES}" ` +
+    `src="${escapeHtml(src)}" srcset="${escapeHtml(srcset)}" sizes="${sizes}" ` +
     `width="${width}" height="${height}"`
   );
 }

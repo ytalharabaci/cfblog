@@ -35,6 +35,7 @@ export class SiteModel {
   readonly terms: readonly Term[];
   readonly series: readonly Series[];
   readonly #termsById: ReadonlyMap<string, Term>;
+  readonly #hiddenHomeCategoryIds: ReadonlySet<string>;
   readonly #rendered: ReadonlyMap<string, RenderedMarkdown>;
   readonly #findImage: ImageFinder;
   readonly #comments: ReadonlyMap<string, readonly PublicComment[]>;
@@ -56,6 +57,7 @@ export class SiteModel {
     const usedTermIds = new Set(this.posts.flatMap((post) => post.termIds));
     this.terms = snapshot.terms.filter((term) => usedTermIds.has(term.id));
     this.#termsById = new Map(this.terms.map((term) => [term.id, term]));
+    this.#hiddenHomeCategoryIds = new Set(snapshot.settings.hiddenHomeCategoryIds);
   }
 
   postsIn(term: Term): readonly PublishedPost[] {
@@ -85,19 +87,24 @@ export class SiteModel {
   }
 
   categoryViews(current: Term | null): readonly CategoryView[] {
-    return this.categories.map((term) => ({
-      name: term.name,
-      url: termPath(term),
-      is_current: term.id === current?.id,
-    }));
+    // Ana akıştan ayrılan kategori kendi bağımsız bölümünü gösterir, blog kategori şeridini değil.
+    if (current && this.#isHiddenCategory(current)) return [];
+    return this.categories
+      .filter((term) => !this.#isHiddenCategory(term))
+      .map((term) => ({
+        name: term.name,
+        url: termPath(term),
+        is_current: term.id === current?.id,
+      }));
   }
 
-  /** Öne çıkan yazı başta, ötekiler yeniden eskiye. */
+  /** Ana akışta görünen yazılar: ayrılan kategoriler hariç, öne çıkan başta. */
   get homePosts(): readonly PublishedPost[] {
-    const featured = this.posts.filter((post) => this.#isFeatured(post));
+    const visible = this.posts.filter((post) => !this.#isHiddenPost(post));
+    const featured = visible.filter((post) => this.#isFeatured(post));
     return featured.length === 0
-      ? this.posts
-      : [...featured, ...this.posts.filter((post) => !this.#isFeatured(post))];
+      ? visible
+      : [...featured, ...visible.filter((post) => !this.#isFeatured(post))];
   }
 
   homeCard(post: PublishedPost): PostCardView {
@@ -106,6 +113,14 @@ export class SiteModel {
 
   #isFeatured({ id }: PublishedPost): boolean {
     return id === this.snapshot.settings.featuredPostId;
+  }
+
+  #isHiddenCategory(term: Term): boolean {
+    return term.taxonomy === 'category' && this.#hiddenHomeCategoryIds.has(term.id);
+  }
+
+  #isHiddenPost(post: PublishedPost): boolean {
+    return post.termIds.some((id) => this.#hiddenHomeCategoryIds.has(id));
   }
 
   card(post: PublishedPost): PostCardView {
@@ -138,7 +153,9 @@ export class SiteModel {
 
   postView(post: PublishedPost): PostView {
     const { html, toc } = this.rendered(post);
-    const index = this.posts.indexOf(post);
+    const hidden = this.#isHiddenPost(post);
+    const stream = this.posts.filter((other) => this.#isHiddenPost(other) === hidden);
+    const index = stream.indexOf(post);
     const found = this.series.find(({ posts }) => posts.includes(post));
     const series = found ? seriesView(found, post) : null;
     return {
@@ -148,20 +165,21 @@ export class SiteModel {
       toc,
       related: this.#related(post).map((other) => this.card(other)),
       series,
-      previous: series ? series.previous : index === -1 ? null : link(this.posts[index + 1]),
-      next: series ? series.next : index === -1 ? null : link(this.posts[index - 1]),
+      previous: series ? series.previous : index === -1 ? null : link(stream[index + 1]),
+      next: series ? series.next : index === -1 ? null : link(stream[index - 1]),
     };
   }
 
   /** En çok ortak kategori ve etiketi olan yazılar; eşitlikte yeni olan önce. */
   #related(post: PublishedPost): readonly PublishedPost[] {
     if (post.type !== 'post') return [];
+    const hidden = this.#isHiddenPost(post);
     const score = ({ termIds }: PublishedPost) =>
       termIds
         .filter((id) => post.termIds.includes(id))
         .reduce((sum, id) => sum + SHARED_WEIGHT[this.#termsById.get(id)?.taxonomy ?? 'tag'], 0);
     return this.posts
-      .filter((other) => other.id !== post.id)
+      .filter((other) => other.id !== post.id && this.#isHiddenPost(other) === hidden)
       .map((other) => ({ other, score: score(other) }))
       .filter((candidate) => candidate.score > 0)
       .sort((a, b) => b.score - a.score)

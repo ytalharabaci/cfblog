@@ -63,9 +63,10 @@ function SettingsForm({ settings, media, posts }: SettingsFormProps) {
   const save = async (event: SubmitEvent) => {
     event.preventDefault();
     try {
-      // Görünüm sayfasından değişen ayarların üzerine yazılmasın.
-      const { theme, plugins, packageSettings } = await container.api.settings();
-      const saved = { ...form, theme, plugins, packageSettings };
+      // Görünüm ve kategoriler ekranından değişen ayarların üzerine yazılmasın.
+      const { theme, plugins, packageSettings, hiddenHomeCategoryIds } =
+        await container.api.settings();
+      const saved = { ...form, theme, plugins, packageSettings, hiddenHomeCategoryIds };
       setForm(await container.api.saveSettings(saved));
       setMessage({
         kind: 'success',
