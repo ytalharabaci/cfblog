@@ -10,6 +10,15 @@ const run = promisify(execFile);
 const require = createRequire(import.meta.url);
 const MAX_OUTPUT = 200 * 1024 * 1024;
 
+const failureSchema = z.object({
+  error: z.object({
+    message: z.string(),
+    status: z.number().optional(),
+    errors: z.array(z.object({ code: z.number(), message: z.string() })).default([]),
+    hint: z.string().optional(),
+  }),
+});
+
 /** `cf` komutunun hatası. */
 export class CfError extends Error {
   override readonly name = 'CfError';
@@ -17,15 +26,24 @@ export class CfError extends Error {
   readonly isNotFound: boolean;
 
   constructor(output: string) {
-    const text = output
-      .split('\n')
-      .map((line) => line.replace(/^\s*[┌│└├●]\s?/, '').trim())
-      .filter(Boolean)
-      .join('\n');
-    super(text || 'cf komutu başarısız oldu.');
-    const code = /\[(\d+)\]/.exec(text)?.[1];
-    this.code = code === undefined ? null : Number(code);
-    this.isNotFound = text.includes('404 Not Found');
+    const failure = parseFailure(output);
+    const reasons = failure?.errors.map(({ code, message }) => `[${code}] ${message}`) ?? [];
+    const text = failure
+      ? [...(reasons.length > 0 ? reasons : [failure.message]), failure.hint ?? ''].join('\n')
+      : output;
+    super(text.trim() || 'cf komutu başarısız oldu.');
+    this.code = failure?.errors[0]?.code ?? null;
+    this.isNotFound = failure?.status === 404;
+  }
+}
+
+/** `cf`, terminal dışında çalışırken hatayı stderr'in son satırına JSON olarak yazar. */
+function parseFailure(output: string): z.infer<typeof failureSchema>['error'] | null {
+  const lastLine = output.trim().split('\n').at(-1) ?? '';
+  try {
+    return failureSchema.parse(JSON.parse(lastLine)).error;
+  } catch {
+    return null;
   }
 }
 
