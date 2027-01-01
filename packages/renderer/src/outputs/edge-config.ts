@@ -49,6 +49,7 @@ export async function headersFile(
   Content-Security-Policy: ${csp}
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /admin/*

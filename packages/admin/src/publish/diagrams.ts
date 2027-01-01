@@ -83,8 +83,6 @@ async function draw(source: string, theme: 'light' | 'dark'): Promise<Diagram> {
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
-    // Görsel olarak gösterilen SVG'nin içinde HTML çizilmez.
-    htmlLabels: false,
     suppressErrorRendering: true,
     deterministicIds: true,
     theme: 'base',
@@ -118,7 +116,8 @@ function toImage(svg: string): Diagram {
   if (root.localName !== 'svg' || !(width > 0) || !(height > 0)) {
     throw new Error('Diyagram boş veya bozuk.');
   }
-  root.removeAttribute('style');
+  // Mermaid'in renkleri de bu nitelikte durur, bütünüyle silinmez.
+  root.style.removeProperty('max-width');
   // Kimlik yazının içeriğine göre değişmesin, yoksa dosya her yayında yeniden yüklenir.
   const id = root.id;
   root.setAttribute('width', String(width));

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.1.12",
+    "notes": [
+      "Diyagram çizimi yenilendi. Zihin haritaları yatay çizilir, okların üzerindeki yazılar kutu içinde görünür ve diyagram dosyaları daha küçüktür.",
+      "Sitenin güvenlik başlıkları güçlendirildi.",
+      "Kullanılan paketler güncellendi, bilinen güvenlik açıkları kapatıldı."
+    ]
+  },
+  {
     "version": "0.1.11",
     "notes": [
       "Vitrin temasında yazı başlığının üstündeki kategori ve etiket kutuları varsayılan olarak gizlendi. İsteyenler Görünüm ekranından tekrar açabilir.",

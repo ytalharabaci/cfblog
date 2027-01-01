@@ -365,7 +365,7 @@ Her yayında tüm site tarayıcıda, 20 sayfalık gruplar halinde yeniden derlen
 
 - Admin'de Access JWT doğrulaması (§2.3). JWT'deki e-posta, `OWNER_EMAIL` secret'ındaki blog sahibinin adresiyle aynı olmalıdır. Başka her e-posta 403 alır.
 - İlk kurulum ekranı `/admin/#/setup` adresindedir, yani Access arkasındadır. `TEAM_DOMAIN`, `POLICY_AUD` veya `OWNER_EMAIL` tanımlı değilse admin tamamen kilitli kalır ve yalnızca kurulum talimatı gösterir. `workers.dev` adresi kapatılır veya Access ile korunur.
-- CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` ve `X-Content-Type-Options: nosniff` eklenir.
+- CSP: public site ve admin için ayrı politikalar `_headers` ile tanımlanır. Public sitede `script-src 'self'` + tema başlatma script'inin hash'i kullanılır; Turnstile kurulduysa `challenges.cloudflare.com` eklenir. Ayrıca `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff` ve `Cross-Origin-Opener-Policy: same-origin` eklenir. Ziyaretçi API'si ayrıca `Cross-Origin-Resource-Policy: same-origin` döner.
 - Ziyaretçi verisi: IP adresi hiçbir zaman ham olarak saklanmaz, yalnızca tuzlanmış (salted) SHA-256 özeti tutulur. `site_salt` kurulumda üretilen bir secret'tır.
 - Secret'lar (API token, Turnstile secret key, salt) yalnızca Worker secret'ı olarak saklanır, D1'e, R2'ye veya log'lara yazılmaz.
 - Yorum formunda gizlilik metni bulunmaz, gizlilik sayfası oluşturulmaz.
