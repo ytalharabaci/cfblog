@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "@cfblog/core": "workspace:*",
-    "cf": "1.2.0",
+    "cf": "1.4.0",
     "zod": "^4.6.7"
   }
 }
