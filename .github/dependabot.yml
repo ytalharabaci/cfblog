@@ -13,6 +13,10 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Editör ve yayın aynı ayrıştırıcıdan geçer. @tiptap/markdown hangi ana sürümü kullanıyorsa o kalır.
+    ignore:
+      - dependency-name: marked
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: chore
       include: scope

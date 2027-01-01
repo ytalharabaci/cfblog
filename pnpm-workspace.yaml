@@ -4,3 +4,7 @@ packages:
 allowBuilds:
   esbuild: false
   workerd: false
+# Cloudflare'in yerel geliştirme araçları `ws` 8.23.1'e sabit ve o sürümde hizmet engelleme açıkları var.
+# miniflare daha yeni bir sürüm isteyince silinir.
+overrides:
+  ws@>=8.0.0 <8.23.4: 8.23.4
